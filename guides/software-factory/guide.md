@@ -19,9 +19,13 @@ messages: Software-factory-prompts.txt
 
 You’ll make an app that lets students book time on the college 3D printer. Create a project called `print-lab` in Cowork.
 
-You need Git and a first commit before you start. To check, run `git log -1 --oneline main` in **Shell**. If there’s no commit, you can try this message. Nobody has tested it yet, so run the check again afterwards.
+You need Git and a first commit before you start. Press **+** in the right-hand panel, choose **Shell**, then run `git log -1 --oneline main`. It prints one line, a short code first and then a title the agent wrote. An error means there’s no commit yet.
 
-> Set up Git in this project and make the first commit on main. Show me the commit ID and message.
+If there’s no commit, replace YOUR NAME and YOUR EMAIL with your own before sending this in the project chat. Both go into every commit, so anyone who gets the project can read them. Choose an email you don’t mind sharing. Nothing is pushed anywhere.
+
+> Set up Git in this project with a branch called main, and make a first commit with the files here. Use the name YOUR NAME and the email YOUR EMAIL, and save both for this project only.
+
+A **Needs you** card warns about changed files that let agents or Git run code. It looks alarming, but it’s expected during Git setup and there’s nothing to approve. Choose **Decide**, then **Seen**. Run the **Shell** check again. It prints one line, a short code first and then a title the agent wrote. An error means there’s no commit yet.
 
 Unzip `print-lab-starter.zip`. Attach `print-lab-rules.md` in the project chat and send this message with it.
 

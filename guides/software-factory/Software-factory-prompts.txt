@@ -6,18 +6,18 @@ The setup and verification messages are extras, outside the video.
 
 1  Project chat · extra setup
 
-The video starts with Git ready. Run git log -1 --oneline main in Cowork’s Shell.
-If there’s no commit, try this suggestion. We haven’t verified it in a new project.
+The video starts with Git ready. Press + in the right-hand panel, choose Shell, then run git log -1 --oneline main. It prints one line, a short code first and then a title the agent wrote. An error means there’s no commit yet.
+If there’s no commit, replace YOUR NAME and YOUR EMAIL with your own before sending this in the project chat. Both go into every commit, so anyone who gets the project can read them. Choose an email you don’t mind sharing. Nothing is pushed anywhere.
 
-Set up Git in this project and make the first commit on main. Show me the commit ID and message.
+Set up Git in this project with a branch called main, and make a first commit with the files here. Use the name YOUR NAME and the email YOUR EMAIL, and save both for this project only.
 
-Run the check again and look for a short ID and message.
+A Needs you card warns about changed files that let agents or Git run code. It looks alarming, but it’s expected during Git setup and there’s nothing to approve. Choose Decide, then Seen. Run the check again. It prints one line, a short code first and then a title the agent wrote. An error means there’s no commit yet.
 Attach print-lab-rules.md to the project chat before sending this next message.
 
 Add the attached rules to AGENTS.md at the project root. Keep the existing instructions. Show me the changes and wait for my approval before committing them to main.
 
 Review the changes. Approve only the rules, then check AGENTS.md on main.
-Setup wasn’t filmed, so we can’t promise a specific approval card.
+Adding the rules to AGENTS.md wasn’t filmed, so we can’t say which card, if any, it brings up.
 
 2  Automations → Agents
 
@@ -28,7 +28,7 @@ Copy everything below Instructions into that agent’s Instructions field.
 
 Let students book a time slot on the college 3D printer.
 
-Approval card → Send back · only if the plan includes cancelling
+Needs you card → Decide → Approval card → Send back · only if the plan includes cancelling
 
 Leave cancelling out of this version. I'll ask for it next, as its own sentence. The rest is good.
 
