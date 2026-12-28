@@ -48,8 +48,9 @@ export function checkGuide(g, { config, stage, films }) {
   if (g.answer ? uses("answer") !== 1 : uses("answer")) add(g.answer ? "guide.md: “[answer key]” belongs in one step, on a line of its own, where the reader should open it" : "guide.md: “[answer key]” is used, but “answer key:” names no file");
   if (g.answer && !new RegExp(`^${g.id}-answer-key\\.[a-z0-9]+$`).test(g.answer)) add(`guide.md: the answer key is called ${g.id}-answer-key, with its own ending`);
   const names = new Set([g.pdf, g.starter, g.messages, g.answer, `${g.id}-messages.txt`]);
-  const others = [];
-  for (const s of all) for (const m of [...s.body.filter((p) => typeof p === "string"), s.result, ...s.results].join("\n").matchAll(/`([^`\s]+\.(?:zip|pdf))`/g)) if (!names.has(m[1])) others.push([s.title, m[1]]);
+  const others = [], made = config.madeInTheRun?.[f.number] ?? [];   // files the reader's agents make: named on the page, never given out
+  for (const file of made) if (names.has(file)) add(`guide.md: ${file} is made during the run, so it can't be one of the downloads`);
+  for (const s of all) for (const m of [...s.body.filter((p) => typeof p === "string"), s.result, ...s.results].join("\n").matchAll(/`([^`\s]+\.(?:zip|pdf))`/g)) if (!names.has(m[1]) && !made.includes(m[1])) others.push([s.title, m[1]]);
   const like = (file) => /answer.?key/i.test(file), zipped = path.join(g.folder, g.starter);
   /** A guide may name its own files and whatever its ZIP holds. Before there is a ZIP, those names say what it will have to hold. */
   const stray = (inside) => {
@@ -161,6 +162,7 @@ export function checkGuide(g, { config, stage, films }) {
     words(g.starter, bytes);
     for (const { name, data } of files) {
       g.inStarter.add(path.posix.basename(name));
+      if (made.includes(path.posix.basename(name))) add(`${g.starter}: ${name} is made during the run. Take it out`);
       if (UNWANTED.test(name) || name.startsWith("/") || name.split("/").includes("..")) add(`${g.starter}: ${name} doesn't belong in it`);
       else if (!original && /[^\w./-]/.test(name)) add(`${g.starter}: rename ${short(name)} with letters, digits, dots, hyphens and underscores only`);
       if (/answer.?key/i.test(name) || (answer && hash(data()) === hash(answer))) add(`${g.starter}: ${name} is the answer key. Take it out`);

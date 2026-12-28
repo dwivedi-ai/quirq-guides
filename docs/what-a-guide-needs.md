@@ -108,6 +108,7 @@ Picture: What the last screenshot shows.
 - **`[agents]`** on a line of its own shows the copy buttons for the agents' instructions.
 - **`[example]`** on a line of its own puts the working example's button in that step too. It shows nothing until the link exists, so the sentences around it mustn't depend on it: no “click the button below”.
 - **Files to open:** a step may name its own PDF, ZIP and answer key, and any file inside its ZIP. Before the ZIP exists, `--words` lists what it will have to contain.
+- **Files made during the run:** a step may also name a ZIP or PDF that the reader's agents make, if it is listed for that guide under `madeInTheRun` in `site.config.json`. Only S05 has one, `submission.zip`. It is never a download and never in the starter ZIP. Ask Guides to add another.
 - **Notes to fill in**, like `[FROM SAVED RUN: …]`, are fine in a draft. The full check refuses a guide that still has one.
 - **`[answer key]`** on a line of its own goes where the reader should open it. The page keeps it closed until they choose to. It appears nowhere else.
 - **Each field is one line**, however long its text is. The build refuses a guide where a promise line is missing, repeated, or joined to the other.

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { execFileSync, spawn, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { film as reel, png } from "./stand-ins.mjs";
+import { film as reel, png, zip } from "./stand-ins.mjs";
 
 const root = path.join(import.meta.dirname, ".."), out = path.join(root, "work/try-24"), guides = path.join(out, "guides"), site = path.join(out, "site");
 execFileSync("node", [path.join(root, "tools/try-24.mjs")], { stdio: ["ignore", "ignore", "inherit"] });
@@ -85,6 +85,17 @@ assert.ok(!film1.equals(fs.readFileSync(path.join(local.MEDIA_DIR, id, `${id}-10
 fs.rmSync(path.join(ten, `film/${id}.vtt`)); run("check.mjs", 1, "corrected-10 has no graph-to-spreadsheet.vtt, and a corrected delivery needs every file", "1 to fix");
 fs.renameSync(sent, `${sent}-gone`); run("check.mjs", 1, "there is no delivery at", "1 to fix");
 passed("only a copy of the highest-numbered delivery is taken in, and an older, mixed or incomplete one is refused");
+
+const pack = (t) => t.replace(/^Result: .*$/m, "Result: The builder packs `submission.zip`."), s05 = "submission-checker", kit = path.join(guides, s05, `${s05}-starter.zip`);
+without(words(s05), pack, (r) => {
+  assert.equal(r.status, 0, r.stderr);
+  assert.ok(page(s05).includes("<code>submission.zip</code>") && !/(href|src)="[^"]*submission\.zip/.test(page(s05)) && !fs.existsSync(path.join(site, "downloads/submission.zip")));
+});
+without(words("citation-map"), pack, (r) => { assert.equal(r.status, 1); assert.match(r.stderr, /names submission\.zip, which isn't one of this guide's files/); });
+without(words(s05), (t) => pack(t).replace("submission.zip", "other.zip"), (r) => { assert.equal(r.status, 1); assert.match(r.stderr, /names other\.zip/); });
+without(words(s05), (t) => t.replace(/^agents:/m, "starter: submission.zip\n$&"), (r) => { assert.equal(r.status, 1); assert.match(r.stderr, /submission\.zip is made during the run, so it can't be one of the downloads/); });
+{ const was = fs.readFileSync(kit); fs.writeFileSync(kit, zip({ "README.txt": "A stand-in.\n", "done/submission.zip": "x" })); const r = build(); fs.writeFileSync(kit, was); assert.equal(r.status, 1); assert.match(r.stderr, /done\/submission\.zip is made during the run\. Take it out/); }
+passed("S05 may name submission.zip, which is never a download or in its ZIP. Another guide naming it is refused");
 
 const typed = `A student's "first" try in \`it's.py\`, the '90s, **"why"** and ("so").`;
 without(words("citation-map"), (t) => t.replace(/^Result: .*$/m, `Result: ${typed}`), (r) => {
