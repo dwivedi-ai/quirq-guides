@@ -5,6 +5,7 @@
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
+import { compare } from "./deliveries.mjs";
 import { imageSize, mp4, pdfPages, unzip } from "./files.mjs";
 import { CHECK } from "./read-guide.mjs";
 
@@ -186,12 +187,21 @@ export function checkGuide(g, { config, stage, films }) {
 
   // ---- pictures
   const shots = [...g.steps.map((_, i) => `step-${i + 1}`), "check"];
-  if (stage === "delivery") { for (const s of shots) there(`screens/${s}.png`, "a screenshot"); return done(); }
+  if (stage === "delivery") {
+    for (const s of shots) if (there(`screens/${s}.png`, "a screenshot")) {
+      const file = at(`screens/${s}.png`), [w, h] = imageSize(file) ?? [], [W, H] = pictures.screen;
+      if (!w || fs.readFileSync(file).toString("latin1", 1, 4) !== "PNG") add(`screens/${s}.png: not a PNG picture`);
+      else if (w !== W || h !== H) add(`screens/${s}.png: ${w}×${h}. An uncropped screenshot at double size is ${W}×${H}`);
+    }
+    for (const p of compare(path.resolve(process.env.DELIVERIES_DIR || config.deliveries), g.number, g.folder, ["film.json", ...["-1080p.mp4", "-poster.jpg", ".vtt"].map((e) => `film/${g.id}${e}`), ...shots.map((s) => `screens/${s}.png`)])) add(p);
+    return done();
+  }
   if (!g.art) add("guide.md: “card picture:” says what the card picture shows");
   if (g.status === "ready" && !/^\d{4}-\d\d-\d\d$/.test(g.published)) add("guide.md: “published:” is the release date, like 2027-01-31");
   for (const s of ["card", "thumb", ...shots, ...g.steps.map((_, i) => `step-${i + 1}-full`)]) if (there(`pictures/${s}.webp`, "a picture")) {
     const [w, h] = imageSize(at(`pictures/${s}.webp`)) ?? [0, 0], want = pictures[s.replace(/-\d+$/, "")];
     size(at(`pictures/${s}.webp`), limits.megabytes.picture, `pictures/${s}.webp`);
+    if (!original && s.endsWith("-full") && w > pictures.full) add(`pictures/${s}.webp: ${w} wide. The page never shows more than ${pictures.full}`);
     if (!original && want && (w !== want[0] || h < want[1] || h > (want[2] ?? want[1]))) add(`pictures/${s}.webp: ${w}×${h}. It should be ${want[0]}×${want[1]}${want[2] ? ` to ${want[2]}` : ""}`);
   }
   return done();

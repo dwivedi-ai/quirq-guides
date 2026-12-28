@@ -2,6 +2,7 @@
   "port": 4321,
   "mediaDir": "media",
   "mediaUrl": "/media",
+  "deliveries": "/home/coder/Quirq-videos/series20",
   "featured": "coding-agent",
   "manyFrom": 9,
   "storage": { "media": [500, 700], "history": [750, 1000] },
@@ -14,7 +15,7 @@
     "captionLines": 2
   },
   "mustSay": { "S04": ["made up"], "S06": ["limit"], "S17": ["made up"] },
-  "pictures": { "card": [1504, 904], "thumb": [480, 272], "step": [1296, 400, 800], "check": [988, 420, 480] },
+  "pictures": { "screen": [3200, 1800], "full": 2200, "card": [1504, 904], "thumb": [480, 272], "step": [1296, 400, 800], "check": [988, 420, 480] },
   "accepted": {
     "coding-agent": {
       "film messages": "The page words both chat messages differently from the film. The owner has been asked whether to match them.",

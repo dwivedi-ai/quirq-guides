@@ -30,6 +30,12 @@ Put it at `/home/coder/marketing/series20/S01/guide/` (S14 and so on for the oth
 
 Scorsese delivers to `/home/coder/Quirq-videos/series20/S01/`, and Marketing copies `screens/`, `film/` and `film.json` from there into this folder. The 4K master stays with Scorsese.
 
+**A corrected delivery** is a new folder there with the same file names, such as `S01/corrected-2/`. The highest number is the current one.
+
+- It holds the complete set: the film, poster, captions, `film.json` and every screenshot, changed or not.
+- Marketing copies the whole set again, over the old one.
+- The full check compares each of those files with the highest-numbered delivery. It refuses an older copy, a mix of two deliveries, or a delivery with a file missing, and says which file to copy from where.
+
 Guides makes the rest: the card pictures, the step pictures (cropped and marked from your screenshots), and a text file of all the messages, which the site writes from `guide.md`.
 
 The working example stays in `/home/coder/marketing/series20/S01/example/`: one self-contained HTML page that opens the reader's files on their own computer and needs no other server. Its Launchpad files sit beside it, with no secrets. It isn't part of the page's folder.
@@ -180,7 +186,7 @@ Keep the master where it is. It doesn't go to the site.
 
 ## The screenshots
 
-- PNG, from the verified run, uncropped, at double size (a 1440-wide window gives a 2880-wide picture).
+- PNG, from the verified run, uncropped, 3200×1800: the 1600×900 recording window at double size. The check refuses any other size.
 - No email addresses, tokens, real people's names or private projects in view.
 - The same numbers and names as the film.
 
@@ -193,6 +199,8 @@ Keep the master where it is. It doesn't go to the site.
 | Chapter times | from the film | ✓ | if printed | |
 | File names | ✓ | | ✓ | ✓ |
 | Answer key kept out | ✓ | | | ✓ |
+
+It also compares the film, poster, captions, `film.json` and screenshots with Scorsese's current delivery, byte for byte.
 
 Line breaks and curly or straight quotes don't count as differences. Everything else does.
 

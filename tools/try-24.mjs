@@ -1,16 +1,17 @@
 // Fills work/try-24 with a site of 24 guides, to see and test the site before the new guides exist.
-//   node tools/try-24.mjs [the approved list of guides]    then open what it says
+//   node tools/try-24.mjs [the approved list of guides] [--films]    then open what it says
+// With --films it borrows the two live films, to try the player. Without, each film is a stand-in that can't be played.
 // Test content only: the four guides we have, and 20 stand-ins with the approved names and borrowed pictures, films and steps.
 // work/ is ignored by Git and left out of the site's image, so none of this can be published.
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import zlib from "node:zlib";
 import { parseGuide } from "../src/read-guide.mjs";
+import { film, pdf, zip } from "./stand-ins.mjs";
 
-const root = path.join(import.meta.dirname, ".."), out = path.join(root, "work/try-24"), at = (...p) => path.join(root, ...p);
+const root = path.join(import.meta.dirname, ".."), out = path.join(root, "work/try-24"), at = (...p) => path.join(root, ...p), args = process.argv.slice(2);
 const config = JSON.parse(fs.readFileSync(at("site.config.json"), "utf8")), limit = config.limits.characters;
-const list = fs.readFileSync(process.argv[2] || "/home/coder/Quirq-Guides-20.md", "utf8"), table = fs.readFileSync(at("docs/what-a-guide-needs.md"), "utf8");
+const list = fs.readFileSync(args.find((a) => !a.startsWith("--")) || "/home/coder/Quirq-Guides-20.md", "utf8"), table = fs.readFileSync(at("docs/what-a-guide-needs.md"), "utf8");
 const words = fs.readFileSync(at("docs/example-guide/guide.md"), "utf8"), example = parseGuide(words);
 const lend = config.originals.map((id) => at("guides", id, "pictures")), reels = ["coding-agent", "software-factory"].map((id) => ({ id, film: JSON.parse(fs.readFileSync(at("guides", id, "film.json"), "utf8")) }));
 
@@ -37,36 +38,15 @@ const lines = {
   S19: "Find the smallest input that breaks a solution that looked right.",
   S20: "Sort interview excerpts by theme and trace the ones that disagree.",
 };
-/** A PDF of plain lines of text, enough for the build to read and count its pages. */
-const pdf = (pages) => {
-  const parts = ["<</Type/Catalog/Pages 2 0 R>>", `<</Type/Pages/Kids[${pages.map((_, i) => `${4 + i * 2} 0 R`).join(" ")}]/Count ${pages.length}>>`, "<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>"];
-  pages.forEach((lines, i) => {
-    const text = `BT /F1 11 Tf 40 800 Td 14 TL ${lines.map((l) => `(${l.replace(/[\\()]/g, "\\$&")}) Tj T*`).join(" ")} ET`;
-    parts.push(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</Font<</F1 3 0 R>>>>/Contents ${5 + i * 2} 0 R>>`, `<</Length ${text.length}>>stream\n${text}\nendstream`);
-  });
-  let file = "%PDF-1.4\n";
-  const from = parts.map((p, i) => { const n = file.length; file += `${i + 1} 0 obj${p}endobj\n`; return n; }), end = file.length;
-  return Buffer.from(`${file}xref\n0 ${parts.length + 1}\n0000000000 65535 f \n${from.map((n) => `${String(n).padStart(10, "0")} 00000 n \n`).join("")}trailer<</Size ${parts.length + 1}/Root 1 0 R>>\nstartxref\n${end}\n%%EOF`, "latin1");
-};
-const zip = (files) => {
-  const local = [], index = [];
-  let from = 0;
-  for (const [name, text] of Object.entries(files)) {
-    const n = Buffer.from(name), data = Buffer.from(text), sizes = Buffer.alloc(26);
-    sizes.writeUInt16LE(20, 0); sizes.writeUInt32LE(zlib.crc32(data), 10); sizes.writeUInt32LE(data.length, 14); sizes.writeUInt32LE(data.length, 18); sizes.writeUInt16LE(n.length, 22);
-    const place = Buffer.alloc(14); place.writeUInt32LE(from, 10);
-    local.push(Buffer.from("PK\x03\x04", "latin1"), sizes, n, data);
-    index.push(Buffer.from("PK\x01\x02\x14\x00", "latin1"), sizes, place, n);
-    from += 30 + n.length + data.length;
-  }
-  const all = Buffer.concat(index), end = Buffer.alloc(18), count = Object.keys(files).length;
-  end.writeUInt16LE(count, 4); end.writeUInt16LE(count, 6); end.writeUInt32LE(all.length, 8); end.writeUInt32LE(from, 12);
-  return Buffer.concat([...local, all, Buffer.from("PK\x05\x06", "latin1"), end]);
-};
-
 fs.rmSync(out, { recursive: true, force: true });
 for (const id of config.originals) fs.cpSync(at("guides", id), path.join(out, "guides", id), { recursive: true });
-for (const { id } of reels) { fs.mkdirSync(path.join(out, "media", id), { recursive: true }); for (const f of fs.readdirSync(at("media", id))) fs.linkSync(at("media", id, f), path.join(out, "media", id, f)); }
+/** A film's folder for a test guide, from one of the two live guides. */
+const show = (reel, id) => {
+  const to = path.join(out, "media", id);
+  fs.mkdirSync(to, { recursive: true });
+  for (const f of fs.readdirSync(at("media", reel.id))) { const mine = path.join(to, f.replace(reel.id, id)); if (f.endsWith(".mp4") && !args.includes("--films")) fs.writeFileSync(mine, film(reel.film.duration)); else fs.linkSync(at("media", reel.id, f), mine); }
+};
+for (const reel of reels) show(reel, reel.id);
 
 const chapters = words.split(/^(?=## )/m), steps = chapters.slice(1, 1 + example.steps.length), check = chapters.find((c) => c.startsWith("## Check the result"));
 const agents = Object.fromEntries(["planner", "builder", "breaker"].map((a) => [`agents/${a}.txt`, fs.readFileSync(at("guides/software-factory/agents", `${a}.txt`), "utf8")]));
@@ -116,9 +96,7 @@ ${linked ? "- First paper | Its authors | https://example.com/1 | CC BY 4.0\n- S
   const shots = at("guides/software-factory/pictures");
   mine.forEach((_, i) => { for (const e of ["", "-full"]) put(`pictures/step-${i + 1}${e}.webp`, fs.readFileSync(path.join(shots, `step-${Math.min(i, 4) + 1}${e}.webp`))); });
   put("pictures/check.webp", fs.readFileSync(path.join(shots, "check.webp")));
-  const reelTo = path.join(out, "media", id);
-  fs.mkdirSync(reelTo, { recursive: true });
-  for (const f of fs.readdirSync(at("media", reel.id))) fs.linkSync(at("media", reel.id, f), path.join(reelTo, f.replace(reel.id, id)));
+  show(reel, id);
 }
 const env = { SITE_DIR: path.join(out, "site"), GUIDES_DIR: path.join(out, "guides"), MEDIA_DIR: path.join(out, "media") };
 execFileSync("node", [at("build.mjs")], { stdio: "inherit", env: { ...process.env, ...env } });

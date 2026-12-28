@@ -44,9 +44,9 @@ The build prints how much the films and the Git history take, and warns before t
 
 No page needs code of its own. A guide is a folder, and the build makes its page, its place in the library and search, and its downloads.
 
-1. `node check.mjs <delivered folder>` lists everything that is missing or doesn't match. `--words` checks `guide.md` alone, before filming.
-2. `node tools/take-in.mjs <delivered folder>` copies it into `guides/` and `media/` as a draft, once that check passes.
-3. Make its pictures. Their names and sizes are in `site.config.json`. Write `card picture:` in its `guide.md`.
+1. `node check.mjs <delivered folder>` lists everything that is missing or doesn't match, including an older copy of a film that has since been corrected (`deliveries` in `site.config.json` says where the originals are). `--words` checks `guide.md` alone, before filming.
+2. `node tools/take-in.mjs <delivered folder>` copies it into `guides/` and `media/` as a draft, once that check passes. Run it again after a correction: it keeps what the site added, and says which pictures were cut from an older screenshot.
+3. Make its pictures. Write what to cut in `guides/<id>/pictures/crops.json`, then `node tools/make-pictures.mjs <id> <delivered folder>/screens <ffmpeg>` makes the step pictures. The card and its small version are made by hand. Names and sizes are in `site.config.json`. Write `card picture:` in its `guide.md`.
 4. `node build.mjs --drafts` builds the site with it into `work/drafts`. See it with `SITE_DIR=work/drafts node serve.mjs 4322`.
 5. Write `status: ready` and `published: <date>` in its `guide.md`, and build.
 
@@ -56,8 +56,8 @@ From nine guides on, the home page lists every guide by topic and the library ge
 
 ## Test
 
-    node tools/test.mjs      builds 24 test guides in work/, then checks the pages, the build's refusals and the server
-    node tools/try-24.mjs    builds only those 24, to look at
+    node tools/test.mjs      builds 24 test guides in work/, then checks the pages, the refusals, deliveries and the server
+    node tools/try-24.mjs    builds only those 24, to look at. Add --films to try the player with real films
 
 ## Deploying
 
