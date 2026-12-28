@@ -196,6 +196,8 @@ Keep the master where it is. It doesn't go to the site.
 
 Line breaks and curly or straight quotes don't count as differences. Everything else does.
 
+Type quotes and apostrophes either way. The page shows curly ones in its own words, and leaves messages, code and file names exactly as typed.
+
 A message in the film that the reader shouldn't send, such as one that only sets up the recording, is the one exception. Write it in `film.json` as `{ "text": "…", "not for the reader": "why" }`.
 
 ## The 20 guides

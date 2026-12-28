@@ -46,6 +46,13 @@ for (const [what, file, change, says] of [
 }
 passed("a ready guide missing its film, captions, PDF, a picture, a promise or its made-up line stops the build and leaves the last site as it was");
 
+const typed = `A student's "first" try in \`it's.py\`, the '90s, **"why"** and ("so").`;
+without(words("citation-map"), (t) => t.replace(/^Result: .*$/m, `Result: ${typed}`), (r) => {
+  assert.equal(r.status, 0, r.stderr);
+  assert.ok(page("citation-map").includes("A student’s “first” try in <code>it's.py</code>, the ’90s, <b>“why”</b> and (“so”)."));
+});
+passed("quotes and apostrophes are curly in the words, and as typed in code");
+
 const port = 4398;
 without(words("agent-gym"), (t) => t.replace("status: ready", "status: draft"), (r) => {
   assert.equal(r.status, 0, r.stderr);

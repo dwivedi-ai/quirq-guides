@@ -30,6 +30,19 @@ for (const id of fs.readdirSync(shelf, { withFileTypes: true }).filter((d) => d.
   guides.push(g);
 }
 if (refused.length) { console.error(`\nNothing was built.\n${refused.join("\n")}`); process.exit(1); }
+/** Curly quotes and apostrophes in the words around the messages. Messages, code and file names stay as typed. */
+const curl = (s) => s.replace(/`[^`]*`|["']/g, (m, i) => {
+  if (m.length > 1) return m;
+  const opens = /^$|[\s([“‘*—–/]/.test(s[i - 1] ?? "") && /[\p{L}\p{N}`*₹$"'“‘]/u.test(s[i + 1] ?? "") && !/^'\d\ds?\b/.test(s.slice(i));
+  return m === '"' ? (opens ? "“" : "”") : opens ? "‘" : "’";
+});
+for (const g of guides) {
+  for (const k of ["title", "home", "library", "art"]) g[k] = curl(g[k]);
+  g.promise = g.promise.map(curl); g.honest = g.honest.map(([what, text]) => [what, curl(text)]);
+  g.chapters = g.chapters.map((c) => ({ ...c, title: curl(c.title) }));
+  for (const s of [...g.steps, ...(g.check ? [g.check] : [])]) { for (const k of ["title", "result", "picture"]) s[k] = curl(s[k]); s.results = s.results.map(curl); s.body = s.body.map((b) => (typeof b === "string" ? curl(b) : b)); }
+  for (const c of g.sources) { c.what = curl(c.what); c.who = curl(c.who); }
+}
 const place = (g) => { const k = config.originals.indexOf(g.id); return k < 0 ? 100 + Number(g.number.slice(1)) : k; };
 guides.sort((a, b) => place(a) - place(b));
 for (const g of guides) {
