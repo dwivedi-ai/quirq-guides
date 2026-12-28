@@ -8,14 +8,15 @@ The guides site, built from the owner's vanGogh design (`guidespage.vangogh`): a
 
 | | |
 |---|---|
-| `src/guides.mjs` | every guide: text, chapters, steps, files |
+| `guides/<id>/` | one guide: `guide.md` for its words, `film.json` for its chapters, its PDF, ZIP, agents and answer key, and `pictures/` |
+| `media/<id>/` | its web film, poster and captions |
+| `docs/what-a-guide-needs.md` | what each guide must arrive with, and how to write `guide.md`. `docs/example-guide` is filled in |
+| `site.config.json` | the featured guide, topics, size limits, and the differences we accept in the first two guides |
 | `src/site.css`, `src/*.js` | the look, search, player |
-| `src/art`, `src/icons.mjs` | pictures and icons taken from the design by `tools/export-design.mjs` |
-| `src/downloads` | each guide's PDF, starter ZIP and text files. The coding agent's come from `guide-pdf/v3`, the software factory's from `guide-pdf/v2` |
-| `src/kit` | the software factory's agent files, the same as in its ZIP, for the copy buttons |
+| `src/read-guide.mjs`, `src/check-guide.mjs` | read a guide's folder, and find what is missing or doesn't match |
+| `src/icons.mjs` | icons taken from the design by `tools/export-design.mjs`, which also exports the coding agent's pictures and the four card pictures |
 | `build.mjs` | writes the site to `dist/` |
-| `serve.mjs` | serves `dist/`, and the films at `/media/` |
-| `media/` | the web-ready films, posters and captions |
+| `serve.mjs` | serves `dist/`, and the films of its guides at `/media/` |
 
 ## Films
 
@@ -23,7 +24,7 @@ The site serves its own films, the way tube.quirq.dev does: a ready-made MP4 sen
 
     <id>/<id>-1080p.mp4     H.264, AAC, index at the front (faststart)
     <id>/<id>-poster.jpg    1920x1080
-    <id>/<id>.vtt           captions, optional
+    <id>/<id>.vtt           captions
 
 - `MEDIA_DIR` (or `mediaDir` in `site.config.json`) is that folder. It is `media/` here, and the site's image carries it, so a fresh deployment needs no other step for its films.
 - `MEDIA_URL` at build time (or `mediaUrl`) is the address, when the films are ever served from somewhere else.
@@ -35,15 +36,32 @@ Make the web film from a finished master, which stays as it is:
 
     ffmpeg -i master.mp4 -vf scale=1920:1080:flags=lanczos -c:v libx264 -preset medium -crf 24 -pix_fmt yuv420p -c:a copy -movflags +faststart media/<id>/<id>-1080p.mp4
 
-`tools/captions.mjs` writes the captions from a film's narration and its timings. The software factory's film is in `media/` too, with its chapter times in `src/guides.mjs`; its page text comes from the filmed run and from the starter kit.
+`tools/captions.mjs` writes the captions from a film's narration and its timings.
+
+The build prints how much the films and the Git history take, and warns before they reach the sizes planned in `site.config.json`. [`docs/where-the-videos-live.md`](docs/where-the-videos-live.md) says what to do then.
 
 ## Add a guide
 
-A guide without `ready: true` is listed as "Coming soon", with nothing to click. When its film is done: put the files in the media folder, put its PDF and ZIP in `src/downloads`, fill in `duration`, `chapters`, `steps`, `check` and `agents` (each agent as a text file) in `src/guides.mjs` as the coding agent does, set `ready: true` (and `captions: true` if there is a `.vtt`), and build.
+No page needs code of its own. A guide is a folder, and the build makes its page, its place in the library and search, and its downloads.
+
+1. `node check.mjs <delivered folder>` lists everything that is missing or doesn't match. `--words` checks `guide.md` alone, before filming.
+2. `node tools/take-in.mjs <delivered folder>` copies it into `guides/` and `media/` as a draft, once that check passes.
+3. Make its pictures. Their names and sizes are in `site.config.json`. Write `card picture:` in its `guide.md`.
+4. `node build.mjs --drafts` builds the site with it into `work/drafts`. See it with `SITE_DIR=work/drafts node serve.mjs 4322`.
+5. Write `status: ready` and `published: <date>` in its `guide.md`, and build.
+
+A **draft** is never on the site, and its film can't be opened. A guide marked **ready** with anything missing stops the build. Only research lab and newsroom may say **coming soon**.
+
+From nine guides on, the home page lists every guide by topic and the library gets its topics (`manyFrom` in `site.config.json`).
+
+## Test
+
+    node tools/test.mjs      builds 24 test guides in work/, then checks the pages, the build's refusals and the server
+    node tools/try-24.mjs    builds only those 24, to look at
 
 ## Deploying
 
-Nothing has been deployed. The `Dockerfile` and `deploy.json` are ready for XO Launchpad: port 8080, health at `/health`, no environment variables and no disk. The films are part of the image, and the build stops if a guide marked ready has no film, poster or captions.
+The site runs on XO Launchpad at the address in `deploy.json`. **A push of `main` to the `launchpad` remote goes live**, so get the owner's approval first. The `Dockerfile` serves on port 8080, with health at `/health`, no environment variables and no disk. The films are part of the image.
 
 ## Fonts
 

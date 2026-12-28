@@ -8,9 +8,10 @@ import path from "node:path";
 
 const [design, render, ffmpeg] = process.argv.slice(2);
 const root = path.resolve(import.meta.dirname, "..");
-const work = path.join(root, "work/art"), out = path.join(root, "src/art");
+const work = path.join(root, "work/art");
 fs.mkdirSync(work, { recursive: true });
-fs.mkdirSync(out, { recursive: true });
+/** Where a picture belongs: coding-agent-zoom-1 is guides/coding-agent/pictures/step-1-full.webp */
+const place = (k) => { const [, id, rest] = /^(coding-agent|research-lab|software-factory|newsroom)-?(.*)$/.exec(k); return path.join(root, "guides", id, "pictures", `${rest.replace(/^zoom-(\d)$/, "step-$1-full") || "card"}.webp`); };
 const doc = JSON.parse(fs.readFileSync(design, "utf8")), N = doc.nodes, all = Object.values(N);
 const r = (v) => +v.toFixed(2);
 
@@ -70,4 +71,4 @@ const art = { "coding-agent": "2:133", "research-lab": "2:200", "software-factor
 execFileSync(render, [copy, ...Object.entries(art).flatMap(([k, id]) => [id, path.join(work, `${k}.png`)])], { env: { ...process.env, SCALE: "2" }, stdio: "inherit" });
 const blobs = { "coding-agent-zoom-1": "4ed6a088", "coding-agent-zoom-2": "02b7e9e5", "coding-agent-zoom-3": "109df718", "coding-agent-zoom-4": "a5aa7a58" };
 for (const [k, h] of Object.entries(blobs)) fs.writeFileSync(path.join(work, `${k}.png`), Buffer.from(doc.blobs[Object.keys(doc.blobs).find((x) => x.startsWith(h))], "base64"));
-for (const k of [...Object.keys(art), ...Object.keys(blobs)]) execFileSync(ffmpeg, ["-y", "-loglevel", "error", "-i", path.join(work, `${k}.png`), "-c:v", "libwebp", "-quality", "90", "-compression_level", "6", path.join(out, `${k}.webp`)]);
+for (const k of [...Object.keys(art), ...Object.keys(blobs)]) execFileSync(ffmpeg, ["-y", "-loglevel", "error", "-i", path.join(work, `${k}.png`), "-c:v", "libwebp", "-quality", "90", "-compression_level", "6", place(k)]);

@@ -1,0 +1,25 @@
+// Copies a delivered guide into the site, as a draft, once it passes the full check.
+//   node tools/take-in.mjs /home/coder/marketing/series20/S01/guide
+// Only the files guide.md names are copied, so screens/ and permissions/ stay where they are. Run again after a change: what the site
+// itself added to guide.md (status, published, card picture) is kept. Then make the pictures, build with --drafts, look, and mark it ready.
+import { execFileSync } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
+import { parseGuide, readGuide } from "../src/read-guide.mjs";
+
+const root = path.join(import.meta.dirname, ".."), from = path.resolve(process.argv[2] ?? "");
+try { execFileSync("node", [path.join(root, "check.mjs"), from], { stdio: "inherit" }); } catch { console.error("\nNothing was copied."); process.exit(1); }
+const { number } = parseGuide(fs.readFileSync(path.join(from, "guide.md"), "utf8")).fields;
+const id = new RegExp(`^\\| ${number} \\| \`([a-z0-9-]+)\``, "m").exec(fs.readFileSync(path.join(root, "docs/what-a-guide-needs.md"), "utf8"))[1];
+const g = readGuide(from, id), to = path.join(root, "guides", id), reel = path.join(root, "media", id), here = path.join(to, "guide.md");
+const own = ["status", "published", "card picture"], kept = fs.existsSync(here) ? parseGuide(fs.readFileSync(here, "utf8")).fields : { status: "draft" };
+const text = g.text.replace(/\r\n/g, "\n").split("\n"), end = text.indexOf("---", 1);
+const words = [text[0], ...text.slice(1, end).filter((l) => !own.some((k) => l.toLowerCase().startsWith(`${k}:`))), ...own.filter((k) => kept[k]).map((k) => `${k}: ${kept[k]}`), ...text.slice(end)].join("\n");
+for (const d of [path.join(to, "pictures"), reel]) fs.mkdirSync(d, { recursive: true });
+const files = ["film.json", g.pdf, g.starter, g.messages, g.answer, ...g.agents.map((a) => `agents/${a}`)].filter(Boolean);
+for (const f of files) { fs.mkdirSync(path.dirname(path.join(to, f)), { recursive: true }); fs.copyFileSync(path.join(from, f), path.join(to, f)); }
+fs.writeFileSync(here, words);
+for (const e of ["-1080p.mp4", "-poster.jpg", ".vtt"]) fs.copyFileSync(path.join(from, "film", `${id}${e}`), path.join(reel, `${id}${e}`));
+console.log(`\nCopied to guides/${id} and media/${id}, status: ${kept.status}.`);
+const missing = ["card", "thumb", ...g.steps.flatMap((_, i) => [`step-${i + 1}`, `step-${i + 1}-full`]), "check"].filter((p) => !fs.existsSync(path.join(to, "pictures", `${p}.webp`)));
+if (missing.length) console.log(`Pictures still to make in guides/${id}/pictures: ${missing.join(", ")}`);
