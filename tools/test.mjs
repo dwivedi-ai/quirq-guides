@@ -14,8 +14,10 @@ const without = (file, change, then) => { const was = fs.readFileSync(file); try
 const passed = (what) => console.log(`✓ ${what}`);
 
 const s01 = page("graph-to-spreadsheet"), s02 = page("reproduce-a-paper"), s14 = page("citation-map"), key = "graph-to-spreadsheet-answer-key.csv";
-assert.equal(fs.readdirSync(path.join(site, "guides"), { withFileTypes: true }).filter((d) => d.isDirectory()).length, 22);
-passed("22 guides have a page, and the two coming soon have none");
+const soon = fs.readdirSync(guides).filter((id) => !/^status: ready$/m.test(fs.readFileSync(words(id), "utf8")));
+assert.deepEqual(fs.readdirSync(path.join(site, "guides"), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).sort(), fs.readdirSync(guides).filter((id) => !soon.includes(id)).sort());
+assert.deepEqual(soon, ["research-lab"]);
+passed("23 guides have a page, and the one coming soon has none");
 
 assert.match(fs.readFileSync(words("reproduce-a-paper"), "utf8"), /^\[example\]$/m);
 assert.ok(!/working example/i.test(s02) && !/href=""/.test(s02) && !/<p>\s*<\/p>|<div class="take">\s*<\/div>/.test(s02));
@@ -106,6 +108,11 @@ without(words("citation-map"), (t) => t.replace(/^- Everything else here .*$/m, 
   assert.ok(p.includes("<li><b>The diagrams</b><span>Quirq</span><span>Made for this guide</span></li>"));
 });
 passed("a source without a link shows what a reader may do with it, and looks as before when that isn't given");
+
+without(words("citation-map"), (t) => t.replace(/^Picture: .*$/m, "Picture: The **Map** tab beside `papers.csv`."), (r) => {
+  assert.equal(r.status, 0, r.stderr); assert.ok(page("citation-map").includes('alt="The Map tab beside papers.csv."'));
+});
+passed("a picture's description is read out without bold or code marks");
 
 const port = 4398;
 without(words("agent-gym"), (t) => t.replace("status: ready", "status: draft"), (r) => {

@@ -1,0 +1,277 @@
+WEBVTT
+
+1
+00:00:02.549 --> 00:00:05.843
+Every fact on this page has a source button.
+
+2
+00:00:05.987 --> 00:00:10.591
+Click it, and you see the exact
+sentence that fact came from.
+
+3
+00:00:10.801 --> 00:00:15.455
+A small team of Claude agents
+made this page, in Cowork.
+
+4
+00:00:15.681 --> 00:00:17.468
+Let's build that team.
+
+5
+00:00:19.749 --> 00:00:21.458
+Start with a project.
+
+6
+00:00:21.509 --> 00:00:24.497
+Press New, give it a name, and create it.
+
+7
+00:00:30.233 --> 00:00:32.021
+Next, the agents.
+
+8
+00:00:32.085 --> 00:00:35.757
+Open Automations, then
+Agents, and create one.
+
+9
+00:00:35.935 --> 00:00:37.782
+First, a reporter.
+
+10
+00:00:42.400 --> 00:00:45.294
+The reporter gets a short list of sites.
+
+11
+00:00:45.467 --> 00:00:48.999
+Most of them are the
+model makers' own pages.
+
+12
+00:00:49.266 --> 00:00:53.445
+ThursdAI is only for hearing about releases.
+
+13
+00:00:53.684 --> 00:00:58.588
+Nothing from it is used until the
+maker's own page confirms it.
+
+14
+00:00:58.716 --> 00:01:00.345
+And it doesn't write news.
+
+15
+00:01:00.345 --> 00:01:01.885
+It writes claims.
+
+16
+00:01:02.064 --> 00:01:06.221
+One fact each, with the page
+where that fact can be checked.
+
+17
+00:01:06.346 --> 00:01:10.946
+Let it run commands, because
+that's how it opens web pages.
+
+18
+00:01:11.184 --> 00:01:14.064
+Keep it to this one project, and save.
+
+19
+00:01:17.200 --> 00:01:20.681
+Now the most important
+one: the fact checker.
+
+20
+00:01:21.013 --> 00:01:25.308
+It didn't collect these claims,
+so it opens every source again,
+
+21
+00:01:25.308 --> 00:01:29.389
+and copies the exact sentence
+that supports each one.
+
+22
+00:01:29.655 --> 00:01:33.865
+If it can't find that sentence,
+the claim is left out.
+
+23
+00:01:46.000 --> 00:01:47.913
+Add two more the same way.
+
+24
+00:01:48.093 --> 00:01:52.068
+An editor, who writes only
+from confirmed claims.
+
+25
+00:01:52.260 --> 00:01:54.687
+And a publisher, who builds the page,
+
+26
+00:01:54.687 --> 00:01:57.907
+and asks you before it counts as approved.
+
+27
+00:02:00.499 --> 00:02:02.537
+Now put it on a schedule.
+
+28
+00:02:02.696 --> 00:02:06.793
+Every day, at seven in the
+morning, the Reporter starts.
+
+29
+00:02:07.004 --> 00:02:10.556
+Then say what to do, and
+who gets the work next.
+
+30
+00:02:21.483 --> 00:02:24.313
+It will start on its own tomorrow at seven.
+
+31
+00:02:24.495 --> 00:02:27.663
+We don't want to wait for
+that, so press Run now.
+
+32
+00:02:31.666 --> 00:02:36.695
+Cowork opens a thread for the reporter,
+and it goes through the list.
+
+33
+00:02:37.023 --> 00:02:39.718
+Two and a half minutes later, it's back,
+
+34
+00:02:39.718 --> 00:02:43.410
+with 74 claims about seven new models.
+
+35
+00:02:46.080 --> 00:02:49.887
+Now they go to the fact checker,
+in a thread of its own.
+
+36
+00:02:50.122 --> 00:02:54.412
+It opens 30 pages, and
+saves a copy of each one.
+
+37
+00:02:54.660 --> 00:02:57.084
+70 claims are confirmed.
+
+38
+00:02:57.084 --> 00:02:58.838
+Four are left out.
+
+39
+00:02:59.430 --> 00:03:00.787
+Look at this one.
+
+40
+00:03:00.991 --> 00:03:06.025
+Our reporter wrote that Tencent's new
+model is better at editing slides,
+
+41
+00:03:06.025 --> 00:03:08.197
+documents, and spreadsheets.
+
+42
+00:03:08.484 --> 00:03:12.287
+But Tencent's page only
+says editing for slides.
+
+43
+00:03:12.498 --> 00:03:15.954
+A small difference, but it's
+not what the page says.
+
+44
+00:03:15.954 --> 00:03:18.011
+So, out it goes.
+
+45
+00:03:19.817 --> 00:03:22.952
+The editor gets only what was confirmed.
+
+46
+00:03:23.250 --> 00:03:26.848
+It writes four stories,
+and drops two models,
+
+47
+00:03:26.848 --> 00:03:30.051
+because nobody could
+confirm when they came out.
+
+48
+00:03:33.892 --> 00:03:37.753
+Then the publisher builds the
+page, and stops to ask you.
+
+49
+00:03:37.910 --> 00:03:39.802
+Open the page first.
+
+50
+00:03:39.909 --> 00:03:42.825
+It's right here, in Cowork's preview.
+
+51
+00:03:42.963 --> 00:03:46.852
+Click a source, and there's
+the sentence, word for word.
+
+52
+00:03:47.959 --> 00:03:52.402
+And the copy the fact checker
+saved is in the project's files.
+
+53
+00:03:52.618 --> 00:03:55.315
+So you can find that sentence yourself.
+
+54
+00:04:04.978 --> 00:04:08.895
+Further down is everything
+that was left out, and why.
+
+55
+00:04:13.223 --> 00:04:15.746
+If you're happy with it, approve it.
+
+56
+00:04:15.864 --> 00:04:18.152
+That doesn't put anything online.
+
+57
+00:04:18.237 --> 00:04:21.264
+It only marks this edition as approved.
+
+58
+00:04:30.875 --> 00:04:32.700
+So that's your newsroom.
+
+59
+00:04:32.840 --> 00:04:34.913
+Give it sources you trust.
+
+60
+00:04:35.018 --> 00:04:37.914
+Check every claim before anyone writes.
+
+61
+00:04:37.914 --> 00:04:40.628
+And keep the last word for yourself.
+
+62
+00:04:40.864 --> 00:04:45.656
+Change the list of sites, and it
+can cover any subject you follow.

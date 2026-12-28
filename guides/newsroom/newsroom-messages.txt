@@ -1,0 +1,10 @@
+Project chat
+
+Replace YOUR NAME and YOUR EMAIL with your own before sending. Both go into every commit, so use an email you don't mind sharing.
+
+Set up Git in this project with a branch called main, and make a first commit with the files here. Use the name YOUR NAME and the email YOUR EMAIL, and save both for this project only.
+
+
+Large text box in the new automation
+
+collect today's claims. When they're ready, ask the coordinator to pass your branch to the Fact-checker, then the Editor, then the Publisher, each in its own thread and each starting from the branch before it. The edition is named after today's date.

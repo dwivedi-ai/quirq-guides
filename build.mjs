@@ -67,7 +67,7 @@ const asset = (file) => `/assets/${file}?v=${stamp(file)}`;
 const url = (g) => `/guides/${g.id}/`;
 const media = (g) => { const at = `${films}/${g.id}/${g.id}`; return { video: `${at}-1080p.mp4`, poster: `${at}-poster.jpg`, captions: `${at}.vtt` }; };
 const picture = (g, name) => { const file = path.join(g.folder, "pictures", `${name}.webp`); return { size: imageSize(file), url: `/assets/art/${g.id}-${name}.webp?v=${createHash("sha256").update(fs.readFileSync(file)).digest("hex").slice(0, 8)}` }; };
-const image = (g, name, w, h, alt, more = "") => `<img src="${picture(g, name).url}" width="${w}" height="${h}" alt="${esc(alt)}"${more}>`;
+const image = (g, name, w, h, alt, more = "") => `<img src="${picture(g, name).url}" width="${w}" height="${h}" alt="${esc(alt.replace(/\*\*([^*]+)\*\*|`([^`]+)`/g, "$1$2"))}"${more}>`;   // a description is read out, so without bold and code marks
 const LAZY = ' loading="lazy"';
 const MATERIAL = { video: "movie", pdf: "file", starter: "zip", data: "table", sources: "sources", example: "external", answer: "check" };
 

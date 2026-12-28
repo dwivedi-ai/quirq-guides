@@ -1,0 +1,28 @@
+{
+  "duration": 286.95,
+  "chapters": [
+    {
+      "at": 18.25,
+      "title": "Build the team"
+    },
+    {
+      "at": 118.98333,
+      "title": "Set the time"
+    },
+    {
+      "at": 150.15,
+      "title": "Watch it work"
+    },
+    {
+      "at": 212.38333,
+      "title": "Read it, then decide"
+    },
+    {
+      "at": 222.96667,
+      "title": "Check the result yourself"
+    }
+  ],
+  "messages": [
+    "collect today's claims. When they're ready, ask the coordinator to pass your branch to the Fact-checker, then the Editor, then the Publisher, each in its own thread and each starting from the branch before it. The edition is named after today's date."
+  ]
+}

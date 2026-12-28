@@ -64,6 +64,15 @@ if (process.argv.includes("--icons")) process.exit();
 for (const n of all) if (/^Enlarge|^Video length$|^Viewed •/.test(n.name)) n.visible = false;
 // The owner's wording for the software factory card (28 December 2026). Changed in the site's copy only; the design file keeps its own.
 N["2:292"].text.characters = "Merge booking app?";
+// The newsroom card shows the page its film made: Open Model News, the lead story of 28 December 2026 and the line in its saved source. The wind turbines go with the old story. Site's copy only.
+{
+  const say = (id, characters, change = {}) => Object.assign(N[id].text, { characters }, change);
+  say("2:313", "Open Model News", { fontSize: 30 }); say("3:70", "Open Model News", { fontSize: 17 });
+  say("2:316", "DeepSeek updates\nV4.1-Flash", { fontSize: 15, lineHeight: 16 }); N["2:316"].size = { w: 130, h: 32 }; N["2:316"].transform.f = 61;
+  say("2:352", "DeepSeek   [1]");
+  say("2:355", "“DeepSeek-V4.1-\nFlash-1214 Release\n2026/12/14”"); N["2:354"].size.w = 130;
+  for (const wood of ["2:317", "3:73"]) for (const n of kids(wood)) if (/^(Wind turbine|Rotor)$/.test(n.name)) n.visible = false;
+}
 const copy = path.join(work, "design.vangogh");
 fs.writeFileSync(copy, JSON.stringify(doc));
 const thumb = all.find((n) => n.name.startsWith("Coding agent • chapter one")).id;
