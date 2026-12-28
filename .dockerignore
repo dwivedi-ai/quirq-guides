@@ -1,0 +1,7 @@
+.git
+.xo
+dist
+work
+evidence
+node_modules
+.env*

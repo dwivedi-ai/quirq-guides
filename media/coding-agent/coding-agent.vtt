@@ -1,0 +1,257 @@
+WEBVTT
+
+1
+00:00:00.226 --> 00:00:03.229
+Let's build a coding agent in Cowork.
+
+2
+00:00:03.331 --> 00:00:04.630
+You give it a bug.
+
+3
+00:00:04.875 --> 00:00:09.614
+It finds the problem, fixes it,
+and proves that the fix works.
+
+4
+00:00:12.512 --> 00:00:14.330
+We'll start with a project.
+
+5
+00:00:14.382 --> 00:00:17.396
+Press New, give it a name, and create it.
+
+6
+00:00:22.317 --> 00:00:27.548
+I already have a small app with a bug
+in it, and a test that catches the bug.
+
+7
+00:00:27.794 --> 00:00:32.135
+So I'll attach the files,
+and ask Cowork to add them.
+
+8
+00:00:44.997 --> 00:00:48.040
+Here's the app, in Cowork's own preview.
+
+9
+00:00:48.203 --> 00:00:50.672
+It splits a bill between friends.
+
+10
+00:00:50.881 --> 00:00:53.633
+A hundred rupees, three friends,
+
+11
+00:00:53.633 --> 00:00:56.855
+and each one pays thirty-three
+point three three.
+
+12
+00:00:56.933 --> 00:00:58.262
+But look at the total.
+
+13
+00:00:58.262 --> 00:01:00.479
+Ninety-nine point nine nine.
+
+14
+00:01:00.602 --> 00:01:02.937
+One paisa has gone missing.
+
+15
+00:01:03.631 --> 00:01:05.088
+Now the test.
+
+16
+00:01:05.224 --> 00:01:08.595
+Cowork has a shell built
+in, so let's run it there.
+
+17
+00:01:09.881 --> 00:01:13.004
+One test passes, and one fails.
+
+18
+00:01:13.194 --> 00:01:17.421
+It wanted a hundred, and it got
+ninety-nine point nine nine.
+
+19
+00:01:17.552 --> 00:01:19.927
+That's what our agent has to fix.
+
+20
+00:01:22.837 --> 00:01:25.005
+So, let's build the agent.
+
+21
+00:01:25.213 --> 00:01:29.049
+Open Automations, then
+Agents, and create one.
+
+22
+00:01:29.049 --> 00:01:31.587
+Give it a name, and say what it's for.
+
+23
+00:01:36.533 --> 00:01:38.843
+The instructions matter most.
+
+24
+00:01:38.961 --> 00:01:40.604
+First, how to work.
+
+25
+00:01:40.827 --> 00:01:46.374
+Run the tests, find the cause, make the
+smallest fix, and run the tests again.
+
+26
+00:01:46.817 --> 00:01:48.580
+Then, the rules.
+
+27
+00:01:48.660 --> 00:01:52.136
+It must never change a
+test just to make it pass.
+
+28
+00:01:52.354 --> 00:01:56.558
+And if it can't fix the bug,
+it has to stop and say so.
+
+29
+00:01:56.700 --> 00:02:02.696
+Let it change files and run commands,
+keep it to this one project, and save.
+
+30
+00:02:02.908 --> 00:02:04.795
+That's the whole agent.
+
+31
+00:02:09.800 --> 00:02:12.388
+Now go back to the project's chat.
+
+32
+00:02:12.591 --> 00:02:15.959
+Describe the bug the way
+you'd tell a friend,
+
+33
+00:02:15.959 --> 00:02:18.678
+and ask for the Bug fixer by name.
+
+34
+00:02:21.515 --> 00:02:24.220
+Cowork starts a thread for the job,
+
+35
+00:02:24.220 --> 00:02:28.416
+and the Bug fixer works there,
+on its own copy of the code.
+
+36
+00:02:28.769 --> 00:02:31.648
+Open it, and you can watch each step.
+
+37
+00:02:35.132 --> 00:02:37.731
+About half a minute later, it's done.
+
+38
+00:02:38.021 --> 00:02:43.587
+The app rounded each share on its own,
+so nobody paid the paisa left over.
+
+39
+00:02:43.877 --> 00:02:46.579
+And it found something I hadn't mentioned.
+
+40
+00:02:46.836 --> 00:02:51.431
+Two hundred rupees between three
+came to one paisa too much.
+
+41
+00:02:52.928 --> 00:02:56.360
+Open the panel to see exactly what changed.
+
+42
+00:02:56.532 --> 00:02:58.032
+It's one file.
+
+43
+00:02:58.236 --> 00:03:03.799
+The app now counts in whole paise, and
+hands out the leftovers, one each.
+
+44
+00:03:08.733 --> 00:03:11.597
+The main version hasn't changed yet.
+
+45
+00:03:11.746 --> 00:03:16.148
+That part is your decision,
+so Cowork asks you first.
+
+46
+00:03:16.399 --> 00:03:20.072
+If it looks right, approve
+it, and the fix goes in.
+
+47
+00:03:28.528 --> 00:03:30.681
+Now, don't take its word for it.
+
+48
+00:03:30.716 --> 00:03:33.032
+Same test, same command.
+
+49
+00:03:33.070 --> 00:03:35.100
+This time, both pass.
+
+50
+00:03:36.367 --> 00:03:40.203
+The agent told us it never
+looked at the page itself.
+
+51
+00:03:40.223 --> 00:03:41.452
+So let's look.
+
+52
+00:03:41.792 --> 00:03:47.308
+Asha pays one paisa more, and the
+total is exactly one hundred.
+
+53
+00:03:49.333 --> 00:03:50.692
+Try two hundred.
+
+54
+00:03:50.692 --> 00:03:52.105
+That works too.
+
+55
+00:03:53.237 --> 00:03:55.257
+So that's your coding agent.
+
+56
+00:03:55.311 --> 00:03:57.725
+Start with a test that fails.
+
+57
+00:03:57.839 --> 00:03:59.597
+Write clear rules.
+
+58
+00:03:59.597 --> 00:04:02.273
+Describe the bug in plain words.
+
+59
+00:04:02.356 --> 00:04:04.673
+Then check the result yourself.

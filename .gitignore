@@ -1,0 +1,11 @@
+dist/
+work/
+evidence/
+node_modules/
+.env*
+# only web-ready films belong in media/: masters stay where they were made
+media/**/*
+!media/*/
+!media/*/*-1080p.mp4
+!media/*/*-poster.jpg
+!media/*/*.vtt

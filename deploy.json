@@ -1,0 +1,1 @@
+{"schema": 1, "name": "quirq-guides", "port": 8080, "health_path": "/health", "env": []}

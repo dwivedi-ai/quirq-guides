@@ -1,0 +1,58 @@
+{
+  "$schema": "xo/todos.schema.json",
+  "schema": 2,
+  "updated_at": "2026-12-28T14:02:27Z",
+  "sessions": {
+    "cse_4213b15dbac24650": {
+      "runtime": "claude_code",
+      "source_file": null,
+      "session_started_at": null,
+      "todos": [
+        {
+          "id": "647d6eb3",
+          "content": "Build the Quirq Guides site (home, coding-agent guide, library, mobile) from the owner's vanGogh design",
+          "status": "completed",
+          "description": null,
+          "active_form": "Building the Quirq Guides site from the owner's design",
+          "created_at": "2026-12-28T13:20:17Z",
+          "updated_at": "2026-12-28T13:44:20Z",
+          "deleted_at": null,
+          "deleted_by": null
+        },
+        {
+          "id": "89d930a1",
+          "content": "Add the videos and resources for the research lab, software factory and newsroom guides when they are ready",
+          "status": "pending",
+          "description": null,
+          "active_form": null,
+          "created_at": "2026-12-28T13:20:18Z",
+          "updated_at": "2026-12-28T13:20:18Z",
+          "deleted_at": null,
+          "deleted_by": null
+        },
+        {
+          "id": "2c16d00c",
+          "content": "Carry the web-ready guide films, posters and captions in the site's own build, so a fresh deployment has them",
+          "status": "completed",
+          "description": null,
+          "active_form": null,
+          "created_at": "2026-12-28T13:20:18Z",
+          "updated_at": "2026-12-28T14:02:26Z",
+          "deleted_at": null,
+          "deleted_by": null
+        },
+        {
+          "id": "76fc3a9f",
+          "content": "Deploy the guides site to Launchpad (owner presses Deploy), then check the live video, chapters and downloads",
+          "status": "pending",
+          "description": null,
+          "active_form": null,
+          "created_at": "2026-12-28T14:02:27Z",
+          "updated_at": "2026-12-28T14:02:27Z",
+          "deleted_at": null,
+          "deleted_by": null
+        }
+      ]
+    }
+  }
+}
