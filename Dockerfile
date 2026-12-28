@@ -1,6 +1,7 @@
 FROM node:24-alpine
 WORKDIR /app
 COPY package.json site.config.json build.mjs serve.mjs ./
+COPY guides ./guides
 COPY media ./media
 COPY src ./src
 RUN node build.mjs

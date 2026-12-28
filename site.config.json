@@ -3,6 +3,8 @@
   "mediaDir": "media",
   "mediaUrl": "/media",
   "featured": "coding-agent",
+  "manyFrom": 9,
+  "storage": { "media": [500, 700], "history": [750, 1000] },
   "topics": ["Code", "Research", "Data", "Study", "Jobs and college"],
   "originals": ["coding-agent", "research-lab", "software-factory", "newsroom"],
   "limits": {

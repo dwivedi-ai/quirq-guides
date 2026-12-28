@@ -22,5 +22,8 @@
       "title": "Check the result yourself"
     }
   ],
-  "messages": []
+  "messages": [
+    "Here's a small app that splits a bill, with its test. It has a bug, and we'll fix that next. For now, just add the files to main as they are, and put split.test.js in a folder called test.",
+    "Three friends split a Rs 100 bill. The app tells each of them to pay Rs 33.33, but that adds up to Rs 99.99. One paisa is missing. Ask the Bug fixer to find out why and fix it."
+  ]
 }

@@ -161,7 +161,7 @@ export function checkGuide(g, { config, stage, films }) {
   const shots = [...g.steps.map((_, i) => `step-${i + 1}`), "check"];
   if (stage === "delivery") { for (const s of shots) there(`screens/${s}.png`, "a screenshot"); return done(); }
   if (!g.art) add("guide.md: “card picture:” says what the card picture shows");
-  if (!/^\d{4}-\d\d-\d\d$/.test(g.published)) add("guide.md: “published:” is the release date, like 2027-01-31");
+  if (g.status === "ready" && !/^\d{4}-\d\d-\d\d$/.test(g.published)) add("guide.md: “published:” is the release date, like 2027-01-31");
   for (const s of ["card", "thumb", ...shots, ...g.steps.map((_, i) => `step-${i + 1}-full`)]) if (there(`pictures/${s}.webp`, "a picture")) {
     const [w, h] = imageSize(at(`pictures/${s}.webp`)) ?? [0, 0], want = pictures[s.replace(/-\d+$/, "")];
     size(at(`pictures/${s}.webp`), limits.megabytes.picture, `pictures/${s}.webp`);
