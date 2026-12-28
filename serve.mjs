@@ -1,6 +1,8 @@
 // Serves the built site, and each guide's film, poster and captions at /media/.
 //   node serve.mjs [port]    or PORT; 4321 when neither is set. HOST is this machine only, unless set
 //   MEDIA_DIR     the folder with <id>/<id>-1080p.mp4, <id>-poster.jpg and <id>.vtt; media/ unless set
+//   SITE_DIR      the built site; dist/ unless set
+// Only the films of guides on the built site are served, so a draft's film can wait in the media folder.
 // A film is sent in the byte ranges the player asks for, so a jump to a chapter fetches only what it needs.
 import fs from "node:fs";
 import http from "node:http";
@@ -9,8 +11,8 @@ import { pipeline } from "node:stream";
 
 const root = import.meta.dirname, config = JSON.parse(fs.readFileSync(path.join(root, "site.config.json"), "utf8"));
 const port = Number(process.argv[2] || process.env.PORT || config.port), host = process.env.HOST || "127.0.0.1";
-const site = path.join(root, "dist"), films = path.resolve(root, process.env.MEDIA_DIR || config.mediaDir);
-const TYPE = { ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".svg": "image/svg+xml", ".webp": "image/webp", ".jpg": "image/jpeg", ".woff2": "font/woff2", ".mp4": "video/mp4", ".vtt": "text/vtt; charset=utf-8", ".pdf": "application/pdf", ".zip": "application/zip", ".txt": "text/plain; charset=utf-8" };
+const site = path.resolve(root, process.env.SITE_DIR || "dist"), films = path.resolve(root, process.env.MEDIA_DIR || config.mediaDir);
+const TYPE = { ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".svg": "image/svg+xml", ".webp": "image/webp", ".jpg": "image/jpeg", ".woff2": "font/woff2", ".mp4": "video/mp4", ".vtt": "text/vtt; charset=utf-8", ".pdf": "application/pdf", ".zip": "application/zip", ".txt": "text/plain; charset=utf-8", ".csv": "text/csv; charset=utf-8", ".xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" };
 const MEDIA = new Set([".mp4", ".vtt", ".jpg"]);
 
 const server = http.createServer((req, res) => {
@@ -23,7 +25,7 @@ const server = http.createServer((req, res) => {
   if (name === "/health") return end(200);
 
   const film = name.startsWith("/media/");
-  if (film && (!MEDIA.has(path.extname(name)) || name.includes("/."))) return end(404);
+  if (film && (!MEDIA.has(path.extname(name)) || name.includes("/.") || !fs.existsSync(path.join(site, "guides", name.split("/")[2], "index.html")))) return end(404);
   let file = film ? path.join(films, name.slice(7)) : path.join(site, name), code = 200;
   let stat = fs.statSync(file, { throwIfNoEntry: false });
   if (!film && stat?.isDirectory()) {

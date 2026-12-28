@@ -85,7 +85,9 @@ export function pdfPages(bytes) {
       const list = m[4]?.match(/[0-9a-fA-F]+/g), first = parseInt(m[1], 16);
       for (let k = first; k <= parseInt(m[2], 16); k++) map.set(k, list ? word(list[k - first] ?? "") : String.fromCodePoint(word(m[3]).codePointAt(0) + k - first));
     }
-    const f = { map, bytes: (/begincodespacerange\s*<([0-9a-fA-F]+)>/.exec(c)?.[1].length ?? 4) / 2 };
+    const simple = !table && !/\/Subtype\s*\/Type(0|3)\b/.test(dict(id));   // a plain font with no table of its own: one byte a letter, in the usual Western order
+    if (simple) for (let k = 32; k < 256; k++) map.set(k, new TextDecoder(/MacRoman/.test(dict(id)) ? "macintosh" : "windows-1252").decode(Uint8Array.of(k)));
+    const f = { map, bytes: simple ? 1 : (/begincodespacerange\s*<([0-9a-fA-F]+)>/.exec(c)?.[1].length ?? 4) / 2 };
     fonts.set(id, f);
     return f;
   };

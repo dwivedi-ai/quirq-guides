@@ -19,7 +19,7 @@ if (!left.length) {
   console.log(`  promise 1: ${g.promise[0]}\n  promise 2: ${g.promise[1]}`);
   for (const [i, s] of [...g.steps, g.check].entries()) console.log(`  ${s === g.check ? " ✓" : String(i + 1).padStart(2, "0")}  ${s.title}${s.body.filter((p) => p.copy).length ? `  (${s.body.filter((p) => p.copy).length} to copy)` : ""}`);
 }
-for (const n of notes) console.log(`  accepted  ${n}`);
+for (const n of notes) console.log(`  · ${n}`);
 for (const p of left) console.log(`  ✗ ${p}`);
 console.log(left.length ? `${left.length} to fix` : words ? "The words are complete." : "Everything is here and matches.");
 process.exitCode = left.length ? 1 : 0;

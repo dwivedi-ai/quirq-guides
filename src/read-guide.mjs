@@ -7,7 +7,7 @@ import path from "node:path";
 const FIELDS = {
   number: "S01 to S20", status: "draft, ready or coming soon", published: "the release date, 2027-01-31", topic: "one of the topics in site.config.json",
   title: "the guide's name", card: "the home page text", row: "the library line", "promise 1": "the first line under the title", "promise 2": "the second line under the title",
-  search: "other words to find it by", "card picture": "what the card picture shows", simulated: "no, or what is simulated", example: "the working example's link",
+  search: "other words to find it by", "card picture": "what the card picture shows", simulated: "no, or what is simulated", "made up": "what is made up, such as the people or the data", limit: "what this can’t do, or was done another way", example: "the working example's link",
   "answer key": "the answer file's name", agents: "agent files, separated by commas",
   pdf: "the PDF's name, if not <id>.pdf", starter: "the ZIP's name, if not <id>-starter.zip", messages: "a ready-made messages file", "coming with": "for a guide that is coming soon",
 };
@@ -90,9 +90,9 @@ export function readGuide(folder, id) {
   const { fields: f, ...g } = parseGuide(source), problems = g.problems;
   const status = f.status || "draft", film = status === "coming soon" ? null : json(path.join(folder, "film.json"), problems);
   return {
-    ...g, id, folder, fields: f, status, ready: status === "ready", number: f.number || "", topic: f.topic ?? "", published: f.published ?? "",
+    ...g, id, folder, text: source, fields: f, status, ready: status === "ready", number: f.number || "", topic: f.topic ?? "", published: f.published ?? "",
     title: f.title ?? "", home: f.card ?? "", library: f.row ?? "", promise: [f["promise 1"] ?? "", f["promise 2"] ?? ""], keywords: f.search ?? "", art: f["card picture"] ?? "",
-    simulated: /^no\.?$/i.test(f.simulated ?? "no") ? "" : f.simulated, example: f.example ?? "",
+    honest: [["Simulated", f.simulated], ["Made up", f["made up"]], ["Limit", f.limit]].filter(([, t]) => t && !/^no\.?$/i.test(t)), example: f.example ?? "",
     pdf: f.pdf || `${id}.pdf`, starter: f.starter || `${id}-starter.zip`, messages: f.messages || "", answer: f["answer key"] ?? "", agents: typed(f.agents), comingWith: typed(f["coming with"]),
     film, duration: film?.duration, chapters: (film?.chapters ?? []).slice(0, -1), checkAt: film?.chapters?.at(-1)?.at,
   };

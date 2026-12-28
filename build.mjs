@@ -21,7 +21,7 @@ const time = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart
 const guides = [], refused = [], published = new Map();
 for (const id of fs.readdirSync(shelf, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name)) {
   const g = readGuide(path.join(shelf, id), id), { problems, notes } = checkGuide(g, { config, stage: "site", films: films.startsWith("/") ? path.join(reels, id) : films });
-  for (const n of notes) console.log(`${id}: accepted, ${n}`);
+  for (const n of notes) console.log(`${id}: ${n}`);
   if (g.status === "draft") {
     console.log(`${id}: draft, not published${problems.length ? `. ${problems.length} to fix${drafts ? `\n${problems.map((p) => `  ✗ ${p}`).join("\n")}` : ""}` : ", complete"}`);
     if (!drafts || problems.length) continue;
@@ -42,7 +42,7 @@ for (const g of guides) {
   g.materials = g.ready ? [["video", `${time(Math.round(g.duration))} video`], ["pdf", `${g.pages}-page PDF`], ["starter", "Starter files"], ...(g.example ? [["example", "Working example"]] : []), ...(g.answer ? [["answer", "Answer key"]] : [])]
     : g.comingWith.map((label) => [{ Video: "video", PDF: "pdf", "Sample data": "data", "Source list": "sources" }[label] ?? "starter", label]);
 }
-const topics = config.topics.map((name) => ({ name, id: name.toLowerCase().replace(/[^a-z]+/g, "-"), guides: guides.filter((g) => g.topic === name) })).filter((t) => t.guides.length);
+const topics = config.topics.map((name) => ({ name, id: name.toLowerCase().replace(/[^a-z]+/g, "-"), guides: guides.filter((g) => g.topic === name).sort((a, b) => Boolean(b.ready) - Boolean(a.ready)) })).filter((t) => t.guides.length);   // what can be opened comes first
 const many = guides.length >= config.manyFrom, bodyClass = many ? " many" : "";
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -142,9 +142,9 @@ const home = page({
 const row = (g) => `<li class="row" data-id="${g.id}" data-topic="${topics.find((t) => t.name === g.topic).id}" data-title="${esc(g.title)}" data-materials="${g.materials.map((m) => m[0]).join(" ")}" data-words="${esc([g.title, g.home, g.library, g.keywords, g.topic, ...(g.ready ? g.chapters : []).map((c) => c.title), ...g.materials.map((m) => m[1])].join(" "))}"${g.ready ? ` data-duration="${g.duration}" data-chapters="${esc(JSON.stringify(g.chapters.map((c) => [c.at, c.title])))}"` : ""}>
 <div class="thumb">${image(g, "thumb", 240, 136, "", LAZY)}<span class="seen" hidden><span></span></span></div>
 <div class="about"><h3>${g.ready ? `<a href="${url(g)}">${esc(g.title)}</a>` : esc(g.title)}</h3>
-<p data-text>${esc(g.library)}</p>
+<p data-text>${esc(g.library)}</p>${many ? `<p class="of">${esc(g.topic)}</p>` : ""}
 <ul class="materials">${g.materials.map(([k, label]) => `<li>${icon(MATERIAL[k])}${esc(label)}</li>`).join("")}</ul></div>
-<div class="act">${g.ready ? `<a class="open" href="${url(g)}" aria-label="Open ${esc(g.title)}">${icon("arrow")}</a><div class="resume" hidden><a class="button dark" href="${url(g)}?resume">${icon("play")}<span>Resume at <b></b></span></a><p></p></div>` : '<span class="soon">Coming soon</span>'}</div>
+<div class="act">${g.ready ? `${many ? `<time>${time(Math.round(g.duration))}</time>` : ""}<a class="open" href="${url(g)}" aria-label="Open ${esc(g.title)}">${icon("arrow")}</a><div class="resume" hidden><a class="button dark" href="${url(g)}?resume">${icon("play")}<span>Resume at <b></b></span></a><p></p></div>` : '<span class="soon">Coming soon</span>'}</div>
 </li>`;
 // With many guides, only what tells them apart is worth choosing by: nearly all have a video, a PDF and starter files.
 const has = (k) => guides.filter((g) => g.materials.some((m) => m[0] === k)).length;
@@ -164,9 +164,9 @@ const library = page({
 <section class="index wrap">
 ${many ? `<nav class="rail" aria-label="Topics"><ul>${[{ id: "", name: "All guides", guides }, ...topics].map((t) => `<li><a href="/guides/${t.id && `?topic=${t.id}`}" data-topic="${t.id}"${t.id ? "" : ' aria-current="true"'}>${esc(t.name)}<span>${t.guides.length}</span></a></li>`).join("")}</ul></nav>
 <div class="found">
-<h2 class="count" id="count" aria-live="polite">All guides</h2>
+<h2 class="count unsaid" id="count" aria-live="polite">All guides</h2>
 <div id="matches">${topics.map((t) => `<section class="group" data-topic="${t.id}"><h3>${esc(t.name)}</h3><ul class="rows">${t.guides.map(row).join("\n")}</ul></section>`).join("\n")}</div>
-<button type="button" class="button light everything" hidden>Show all guides</button>
+<button type="button" class="button light everything" hidden></button>
 </div>` : `<h2 class="count" id="count" aria-live="polite">All guides</h2>
 <ul class="rows" id="matches">${guides.map(row).join("\n")}</ul>
 <div id="rest" hidden><h2 class="count">Other guides</h2><ul class="rows" id="others"></ul></div>`}
@@ -235,8 +235,8 @@ ${g.example ? `<li><a href="${esc(g.example)}" target="_blank" rel="noopener">${
 ${g.messages ? `<li><a href="/downloads/${g.messages}" download>${icon("file")}<span>Download messages</span><small>TXT</small>${icon("download")}</a></li>
 ` : ""}${g.agents.length ? `<li><button type="button" data-copy="${esc(everyAgent)}" data-copied="Agent instructions copied">${icon("code")}<span>Copy agent instructions</span>${icon("copy")}</button></li>
 ` : ""}</ul>
-</aside>${g.simulated ? `
-<p class="simulated"><b>Simulated</b>${rich(g.simulated)}</p>` : ""}
+</aside>${g.honest.length ? `
+<dl class="honest">${g.honest.map(([what, text]) => `<div><dt>${what}</dt><dd>${rich(text)}</dd></div>`).join("")}</dl>` : ""}
 </section>
 <div class="steps wrap">
 ${g.steps.map(step).join("\n")}

@@ -13,6 +13,7 @@
     "megabytes": { "film": 50, "pdf": 5, "starter": 20, "poster": 0.4, "picture": 0.4 },
     "captionLines": 2
   },
+  "mustSay": { "S04": ["made up"], "S06": ["limit"], "S17": ["made up"] },
   "pictures": { "card": [1504, 904], "thumb": [480, 272], "step": [1296, 400, 800], "check": [988, 420, 480] },
   "accepted": {
     "coding-agent": {

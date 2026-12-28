@@ -18,7 +18,7 @@ const UNWANTED = /(^|\/)(\.git|node_modules|__MACOSX|\.DS_Store|\.env[^/]*|Thumb
 
 export function checkGuide(g, { config, stage, films }) {
   const { limits, pictures } = config, problems = [...g.problems], notes = [], add = (what) => problems.push(what);
-  const differs = (kind, what) => { const why = config.accepted?.[g.id]?.[kind]; why ? notes.includes(`${kind}: ${why}`) || notes.push(`${kind}: ${why}`) : add(what); };
+  const differs = (kind, what) => { const why = config.accepted?.[g.id]?.[kind]; why ? notes.includes(`accepted, ${kind}: ${why}`) || notes.push(`accepted, ${kind}: ${why}`) : add(what); };
   const f = g.fields, original = config.originals.includes(g.id), soon = g.status === "coming soon", done = () => ({ problems, notes });
   const size = (file, most, what) => { const mb = fs.statSync(file).size / 1e6; if (mb > most) add(`${what} is ${mb.toFixed(1)} MB. The most is ${most} MB`); };
   if (problems.length === 1 && problems[0] === "guide.md: missing") return done();
@@ -27,6 +27,7 @@ export function checkGuide(g, { config, stage, films }) {
   const need = ["title", "card", "row", "topic", "search", ...(soon ? ["coming with", "card picture"] : ["promise 1", "promise 2"]), ...(original ? [] : ["number", "simulated"])];
   for (const k of need) if (!f[k]) add(`guide.md: “${k}:” is missing or empty`);
   for (const [k, most] of Object.entries(limits.characters)) if (f[k]?.length > most) add(`guide.md line ${g.at[k] + 1}: “${k}” has ${f[k].length} characters. The most is ${most}`);
+  for (const k of config.mustSay[f.number] ?? []) if (!f[k] || /^no\.?$/i.test(f[k])) add(`guide.md: “${k}:” is missing. ${f.number} has to say this plainly on its page`);
   const [one, two] = g.promise.map(flat);
   for (const k of ["promise 1", "promise 2"]) if (/promise\s*\d?\s*:/i.test(f[k] ?? "")) add(`guide.md line ${g.at[k] + 1}: both promise lines are on one line. Put “promise 1:” and “promise 2:” on lines of their own`);
   if (one && two && (one.includes(two) || two.includes(one))) add("guide.md: the two promise lines repeat each other");
@@ -46,7 +47,32 @@ export function checkGuide(g, { config, stage, films }) {
   if (g.answer ? uses("answer") !== 1 : uses("answer")) add(g.answer ? "guide.md: “[answer key]” belongs in one step, on a line of its own, where the reader should open it" : "guide.md: “[answer key]” is used, but “answer key:” names no file");
   if (g.answer && !new RegExp(`^${g.id}-answer-key\\.[a-z0-9]+$`).test(g.answer)) add(`guide.md: the answer key is called ${g.id}-answer-key, with its own ending`);
   const names = new Set([g.pdf, g.starter, g.messages, g.answer, `${g.id}-messages.txt`]);
-  for (const s of all) for (const m of [...s.body.filter((p) => typeof p === "string"), s.result, ...s.results].join("\n").matchAll(/`([^`\s]+\.(?:zip|pdf))`/g)) if (!names.has(m[1])) add(`guide.md: “${s.title}” names ${m[1]}, which isn't one of this guide's files`);
+  const others = [];
+  for (const s of all) for (const m of [...s.body.filter((p) => typeof p === "string"), s.result, ...s.results].join("\n").matchAll(/`([^`\s]+\.(?:zip|pdf))`/g)) if (!names.has(m[1])) others.push([s.title, m[1]]);
+  const like = (file) => /answer.?key/i.test(file), zipped = path.join(g.folder, g.starter);
+  /** A guide may name its own files and whatever its ZIP holds. Before there is a ZIP, those names say what it will have to hold. */
+  const stray = (inside) => {
+    const wanted = new Set();
+    for (const [step, file] of others) {
+      if (inside?.has(file)) continue;
+      if (inside || file.endsWith(".zip") || file.startsWith(`${g.id}.`) || like(file)) add(`guide.md: “${step}” names ${file}, which isn't one of this guide's files${inside ? ` or in ${g.starter}` : ""}`); else wanted.add(file);
+    }
+    if (wanted.size) notes.push(`${g.starter} will have to contain ${[...wanted].join(", ")}`);
+  };
+  // The answer key stays out of the ZIP, so no sentence may send a reader there for it, and no other file may pass for it
+  for (const s of all) for (const text of [...s.body.filter((p) => typeof p === "string"), ...s.body.filter((p) => p.copy).map((p) => p.copy), s.result, ...s.results].filter(Boolean)) {
+    for (const [, file] of text.matchAll(/([\w-]*answer-?key[\w-]*\.[a-z0-9]+)/gi)) if (file !== g.answer && !others.some(([, f]) => f === file)) add(`guide.md: “${s.title}” names ${file}, but the answer key ${g.answer ? `is ${g.answer}` : "isn't named in “answer key:”"}`);
+    for (const line of text.split(/(?<=[.!?])\s+/)) if (g.answer && line.includes(g.answer) && /\bzip\b|unzip|starter (files|kit)/i.test(line) && !/\b(not|never|outside|separate(ly)?)\b|n['’]t\b/i.test(line)) add(`guide.md: “${s.title}” speaks of ${g.answer} as if it were in the ZIP. It's a separate download`);
+  }
+  // What a writer leaves open until the run is saved
+  const open = g.text.split("\n").flatMap((l, i) => (/\[[A-Z]{2,}[A-Z ]*(:|\])/.test(l) ? [i + 1] : []));
+  if (open.length) { const what = `guide.md: ${open.length} ${open.length > 1 ? "lines still hold" : "line still holds"} a note to fill in, like [FROM SAVED RUN: …]: line${open.length > 1 ? "s" : ""} ${open.join(", ")}`; stage === "words" ? notes.push(what) : add(what); }
+  if (stage === "words") {
+    let inside = null;
+    if (fs.existsSync(zipped)) try { inside = new Set(unzip(fs.readFileSync(zipped)).map((x) => path.posix.basename(x.name))); } catch (e) { add(`${g.starter}: ${e.message}`); }
+    if (inside && g.answer && [...inside].some(like)) add(`${g.starter}: it holds an answer key. Take it out`);
+    stray(inside);
+  }
   const messages = parts.filter((p) => p.copy).map((p) => p.copy);
   if (stage === "words") return done();
 
@@ -140,6 +166,7 @@ export function checkGuide(g, { config, stage, films }) {
     }
     if (!original && g.sources.some((s) => s.link) && !files.some((x) => x.name === "SOURCES.txt")) add(`${g.starter}: it needs a SOURCES.txt with the same credits as guide.md`);
   }
+  if (g.inStarter.size) stray(g.inStarter);
   if (g.film) texts.push(["film.json", JSON.stringify(g.film)]);
   if (films && fs.existsSync(film(".vtt"))) texts.push([`${g.id}.vtt`, fs.readFileSync(film(".vtt"), "utf8")]);
   if (g.messages && there(g.messages, "the messages file")) texts.push([g.messages, fs.readFileSync(at(g.messages), "utf8")]);

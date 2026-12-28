@@ -90,14 +90,19 @@ Picture: What the last screenshot shows.
 | `promise 1`, `promise 2` | The two lines under the title, each a field of its own on its own line. One or two sentences each, up to 115 characters |
 | `search` | Other words a student might type to find this guide |
 | `simulated` | `no`, or a sentence saying exactly what is simulated. The page shows that sentence beside the film |
+| `made up` | A sentence saying what is invented, such as the student, the past papers or the course catalogue. Leave the line out if nothing is |
+| `limit` | A sentence saying what couldn't be done in Cowork and what we did instead. Leave the line out if there is nothing |
 | `example` | The working example's https link. Leave it empty until it exists; the page then shows no button and no gap |
 | `answer key` | The answer file's name, if there is one |
 | `agents` | The agent files' names, separated by commas, if there are any |
 
+- **`made up`** is required for S04 and S17, whose past papers and course catalogue are invented, and **`limit`** for S06, because Cowork can't open video. The page shows both beside the film, next to `simulated`. Any other guide with invented people or data should say so in `made up` too.
 - **Steps:** 3 to 6, then **Check the result yourself**, which is always the last section and has that name. A step name is up to 24 characters.
 - **Messages:** every line starting with `>` becomes a box with a copy button. Put nothing else in one.
 - **`[agents]`** on a line of its own shows the copy buttons for the agents' instructions.
-- **`[example]`** on a line of its own puts the working example's button in that step too. It shows nothing until the link exists.
+- **`[example]`** on a line of its own puts the working example's button in that step too. It shows nothing until the link exists, so the sentences around it mustn't depend on it: no “click the button below”.
+- **Files to open:** a step may name its own PDF, ZIP and answer key, and any file inside its ZIP. Before the ZIP exists, `--words` lists what it will have to contain.
+- **Notes to fill in**, like `[FROM SAVED RUN: …]`, are fine in a draft. The full check refuses a guide that still has one.
 - **`[answer key]`** on a line of its own goes where the reader should open it. The page keeps it closed until they choose to. It appears nowhere else.
 - **Each field is one line**, however long its text is. The build refuses a guide where a promise line is missing, repeated, or joined to the other.
 
