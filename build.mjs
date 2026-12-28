@@ -12,7 +12,7 @@ const config = JSON.parse(fs.readFileSync(path.join(root, "site.config.json"), "
 const films = (process.env.MEDIA_URL || config.mediaUrl).replace(/\/$/, "");
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-const rich = (s) => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
+const rich = (s) => esc(s).replace(/`([^`]+)`/g, (_, c) => `<code${c.length > 30 ? ' class="long"' : ""}>${c}</code>`).replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
 const time = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
 const two = (n) => String(n + 1).padStart(2, "0");
 const icon = (name, cls = "") => `<span class="i i-${name}${cls ? ` ${cls}` : ""}">${icons[name]}</span>`;
@@ -128,7 +128,7 @@ const library = page({
 function guide(g) {
   const m = media(g), left = (t) => `${((t / g.duration) * 100).toFixed(3)}%`;
   const chip = (at) => `<a class="chip" href="?t=${Math.ceil(at)}" data-seek="${at.toFixed(3)}" aria-label="Play from ${time(at)}">${icon("play")}${time(at)}</a>`;
-  const take = (label, copy, said, file) => `<div class="take"><button type="button" class="button light" data-copy="${esc(copy)}" data-copied="${said}">${icon("copy")}${label}</button><a href="/downloads/${file}" download aria-label="Download ${file}">${icon("download")}${file}</a></div>`;
+  const take = (label, copy, said, file) => `<div class="take"><button type="button" class="button light" data-copy="${esc(copy)}" data-copied="${said}">${icon("copy")}${label}</button>${file ? `<a href="/downloads/${file}" download aria-label="Download ${file}">${icon("download")}${file}</a>` : ""}</div>`;
   const everyAgent = g.agents.length > 1 ? g.agents.map((a) => `${a.name}\n\n${a.instructions}`).join("\n\n\n") : g.agents[0].instructions;
   const part = (b) => typeof b === "string" ? `<p>${rich(b)}</p>`
     : b.copy ? `<div class="message"><p>${esc(b.copy)}</p><button type="button" data-copy="${esc(b.copy)}" data-copied="Message copied" aria-label="Copy this message">${icon("copy")}</button></div>`
@@ -179,7 +179,7 @@ ${m.captions ? '<label class="line">Captions<input type="checkbox" class="m-cc">
 <ul class="resources">
 <li><a href="/downloads/${g.pdf.file}" target="_blank" rel="noopener">${icon("file")}<span>Read PDF</span><small>${g.pdf.note}</small>${icon("external")}</a></li>
 <li><a href="/downloads/${g.zip.file}" download>${icon("zip")}<span>Download starter files</span><small>${g.zip.note}</small>${icon("download")}</a></li>
-${g.prompts ? `<li><a href="/downloads/${g.prompts.file}" download>${icon("caption")}<span>Download messages</span><small>${g.prompts.note}</small>${icon("download")}</a></li>
+${g.prompts ? `<li><a href="/downloads/${g.prompts.file}" download>${icon("file")}<span>Download messages</span><small>${g.prompts.note}</small>${icon("download")}</a></li>
 ` : ""}<li><button type="button" data-copy="${esc(everyAgent)}" data-copied="Agent instructions copied">${icon("code")}<span>Copy agent instructions</span>${icon("copy")}</button></li>
 </ul>
 </aside>

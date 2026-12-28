@@ -2,9 +2,12 @@
 // without it the guide is listed as "Coming soon" and nothing on it can be clicked.
 import fs from "node:fs";
 
-const text = (file) => fs.readFileSync(new URL(`./downloads/${file}`, import.meta.url), "utf8").trim();
+const text = (file) => fs.readFileSync(new URL(file, import.meta.url), "utf8").trim();
 // An agent's file has its fields first or last; its instructions end at "Settings" or at the end of the file.
-const agent = (file) => { const t = text(file); return { name: t.split("\n")[1], file, instructions: t.split(/^Instructions\n/m)[1].split(/^\nSettings\n/m)[0].trim() }; };
+const agent = (t) => ({ name: t.split("\n")[1], instructions: t.split(/^Instructions\n/m)[1].split(/^\nSettings\n/m)[0].trim() });
+const fileAgent = (file) => ({ ...agent(text(`./downloads/${file}`)), file });
+// These come in the starter ZIP, so they have no download of their own.
+const kitAgent = (file) => agent(text(`./kit/${file}`));
 
 export default [
   {
@@ -21,7 +24,7 @@ export default [
     duration: 245.95,
     pdf: { file: "How-to-build-your-own-AI-coding-agent.pdf", note: "6 pages" },
     zip: { file: "split-bill-starter.zip", note: "ZIP" },
-    agents: [agent("Bug-fixer.txt")],
+    agents: [fileAgent("Bug-fixer.txt")],
     // `at` is the first frame of the chapter in the approved film: scene lengths in frames, at 60 a second
     chapters: [
       { at: 616 / 60, title: "Bring in the app" },
@@ -90,31 +93,33 @@ export default [
     home: "Create a booking app and review each change before you approve it.",
     library: "Turn a request into a booking app, then try it before you approve it.",
     keywords: "software app calendar sessions slots 3D printer students planner builder breaker tests approve merge",
-    art: "A booking calendar beside a Cowork card asking to approve publishing the booking page.",
+    art: "A booking calendar beside a Cowork card asking to approve merging the booking app.",
     materials: [["video", "5:14 video"], ["pdf", "7-page PDF"], ["starter", "Starter files"]],
-    // Not ready until its film is here.
+    ready: true,
     captions: true,
     promise: ["Send one sentence. One agent plans the app, one builds it and one tries to break it.", "You’ll try it yourself and decide what’s finished."],
     duration: 314.25,
     pdf: { file: "How-to-build-a-software-factory.pdf", note: "7 pages" },
     zip: { file: "print-lab-starter.zip", note: "ZIP" },
     prompts: { file: "Software-factory-prompts.txt", note: "TXT" },
-    agents: ["planner.txt", "builder.txt", "breaker.txt"].map(agent),
+    agents: ["planner.txt", "builder.txt", "breaker.txt"].map(kitAgent),
+    // `at` is where the step's title card has filled the screen, checked in the film's frames
     chapters: [
-      { at: 927 / 60, title: "Write the rules" },
-      { at: 2172 / 60, title: "Make the agents" },
-      { at: 4077 / 60, title: "Send one sentence" },
-      { at: 9352 / 60, title: "Try it, then decide" },
-      { at: 13048 / 60, title: "Send the next sentence" },
+      { at: 16.35, title: "Write the rules" },
+      { at: 37.1, title: "Make the agents" },
+      { at: 69, title: "Send one sentence" },
+      { at: 157, title: "Try it, then decide" },
+      { at: 218.4, title: "Send the next sentence" },
     ],
     steps: [
       {
         body: [
           "You’ll make an app that lets students book time on the college 3D printer. Create a project called `print-lab` in Cowork.",
-          "The project needs Git and a first commit. In **Shell**, run `git log -1 --oneline main`. If there’s no commit, ask Cowork to set up Git and make the first commit on main.",
+          "You need Git and a first commit before you start. To check, run `git log -1 --oneline main` in **Shell**. If there’s no commit, you can try this message. Nobody has tested it yet, so run the check again afterwards.",
+          { copy: "Set up Git in this project and make the first commit on main. Show me the commit ID and message." },
           "Unzip `print-lab-starter.zip`. Attach `print-lab-rules.md` in the project chat and send this message with it.",
-          { copy: "Add the attached rules to AGENTS.md at the project root. Keep the existing instructions and avoid duplicates. Save the rules in a commit on main. Show me the new section and the commit ID. Wait for my first app request." },
-          "Open `AGENTS.md` in **Files** and read **How this project works**.",
+          { copy: "Add the attached rules to AGENTS.md at the project root. Keep the existing instructions. Show me the changes and wait for my approval before committing them to main." },
+          "Approve only the rules. Then open `AGENTS.md` in **Files** and read **How this project works**.",
         ],
         result: "The rules are in `AGENTS.md`, in plain English. You can change them whenever you like.",
         picture: { size: [648, 324], zoom: [1800, 1776], alt: "AGENTS.md in Cowork. How this project works: the planner turns the sentence into PLAN.md, the builder builds the app in its own copy, and the breaker tries to break it and fixes nothing." },
@@ -124,6 +129,7 @@ export default [
           "In **Automations → Agents**, choose **Create agent** for each of the three: planner, builder and breaker. Their files are in the starter kit. Copy **Name**, **What it’s for** and **Instructions** into the matching fields.",
           { agents: true },
           "For each one, set **Thinking** to **high** and **May** to **Read, change files and run commands**. Change **Kept for** to `print-lab` only. Save the agent.",
+          "These instructions leave out two reporting tasks our agents had in the video. The app doesn’t need them.",
         ],
         result: "Three agents, kept for `print-lab`. The breaker didn’t write the app, and it never fixes anything.",
         picture: { size: [648, 297], zoom: [1700, 1632], alt: "The breaker’s settings. Thinking: high. May: read, change files and run commands. Kept for: print-lab only." },
@@ -132,20 +138,23 @@ export default [
         body: [
           "Send this message in the project chat.",
           { copy: "Let students book a time slot on the college 3D printer." },
-          "The planner writes a short plan, then asks you. Open **Details** and read what it assumed. If your plan includes cancelling, as ours did, choose **Send back** with this note:",
+          "The planner writes a short plan, then asks you. Open **Details** and read what it assumed. If the plan fits, choose **Approve**. If it includes cancelling, as ours did, choose **Send back** with this note:",
           { copy: "Leave cancelling out of this version. I'll ask for it next, as its own sentence. The rest is good." },
-          "Once the plan covers booking alone, choose **Approve**. The builder starts, then the breaker tries to break the app. Anything it finds goes back to the builder. This takes a while; the video skips the waiting.",
+          "In our run, the builder started after that without a second plan card, so check that `PLAN.md` covers booking alone.",
+          "Once the app is built, the breaker tries to break it. Anything it finds goes back to the builder. This takes a while; the video skips the waiting.",
         ],
         result: "Our breaker found a badly formed request that could still book a slot. Yours may find something else, or nothing.",
         picture: { size: [648, 261], zoom: [2000, 1516], alt: "The breaker’s report: a request that isn’t valid JSON can still book a slot. It gives the steps to repeat it, what should happen, what happened, and the name of its test." },
       },
       {
         body: [
-          "Cowork puts a link to the running app in the chat. It opens in a browser tab. Open it in two tabs, and pick **Ana** in one and **Ben** in the other. Book a free slot as Ana, then try the same slot as Ben. Refresh both tabs: only Ana should have it.",
-          "In the video, both click at the same instant. To check that case, read the breaker’s result. Ours had six students try at once, 15 times, and only one got the slot each time.",
-          "Next, read the approval card. Choose **Approve** to merge the app into `main`, or **Send back** if a check is missing. If Cowork asks a second time, as it did in our run, check that the card is for the same version.",
-          "If you don’t get a test report after the merge, ask for one:",
-          { copy: "Run the builder’s tests and the breaker’s tests again on main. Show me the commit ID, the commands, the pass and fail counts for each suite and anything skipped. Tell me what the app saved when several students tried the same slot at once." },
+          "Cowork puts a link to the running app in the chat. It opens in a browser tab, and works only on the computer running XO. If you can’t use that computer, ask Cowork for screenshots of a booking and a refusal.",
+          "Open the link in two tabs and pick a different student in each. Ours were **Ana** and **Ben**. Book a free slot as Ana, then try the same slot as Ben. Refresh both tabs: only Ana should have it.",
+          "The video puts both students side by side, a view made for filming, and they click at the same instant. To check that case, read the breaker’s report. Ours had six students try at once, 15 times, and only one got the slot each time.",
+          "Next, read the approval card. Choose **Approve** to merge the app into `main`, or **Send back** if a check is missing. Cowork asked twice on our first merge. If it asks you again, check that both cards are for the same version.",
+          "After Cowork confirms the merge, you can ask for a fresh check and link. This isn’t in the video.",
+          { copy: "Rerun both test suites on main. Report passes, failures and skips. Start the app from main on a free port with a separate database and send me the local link." },
+          "To start the app yourself, run `python3 app.py --port 8000 --db bookings.sqlite` in **Shell** on `main`. Then open `http://127.0.0.1:8000/` on that computer.",
         ],
         result: "In our run, all 59 tests passed: 47 from the breaker and 12 from the builder.",
         picture: { size: [648, 324], zoom: [2200, 1288], alt: "The approval card says what broke and how it was fixed. A line is marked: all 59 pass, 47 from the breaker and 12 from the builder." },
@@ -154,7 +163,7 @@ export default [
         body: [
           "The factory is still there, so the next change is one more sentence.",
           { copy: "Let students cancel a booking." },
-          "It goes through the same steps with the same agents. Before you approve the plan, check who can cancel and when. We allowed the student who booked, until the slot starts.",
+          "It goes through the same steps with the same agents. Before you approve the plan, check that only the student who booked can cancel, and only before the slot starts.",
           "Read past the test results on the new card. It also says what nobody has tested.",
         ],
         result: "Our card warned that another website might be able to book for a student. Nobody had tried it, so we knew that before approving.",
@@ -164,7 +173,7 @@ export default [
     check: {
       at: 15859 / 60,
       title: "Check the result yourself",
-      body: "Ask Cowork for a link to the new version. Book a slot as Ana and check that Ben can’t cancel it. Switch back to Ana, click **Cancel**, then book the slot as Ben. Keep this demo on your computer, because anyone can pick Ana’s name. The video stops at **Launchpad** without deploying.",
+      body: "Open the new link from Cowork. Pick two students again, such as Ana and Ben. Book a future slot as Ana and check that Ben can’t cancel it. Switch back to Ana, click **Cancel**, then book the slot as Ben. Keep this demo on your computer, because anyone can pick Ana’s name. The video opens **Launchpad**, Cowork’s tool for putting apps online, and stops before deploying.",
       results: ["The freed slot can be booked by someone else.", "Every test on the approval card passes."],
       alt: "The booking calendar after Ana cancels. Tuesday’s 11:00 slot is marked “Free again”.",
     },

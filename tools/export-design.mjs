@@ -61,6 +61,8 @@ if (process.argv.includes("--icons")) process.exit();
 
 // ---- artwork: the magnifier buttons and the viewing progress are live on the site, so they are left out of the pictures
 for (const n of all) if (/^Enlarge|^Video length$|^Viewed •/.test(n.name)) n.visible = false;
+// The owner's wording for the software factory card (28 December 2026). Changed in the site's copy only; the design file keeps its own.
+N["2:292"].text.characters = "Merge booking app?";
 const copy = path.join(work, "design.vangogh");
 fs.writeFileSync(copy, JSON.stringify(doc));
 const thumb = all.find((n) => n.name.startsWith("Coding agent • chapter one")).id;

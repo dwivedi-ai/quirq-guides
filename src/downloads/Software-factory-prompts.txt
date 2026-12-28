@@ -2,15 +2,26 @@ How to build a software factory in XO Cowork
 
 Copy one block at a time. Use the same print-lab project throughout.
 The booking request, note and cancellation request are from the video.
-The setup and verification messages are extras for following along.
+The setup and verification messages are extras, outside the video.
 
-1  Project chat · attach print-lab-rules.md from the kit first
+1  Project chat · extra setup
 
-Add the attached rules to AGENTS.md at the project root. Keep the existing instructions and avoid duplicates. Save the rules in a commit on main. Show me the new section and the commit ID. Wait for my first app request.
+The video starts with Git ready. Run git log -1 --oneline main in Cowork’s Shell.
+If there’s no commit, try this suggestion. We haven’t verified it in a new project.
+
+Set up Git in this project and make the first commit on main. Show me the commit ID and message.
+
+Run the check again and look for a short ID and message.
+Attach print-lab-rules.md to the project chat before sending this next message.
+
+Add the attached rules to AGENTS.md at the project root. Keep the existing instructions. Show me the changes and wait for my approval before committing them to main.
+
+Review the changes. Approve only the rules, then check AGENTS.md on main.
+Setup wasn’t filmed, so we can’t promise a specific approval card.
 
 2  Automations → Agents
 
-Create three saved agents. Each text file in the kit gives you the exact fields.
+Create three saved agents. Use the matching file in the kit. We removed two reporting tasks the app doesn’t need.
 Copy everything below Instructions into that agent’s Instructions field.
 
 3  Project chat · first request
@@ -21,17 +32,43 @@ Approval card → Send back · only if the plan includes cancelling
 
 Leave cancelling out of this version. I'll ask for it next, as its own sentence. The rest is good.
 
-Check that the revised plan covers booking alone before building.
+Our builder started after the revision without another plan card. Check PLAN.md.
 
-4  Project chat · after the booking merge, if you need a fresh report
+4  Project chat · extra check after Cowork confirms a merge
 
-Run the builder’s tests and the breaker’s tests again on main. Show me the commit ID, the commands, the pass and fail counts for each suite and anything skipped. Tell me what the app saved when several students tried the same slot at once.
+Rerun both test suites on main. Report passes, failures and skips. Start the app from main on a free port with a separate database and send me the local link.
+
+Open the link on the computer running XO. If you can’t, ask Cowork for screenshots and the test report.
+If you need to start the app yourself, use Cowork’s Shell in the project on main with port 8000 free.
+
+python3 app.py --port 8000 --db bookings.sqlite
+
+Open http://127.0.0.1:8000/ on that computer. Preview bookings stay separate.
 
 5  Project chat · next request
 
 Let students cancel a booking.
 
 After the cancellation merge, repeat the check in step 4.
+
+Project rules · print-lab-rules.md
+
+## How this project works
+
+This is a small software factory. A sentence comes in, and nothing reaches `main` until the owner approves it.
+
+1. The planner turns the sentence into `PLAN.md`: one page, with the checks the app must pass. The owner confirms it.
+2. The builder builds the app in its own copy of the project.
+3. The breaker, a different agent that didn't write the code, tries to break it and turns every problem into a test in `tests/breaker/`. It fixes nothing.
+4. The builder fixes each problem and the breaker tries again. After three rounds without passing, stop and ask the owner.
+5. When the breaker passes the app, the owner gets a link to the running app to try, and then XO Space's approval card asking whether to merge. The card says in a few lines what was built, what broke, how it was fixed and the test results, all from a fresh test run. The agent that will do the merge sends that card itself, so the owner is asked once, and merges only if the owner approves.
+
+Rules:
+- The planner, builder and breaker each work in their own thread.
+- The builder never approves its own work. The breaker isn't told what the builder thinks of it.
+- Only the owner approves a merge. Nothing is pushed or deployed.
+- If the breaker finds nothing, say so. Never plant a problem.
+- Standard-library Python and SQLite only. Install nothing.
 
 Saved agents · full fields from the kit
 
@@ -83,8 +120,6 @@ Build the app described in PLAN.md, in your own copy of the project. Run it and 
 
 When you get a report from the breaker, reproduce each problem first, then fix its cause. Never edit, skip or delete a test in tests/breaker/. If you think a report is wrong, say why.
 
-For each problem you fix, add an entry to factory/fixes.json, a list of {"test": "the breaker's test name", "cause", "fix", "commit": "the commit with the fix"}. Commit the fix first, then the entry.
-
 Commit your work in your copy. Do not merge, push or deploy, and do not approve your own work. Report what you built or fixed, the commit, and anything you could not do.
 
 Name
@@ -109,9 +144,7 @@ Read PLAN.md, run the app and try to break it: work through every check, then tr
 
 Turn each check you try into a repeatable test in tests/breaker/, run with `python3 -m unittest discover -s tests/breaker`, including the ones that pass. Every problem you find must have a test that fails because of it.
 
-Record each round in two files:
-- tests/breaker/round-N.json, one per round: {"round": N, "commit": "the version you tested", "problems": [{"title", "steps": [], "expected", "actual", "test": "the test method's name"}], "tried": ["each thing you tried"]}. Leave "problems" empty if you found none.
-- The test where two students ask for the same slot at the same moment also writes what it saw to same-moment.json in the folder named by the FACTORY_OUT environment variable, when that is set: {"slot", "requests": [{"who", "status", "ok", "reply"}], "saved": ["who the slot is saved for"]}. Take every value from the app's real replies.
+Record each round in tests/breaker/round-N.json: {"round": N, "commit": "the version you tested", "problems": [{"title", "steps": [], "expected", "actual", "test": "the test method's name"}], "tried": ["each thing you tried"]}. Leave "problems" empty if you found none.
 
 Change only tests/breaker/. Never fix the app. Commit your tests in your copy.
 

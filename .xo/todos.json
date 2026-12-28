@@ -1,7 +1,7 @@
 {
   "$schema": "xo/todos.schema.json",
   "schema": 2,
-  "updated_at": "2026-12-28T15:41:44Z",
+  "updated_at": "2026-12-28T15:46:00Z",
   "sessions": {
     "cse_4213b15dbac24650": {
       "runtime": "claude_code",
@@ -54,12 +54,12 @@
         },
         {
           "id": "1b919242",
-          "content": "Finish the software factory guide: web video, PDF and starter files, then mark it ready and check it",
-          "status": "pending",
+          "content": "Finish the software factory guide: add its web video, mark it ready and check it (PDF, messages and starter files are in)",
+          "status": "in_progress",
           "description": null,
           "active_form": null,
           "created_at": "2026-12-28T15:41:44Z",
-          "updated_at": "2026-12-28T15:41:44Z",
+          "updated_at": "2026-12-28T15:46:00Z",
           "deleted_at": null,
           "deleted_by": null
         }

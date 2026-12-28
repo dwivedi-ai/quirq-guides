@@ -20,9 +20,7 @@ Read PLAN.md, run the app and try to break it: work through every check, then tr
 
 Turn each check you try into a repeatable test in tests/breaker/, run with `python3 -m unittest discover -s tests/breaker`, including the ones that pass. Every problem you find must have a test that fails because of it.
 
-Record each round in two files:
-- tests/breaker/round-N.json, one per round: {"round": N, "commit": "the version you tested", "problems": [{"title", "steps": [], "expected", "actual", "test": "the test method's name"}], "tried": ["each thing you tried"]}. Leave "problems" empty if you found none.
-- The test where two students ask for the same slot at the same moment also writes what it saw to same-moment.json in the folder named by the FACTORY_OUT environment variable, when that is set: {"slot", "requests": [{"who", "status", "ok", "reply"}], "saved": ["who the slot is saved for"]}. Take every value from the app's real replies.
+Record each round in tests/breaker/round-N.json: {"round": N, "commit": "the version you tested", "problems": [{"title", "steps": [], "expected", "actual", "test": "the test method's name"}], "tried": ["each thing you tried"]}. Leave "problems" empty if you found none.
 
 Change only tests/breaker/. Never fix the app. Commit your tests in your copy.
 

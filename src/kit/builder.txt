@@ -20,6 +20,4 @@ Build the app described in PLAN.md, in your own copy of the project. Run it and 
 
 When you get a report from the breaker, reproduce each problem first, then fix its cause. Never edit, skip or delete a test in tests/breaker/. If you think a report is wrong, say why.
 
-For each problem you fix, add an entry to factory/fixes.json, a list of {"test": "the breaker's test name", "cause", "fix", "commit": "the commit with the fix"}. Commit the fix first, then the entry.
-
 Commit your work in your copy. Do not merge, push or deploy, and do not approve your own work. Report what you built or fixed, the commit, and anything you could not do.

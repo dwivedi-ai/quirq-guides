@@ -11,7 +11,8 @@ The guides site, built from the owner's vanGogh design (`guidespage.vangogh`): a
 | `src/guides.mjs` | every guide: text, chapters, steps, files |
 | `src/site.css`, `src/*.js` | the look, search, player |
 | `src/art`, `src/icons.mjs` | pictures and icons taken from the design by `tools/export-design.mjs` |
-| `src/downloads` | the PDF, starter ZIP and Bug-fixer.txt. The coding agent's come from `guide-pdf/v3` |
+| `src/downloads` | each guide's PDF, starter ZIP and text files. The coding agent's come from `guide-pdf/v3`, the software factory's from `guide-pdf/v2` |
+| `src/kit` | the software factory's agent files, the same as in its ZIP, for the copy buttons |
 | `build.mjs` | writes the site to `dist/` |
 | `serve.mjs` | serves `dist/`, and the films at `/media/` |
 | `media/` | the web-ready films, posters and captions |
@@ -34,7 +35,7 @@ Make the web film from a finished master, which stays as it is:
 
     ffmpeg -i master.mp4 -vf scale=1920:1080:flags=lanczos -c:v libx264 -preset medium -crf 24 -pix_fmt yuv420p -c:a copy -movflags +faststart media/<id>/<id>-1080p.mp4
 
-`tools/captions.mjs` writes the captions from a film's narration and its timings. The software factory's film is in `media/` too, with its chapter times in `src/guides.mjs`; its guide waits for the web video.
+`tools/captions.mjs` writes the captions from a film's narration and its timings. The software factory's film is in `media/` too, with its chapter times in `src/guides.mjs`; its page text comes from the filmed run and from the starter kit.
 
 ## Add a guide
 
