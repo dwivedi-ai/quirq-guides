@@ -87,9 +87,9 @@ export default [
   {
     id: "software-factory",
     title: "Build a software factory",
-    home: "Create a booking app and review each change before it goes live.",
-    library: "Turn a request into a booking app and review the code before it goes live.",
-    keywords: "software app calendar sessions publish approve deploy website",
+    home: "Create a booking app and review each change before you approve it.",
+    library: "Turn a request into a booking app, then try it before you approve it.",
+    keywords: "software app calendar sessions slots 3D printer students planner builder breaker tests approve merge",
     art: "A booking calendar beside a Cowork card asking to approve publishing the booking page.",
     materials: [["video", "Video"], ["pdf", "PDF"], ["starter", "Starter files"]],
     // Not ready until its film, PDF and starter files are here.
@@ -139,8 +139,9 @@ export default [
       },
       {
         body: [
-          "Cowork sends you a link to the running app. Open it on the computer Cowork runs on. Book a slot as one student, then try the same slot as another.",
-          "Next, read the approval card. It says what was built, what broke, how it was fixed and how the tests went. Choose **Approve** to merge the app into `main`, or **Send back** to ask for changes.",
+          "Cowork puts a link to the running app in the chat. Click it on the computer Cowork runs on, and the app opens in a browser tab.",
+          "Open the link in a second tab too, and try to book the same slot as two students. In the video, both press the button at the same time and the app decides who gets the slot.",
+          "Next, read the approval card. It says what was built, what broke, how it was fixed and how the tests went. Choose **Approve** to merge the app into `main`, or **Send back** to ask for changes. If Cowork asks a second time, as it did in our run, check it’s the same merge and approve again.",
         ],
         result: "In our run, all 59 tests passed: 47 from the breaker and 12 from the builder.",
         picture: { size: [648, 324], zoom: [2200, 1288], alt: "The approval card says what broke and how it was fixed. A line is marked: all 59 pass, 47 from the breaker and 12 from the builder." },
