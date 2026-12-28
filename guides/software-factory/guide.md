@@ -51,7 +51,7 @@ Send this message in the project chat.
 
 > Let students book a time slot on the college 3D printer.
 
-The planner writes a short plan, then asks you. Open **Details** and read what it assumed. If the plan fits, choose **Approve**. If it includes cancelling, as ours did, choose **Send back** with this note:
+The planner writes a short plan, then asks you. Choose **Decide** on the card marked **Needs you**, then open **Details** and read what it assumed. If the plan fits, choose **Approve**. If it includes cancelling, as ours did, choose **Send back** with this note:
 
 > Leave cancelling out of this version. I'll ask for it next, as its own sentence. The rest is good.
 
