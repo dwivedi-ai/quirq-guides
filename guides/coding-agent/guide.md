@@ -18,7 +18,7 @@ starter: split-bill-starter.zip
 
 Three friends split a ₹100 bill, but the app loses one paisa. Create a project called `split-bill` in Cowork.
 
-You need Git and a first commit before you go on. Press **+** in the right-hand panel, choose **Shell**, then run `git log -1 --oneline main`. If it prints one line, a short code first and then a title the agent wrote, there’s already a commit and you can skip the message below. An error means there’s no commit yet.
+You need Git and a first commit before you go on. Press **+** in the right-hand panel, choose **Shell**, then run `git log -1 --oneline main`. If it prints one line, a short code first and then a title the agent wrote, there’s already a commit, so skip the message below and go on to unzipping `split-bill-starter.zip`. An error means there’s no commit yet.
 
 If there’s no commit, replace YOUR NAME and YOUR EMAIL with your own before sending this in the project chat. Both go into every commit, so anyone who gets the project can read them. Choose an email you don’t mind sharing. Nothing is pushed anywhere.
 
