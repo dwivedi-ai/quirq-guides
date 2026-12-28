@@ -28,7 +28,7 @@ A **Needs you** card warns about changed files that let agents or Git run code. 
 
 Unzip `split-bill-starter.zip`. Attach `index.html`, `package.json` and `test/split.test.js` in the project chat. Send this message with the files.
 
-> Check that Git is set up. Make a first commit on main if needed. Add the files unchanged and put split.test.js in the test folder.
+> Here's a small app that splits a bill, with its test. It has a bug, and we'll fix that next. For now, just add the files to main as they are, and put split.test.js in a folder called test.
 
 Open `index.html` in **Files**. Run `npm test` in **Shell**.
 
@@ -50,7 +50,7 @@ Picture: Bug fixer’s settings. Thinking: medium. May: read, change files and r
 
 Send this message in the project chat. Open the **Bug fixer** thread to follow the investigation.
 
-> Three friends split a ₹100 bill. Each pays ₹33.33, but the total is ₹99.99. Ask Bug fixer to find the missing paisa and fix the bug.
+> Three friends split a Rs 100 bill. The app tells each of them to pay Rs 33.33, but that adds up to Rs 99.99. One paisa is missing. Ask the Bug fixer to find out why and fix it.
 
 Result: The agent traces the lost paisa to rounding each share separately.
 Picture: Bug fixer explains: Rs 100 is 10,000 paise, which doesn’t divide by three. Each share was rounded separately, so the last paisa was never given to anyone. Rs 200 between three came to Rs 200.01.
