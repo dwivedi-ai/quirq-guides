@@ -43,6 +43,8 @@ export function checkGuide(g, { config, stage, films }) {
   if (!g.check) add(`guide.md: there is no “${CHECK}” section`);
   for (const s of g.steps) if (s.title.length > limits.characters["step name"]) add(`guide.md line ${s.line + 1}: the step name has ${s.title.length} characters. The most is ${limits.characters["step name"]}`);
   if (!original && !g.sources.length) add("guide.md: there is no Sources section. If everything was made for the guide, one line says so");
+  const { terms, on } = config.ownFiles;
+  if (on && !original) for (const s of g.sources) if (/^quirq$/i.test(s.who ?? "") && s.where === "Made for this guide" && s.licence !== terms) add(`guide.md line ${s.line + 1}: a source made by Quirq ends with exactly “${terms}” The whole line is “- ${s.what} | Quirq | Made for this guide | ${terms}”`);
   const uses = (k) => parts.filter((p) => p[k]).length;
   if (g.agents.length ? uses("agents") !== 1 : uses("agents")) add(g.agents.length ? "guide.md: “[agents]” belongs in one step, on a line of its own" : "guide.md: “[agents]” is used, but “agents:” names no files");
   if (g.answer ? uses("answer") !== 1 : uses("answer")) add(g.answer ? "guide.md: “[answer key]” belongs in one step, on a line of its own, where the reader should open it" : "guide.md: “[answer key]” is used, but “answer key:” names no file");

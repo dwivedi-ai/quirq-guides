@@ -75,7 +75,7 @@ export function parseGuide(text) {
     else if (!link && !["Made for this guide", "Used with permission"].includes(where)) bad(b.line, "the third part of a source is an https link, “Made for this guide” or “Used with permission”");
     else if (link && !licence) bad(b.line, "a source with a link needs its licence as the fourth part");
     else if (where === "Used with permission" && who !== PRIVATE) bad(b.line, `for something used with private permission, write “${PRIVATE}” instead of a name`);
-    return { what, who, where, link, licence };
+    return { what, who, where, link, licence, line: b.line };
   });
   return { fields, at, problems, steps: rest.map((s) => section(s)), check: last && section(last, true), sources };
 }

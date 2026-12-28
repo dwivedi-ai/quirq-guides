@@ -80,7 +80,7 @@ agents: planner.txt, builder.txt, breaker.txt
 
 ${mine.join("")}${check}## Sources
 
-${linked ? "- First paper | Its authors | https://example.com/1 | CC BY 4.0\n- Second paper | Its authors | https://example.com/2 | CC BY 4.0\n- Third paper | Its authors | https://example.com/3 | CC0\n" : ""}- Everything else here | Quirq | Made for this guide
+${linked ? "- First paper | Its authors | https://example.com/1 | CC BY 4.0\n- Second paper | Its authors | https://example.com/2 | CC BY 4.0\n- Third paper | Its authors | https://example.com/3 | CC0\n" : ""}- Everything else here | Quirq | Made for this guide | ${config.ownFiles.terms}
 `);
   put("guide.md", text);
   const g = parseGuide(text), all = [...g.steps, g.check], messages = all.flatMap((s) => s.body.filter((p) => p.copy).map((p) => p.copy)), names = all.map((s) => s.title);

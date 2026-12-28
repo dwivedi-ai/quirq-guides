@@ -107,4 +107,4 @@ Picture: The booking calendar after Ana cancels. Tuesday’s 11:00 slot is marke
 
 ## Sources
 
-- The Print Lab rules and the three agent files | Quirq | Made for this guide
+- The Print Lab rules and the three agent files | Quirq | Made for this guide | Made by Quirq. Free to use, change and share.
