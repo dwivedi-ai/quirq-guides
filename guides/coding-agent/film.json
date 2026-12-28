@@ -1,0 +1,26 @@
+{
+  "duration": 245.95,
+  "chapters": [
+    {
+      "at": 10.26667,
+      "title": "Bring in the app"
+    },
+    {
+      "at": 80.6,
+      "title": "Build the agent"
+    },
+    {
+      "at": 127.55,
+      "title": "Give it the bug"
+    },
+    {
+      "at": 155.13333,
+      "title": "Review the fix"
+    },
+    {
+      "at": 206.28333,
+      "title": "Check the result yourself"
+    }
+  ],
+  "messages": []
+}

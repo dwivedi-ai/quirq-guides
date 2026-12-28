@@ -4,6 +4,13 @@ For the 20 new guides, S01 to S20. One folder per guide, laid out exactly like t
 
 Everything a reader could see in two places is typed once here and reused: step names, messages, file names and chapter times.
 
+A filled-in example is in [`docs/example-guide/guide.md`](example-guide/guide.md), made from the live software factory guide. Check your own at any point, from this project's folder:
+
+    node check.mjs /home/coder/marketing/series20/S01/guide --words    guide.md alone, before filming
+    node check.mjs /home/coder/marketing/series20/S01/guide            the whole folder
+
+It lists each problem with its line and changes nothing.
+
 ## The folder
 
 Put it at `/home/coder/marketing/series20/S01/guide/` (S14 and so on for the others). `<id>` is the guide's address name from the table at the end, for example `graph-to-spreadsheet`.
@@ -21,9 +28,11 @@ Put it at `/home/coder/marketing/series20/S01/guide/` (S14 and so on for the oth
 | `film/<id>.vtt` | English captions | Scorsese |
 | `film.json` | Chapter times, and the messages as sent on screen | Scorsese |
 
+Scorsese delivers to `/home/coder/Quirq-videos/series20/S01/`, and Marketing copies `screens/`, `film/` and `film.json` from there into this folder. The 4K master stays with Scorsese.
+
 Guides makes the rest: the card pictures, the step pictures (cropped and marked from your screenshots), and a text file of all the messages, which the site writes from `guide.md`.
 
-The working example stays in its own folder, `/home/coder/marketing/series20/S01/example/`, ready for Launchpad: a Dockerfile, a health address and no secrets. It isn't part of the page's folder.
+The working example stays in `/home/coder/marketing/series20/S01/example/`: one self-contained HTML page that opens the reader's files on their own computer and needs no other server. Its Launchpad files sit beside it, with no secrets. It isn't part of the page's folder.
 
 ## guide.md
 
@@ -34,8 +43,8 @@ topic: Data
 title: 
 card: 
 row: 
-promise: 
-promise: 
+promise 1: 
+promise 2: 
 search: 
 simulated: no
 example: 
@@ -78,18 +87,41 @@ Picture: What the last screenshot shows.
 | `title` | Up to 44 characters |
 | `card` | One or two sentences for the home page, up to 115 characters |
 | `row` | One sentence for the library, up to 75 characters |
-| `promise` | Two lines under the title, one sentence or two each, up to 115 characters a line |
+| `promise 1`, `promise 2` | The two lines under the title, each a field of its own on its own line. One or two sentences each, up to 115 characters |
 | `search` | Other words a student might type to find this guide |
 | `simulated` | `no`, or a sentence saying exactly what is simulated. The page shows that sentence beside the film |
-| `example` | The working example's https link. Leave it empty until it exists; the page then shows no button |
+| `example` | The working example's https link. Leave it empty until it exists; the page then shows no button and no gap |
 | `answer key` | The answer file's name, if there is one |
 | `agents` | The agent files' names, separated by commas, if there are any |
 
 - **Steps:** 3 to 6, then **Check the result yourself**, which is always the last section and has that name. A step name is up to 24 characters.
 - **Messages:** every line starting with `>` becomes a box with a copy button. Put nothing else in one.
 - **`[agents]`** on a line of its own shows the copy buttons for the agents' instructions.
+- **`[example]`** on a line of its own puts the working example's button in that step too. It shows nothing until the link exists.
 - **`[answer key]`** on a line of its own goes where the reader should open it. The page keeps it closed until they choose to. It appears nowhere else.
-- **Sources:** every dataset, paper, picture, piece of footage or person’s work used in the film, PDF or ZIP. For something made for the guide, write `Made for this guide` in place of the link. For a person's footage or writing, write `Used with permission` and keep the proof in `/home/coder/marketing/series20/S01/permissions/`, never in this folder.
+- **Each field is one line**, however long its text is. The build refuses a guide where a promise line is missing, repeated, or joined to the other.
+
+## Credits and private names
+
+| | Published work | Someone who gave private permission | Real people in sample data |
+|---|---|---|---|
+| Who | Authors, agencies, publishers | A student in a video, someone who lent marked work | Names in a chat export, transcript or spreadsheet |
+| Named on the page? | Yes, always | Never | Never |
+| Where | One line each under `## Sources`, in the PDF's credits, and in `SOURCES.txt` in the ZIP | Only in `/home/coder/marketing/series20/S01/permissions/` | Nowhere. Replace every name with a made-up one before the file enters this folder |
+
+One line under `## Sources` for every dataset, paper, picture, piece of footage or person's work used in the film, PDF, ZIP or working example:
+
+```
+- Quantifying the Impact of Land Cover Composition on Intra-Urban Air Temperature Variations at a Mid-Latitude City | Yan H, Fan S, Guo C, Hu J, Dong L (2014), PLOS ONE | https://doi.org/10.1371/journal.pone.0102124 | CC BY 4.0
+- Phone video of the bouncing ball | Private contributor | Used with permission
+- Sample transcripts, with made-up names | Quirq | Made for this guide
+```
+
+- The third part is a link, `Used with permission` or `Made for this guide`. A link needs a licence after it.
+- For `Used with permission` the second part is always `Private contributor`. The build refuses anything else there.
+- `permissions/` sits beside `guide/`, never inside it. It holds the signed permissions and `private-names.txt`, one name to a line. That list should have every private contributor and every real name removed from sample data, in each spelling used.
+- The check looks for those names in `guide.md`, `film.json`, the captions, the PDF, the agents' files, the answer key and everything in the ZIP that it can read as text, including spreadsheets. It says which file and which line of the list, and never repeats the name. It can't read pictures or the film, so someone has to look at those.
+- Guides copies only the files `guide.md` names. It never copies `permissions/`, so those names don't reach Git, the page or the image.
 
 ## film.json
 
@@ -137,6 +169,7 @@ Keep the master where it is. It doesn't go to the site.
 
 - Opens to exactly the files the steps name, with nothing else needed. Up to 20 MB.
 - File names use letters, digits, dots, hyphens and underscores, with no spaces.
+- A `SOURCES.txt` with the same credits as `guide.md`, if any source has a link.
 - No answer key under any name, no `.git`, `node_modules`, `.env`, `.DS_Store` or keys.
 - Every file in it may be shared under the licence given in Sources.
 
@@ -164,6 +197,7 @@ A message in the film that the reader shouldn't send, such as one that only sets
 
 | Number | `<id>` | `topic` |
 |---|---|---|
+| S00 | `software-factory` | Code (the filled-in example, not a new guide) |
 | S01 | `graph-to-spreadsheet` | Data |
 | S02 | `reproduce-a-paper` | Research |
 | S03 | `recurring-mistakes` | Study |
