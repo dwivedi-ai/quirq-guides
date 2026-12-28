@@ -196,7 +196,7 @@ aside h2{font:575 22px/30px Geist,sans-serif;letter-spacing:-.42px}
 .aside-head>span{font:480 15px/22px var(--mono);letter-spacing:-.12px;color:#474b44}
 .aside-head .i{width:16px;height:16px;color:var(--dim)}
 .chapters{position:relative;margin-top:14px}
-.chapters::before{content:"";position:absolute;left:27px;top:26px;width:1px;height:156px;background:#c5c7be;z-index:1}
+.chapters::before{content:"";position:absolute;left:27px;top:26px;width:1px;height:calc((var(--n) - 1)*52px);background:#c5c7be;z-index:1}
 .chapters a{position:relative;display:flex;align-items:center;height:52px;padding:0 14px 0 12px;border-radius:10px;font-size:17px;line-height:26px;font-weight:480;letter-spacing:-.1px}
 .chapters a:hover{background:#f1f2ea}
 .chapters a>span:nth-child(2){flex:1;margin-left:12px}
@@ -264,6 +264,7 @@ figcaption span:has(code){min-height:25px}
 .reading .dot{width:28px;height:28px;font-size:12px;font-weight:600;letter-spacing:-.3px}
 .reading time{font:450 12px/18px var(--mono);letter-spacing:-.2px;color:var(--dim)}
 .reading [aria-current]{font-weight:580}
+.reading.many time{display:none}
 .reading-rule{width:1px;height:24px;margin-left:auto;background:var(--line)}
 .reading .button{height:42px;margin-left:auto;padding:0 15px;gap:9px;border-color:#d6d8d0;font-size:15px;font-weight:540;letter-spacing:-.22px}
 .reading .button .i{width:20px;height:20px}
@@ -343,7 +344,7 @@ figcaption span:has(code){min-height:25px}
   .step-head h2{font-size:29px;line-height:38px}.verify h2{flex:1 1 calc(100% - 45px);font-size:25px;line-height:32px}.verify .num{margin-right:11px}.verify .chip{margin-left:45px}
   .step-head{flex-wrap:wrap;row-gap:10px}
   .num{width:34px;height:34px;margin-right:11px}
-  .fig-1 .shot>img{height:250px;object-fit:cover;object-position:74% 50%}
+  .fig-coding-agent-1 .shot>img{height:250px;object-fit:cover;object-position:74% 50%}
   .reading{height:72px}.reading .wrap{height:71px}
   .reading [aria-current] .name{display:none}
   .reading ol{gap:4px}.reading li a{width:44px;justify-content:center}

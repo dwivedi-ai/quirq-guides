@@ -97,7 +97,7 @@ const home = page({
 });
 
 // ---- library
-const row = (g) => `<li class="row" data-id="${g.id}" data-materials="${g.materials.map((m) => m[0]).join(" ")}" data-words="${esc([g.title, g.home, g.library, g.keywords, ...(g.chapters ?? []).map((c) => c.title), ...g.materials.map((m) => m[1])].join(" "))}"${g.ready ? ` data-duration="${g.duration}" data-chapters="${esc(JSON.stringify(g.chapters.map((c) => [c.at, c.title])))}"` : ""}>
+const row = (g) => `<li class="row" data-id="${g.id}" data-materials="${g.materials.map((m) => m[0]).join(" ")}" data-words="${esc([g.title, g.home, g.library, g.keywords, ...(g.ready ? g.chapters : []).map((c) => c.title), ...g.materials.map((m) => m[1])].join(" "))}"${g.ready ? ` data-duration="${g.duration}" data-chapters="${esc(JSON.stringify(g.chapters.map((c) => [c.at, c.title])))}"` : ""}>
 <div class="thumb">${image(`${g.id}-thumb`, 240, 136, "", LAZY)}<span class="seen" hidden><span></span></span></div>
 <div class="about"><h3>${g.ready ? `<a href="${url(g)}">${esc(g.title)}</a>` : esc(g.title)}</h3>
 <p data-text>${esc(g.library)}</p>
@@ -128,13 +128,16 @@ const library = page({
 function guide(g) {
   const m = media(g), left = (t) => `${((t / g.duration) * 100).toFixed(3)}%`;
   const chip = (at) => `<a class="chip" href="?t=${Math.ceil(at)}" data-seek="${at.toFixed(3)}" aria-label="Play from ${time(at)}">${icon("play")}${time(at)}</a>`;
+  const take = (label, copy, said, file) => `<div class="take"><button type="button" class="button light" data-copy="${esc(copy)}" data-copied="${said}">${icon("copy")}${label}</button><a href="/downloads/${file}" download aria-label="Download ${file}">${icon("download")}${file}</a></div>`;
+  const everyAgent = g.agents.length > 1 ? g.agents.map((a) => `${a.name}\n\n${a.instructions}`).join("\n\n\n") : g.agents[0].instructions;
   const part = (b) => typeof b === "string" ? `<p>${rich(b)}</p>`
     : b.copy ? `<div class="message"><p>${esc(b.copy)}</p><button type="button" data-copy="${esc(b.copy)}" data-copied="Message copied" aria-label="Copy this message">${icon("copy")}</button></div>`
-    : `<div class="take"><button type="button" class="button light" data-copy="${esc(g.instructions)}" data-copied="Agent instructions copied">${icon("copy")}Copy agent instructions</button><a href="/downloads/${g.agentFile}" download aria-label="Download ${g.agentFile}">${icon("download")}${g.agentFile}</a></div>`;
+    : b.long ? take(b.label, b.long, b.said, b.file)
+    : g.agents.map((a) => g.agents.length > 1 ? take(`Copy ${a.name} instructions`, a.instructions, `${a.name} instructions copied`, a.file) : take("Copy agent instructions", a.instructions, "Agent instructions copied", a.file)).join("\n");
   const step = (s, i) => `<section class="step" id="step-${i + 1}" aria-labelledby="h-${i + 1}">
 <div class="do"><div class="step-head"><span class="num">${two(i)}</span><h2 id="h-${i + 1}">${esc(g.chapters[i].title)}</h2>${chip(g.chapters[i].at)}</div>
 ${s.body.map(part).join("\n")}</div>
-<figure class="fig-${i + 1}"><div class="shot">${image(`step-${i + 1}`, ...s.picture.size, s.picture.alt, LAZY)}<button type="button" class="enlarge" data-zoom="${asset(`art/zoom-${i + 1}.webp`)}" data-w="${s.picture.zoom[0]}" data-h="${s.picture.zoom[1]}" aria-label="Enlarge screenshot">${icon("magnify")}</button></div>
+<figure class="fig-${g.id}-${i + 1}"><div class="shot">${image(`${g.id}-step-${i + 1}`, ...s.picture.size, s.picture.alt, LAZY)}<button type="button" class="enlarge" data-zoom="${asset(`art/${g.id}-zoom-${i + 1}.webp`)}" data-w="${s.picture.zoom[0]}" data-h="${s.picture.zoom[1]}" aria-label="Enlarge screenshot">${icon("magnify")}</button></div>
 <figcaption>${icon("caption")}<span>${rich(s.result)}</span></figcaption></figure>
 </section>`;
   return page({
@@ -172,12 +175,12 @@ ${m.captions ? '<label class="line">Captions<input type="checkbox" class="m-cc">
 </div>
 <aside>
 <div class="aside-head"><h2>Chapters</h2><span>${icon("clock")}${time(Math.round(g.duration))}</span></div>
-<ol class="chapters">${g.chapters.map((c, i) => `<li><a href="?t=${Math.ceil(c.at)}" data-seek="${c.at.toFixed(3)}"${i ? "" : ' aria-current="true"'}><span class="dot">${two(i)}</span><span>${esc(c.title)}</span><time>${time(c.at)}</time></a></li>`).join("")}</ol>
+<ol class="chapters" style="--n:${g.chapters.length}">${g.chapters.map((c, i) => `<li><a href="?t=${Math.ceil(c.at)}" data-seek="${c.at.toFixed(3)}"${i ? "" : ' aria-current="true"'}><span class="dot">${two(i)}</span><span>${esc(c.title)}</span><time>${time(c.at)}</time></a></li>`).join("")}</ol>
 <h2 class="res-head">Resources</h2>
 <ul class="resources">
 <li><a href="/downloads/${g.pdf.file}" target="_blank" rel="noopener">${icon("file")}<span>Read PDF</span><small>${g.pdf.note}</small>${icon("external")}</a></li>
 <li><a href="/downloads/${g.zip.file}" download>${icon("zip")}<span>Download starter files</span><small>${g.zip.note}</small>${icon("download")}</a></li>
-<li><button type="button" data-copy="${esc(g.instructions)}" data-copied="Agent instructions copied">${icon("code")}<span>Copy agent instructions</span>${icon("copy")}</button></li>
+<li><button type="button" data-copy="${esc(everyAgent)}" data-copied="Agent instructions copied">${icon("code")}<span>Copy agent instructions</span>${icon("copy")}</button></li>
 </ul>
 </aside>
 </section>
@@ -187,10 +190,10 @@ ${g.steps.map(step).join("\n")}
 <div class="do"><div class="step-head"><span class="num">${icon("check")}</span><h2 id="h-check">${esc(g.check.title)}</h2>${chip(g.check.at)}</div>
 <p>${rich(g.check.body)}</p>
 <ul>${g.check.results.map((r) => `<li>${icon("checked")}${esc(r)}</li>`).join("")}</ul></div>
-${image("check", 494, 223, g.check.alt, LAZY)}
+${image(`${g.id}-check`, 494, 223, g.check.alt, LAZY)}
 </section>
 </div>
-<nav class="reading" aria-label="Steps in this guide"><div class="wrap">
+<nav class="reading${g.chapters.length > 4 ? " many" : ""}" aria-label="Steps in this guide"><div class="wrap">
 <ol>${g.chapters.map((c, i) => `<li><a href="#step-${i + 1}"><span class="dot">${two(i)}</span><span class="name">${esc(c.title)}</span><time>${time(c.at)}</time></a></li>`).join("")}</ol>
 <span class="reading-rule"></span>
 <a class="button light" href="#player">${icon("movie")}Back to video</a>

@@ -1,0 +1,332 @@
+WEBVTT
+
+1
+00:00:00.300 --> 00:00:04.466
+One sentence goes in, and
+a working app comes out.
+
+2
+00:00:04.724 --> 00:00:09.922
+That's a software factory, and
+you can build one in XO Cowork.
+
+3
+00:00:10.255 --> 00:00:15.418
+Ours will make an app where students
+book time on the college 3D printer.
+
+4
+00:00:17.699 --> 00:00:23.348
+It starts as an ordinary project, with
+its rules written in plain English.
+
+5
+00:00:23.667 --> 00:00:25.885
+A planner writes the plan.
+
+6
+00:00:25.913 --> 00:00:27.652
+A builder builds it.
+
+7
+00:00:27.740 --> 00:00:29.845
+A breaker tries to break it.
+
+8
+00:00:29.914 --> 00:00:33.609
+And nothing counts as finished
+until you approve it.
+
+9
+00:00:38.428 --> 00:00:43.072
+Each of those is an agent, and
+you make them under Automations.
+
+10
+00:00:43.212 --> 00:00:44.714
+Here's the breaker.
+
+11
+00:00:45.750 --> 00:00:48.456
+Its instructions are the heart of this.
+
+12
+00:00:48.604 --> 00:00:50.461
+You did not write this app.
+
+13
+00:00:50.461 --> 00:00:51.743
+Try to break it.
+
+14
+00:00:51.901 --> 00:00:54.627
+Turn every problem into a test.
+
+15
+00:00:54.627 --> 00:00:57.140
+And never fix anything yourself.
+
+16
+00:00:58.282 --> 00:01:02.351
+It belongs to this project,
+and it can run commands.
+
+17
+00:01:02.619 --> 00:01:05.858
+The planner and the builder
+are made the same way.
+
+18
+00:01:10.198 --> 00:01:12.138
+Now for the sentence.
+
+19
+00:01:12.299 --> 00:01:16.718
+Let students book a time slot
+on the college 3D printer.
+
+20
+00:01:16.776 --> 00:01:18.244
+That's all we write.
+
+21
+00:01:19.391 --> 00:01:21.334
+The planner goes first.
+
+22
+00:01:21.460 --> 00:01:26.629
+It turns the sentence into a short
+plan, with checks the app must pass.
+
+23
+00:01:26.803 --> 00:01:28.980
+Then it stops and asks you.
+
+24
+00:01:28.980 --> 00:01:32.236
+The question arrives as an approval card.
+
+25
+00:01:32.447 --> 00:01:35.564
+The planner assumed students can cancel.
+
+26
+00:01:35.810 --> 00:01:39.787
+We want that later, so we send
+the plan back with a note.
+
+27
+00:01:44.699 --> 00:01:48.323
+The plan is corrected,
+and the builder starts.
+
+28
+00:01:48.551 --> 00:01:51.448
+It works in its own copy of the project,
+
+29
+00:01:51.448 --> 00:01:54.422
+so nothing it does can harm the original.
+
+30
+00:01:57.693 --> 00:02:00.797
+Next comes the step most people skip.
+
+31
+00:02:01.042 --> 00:02:05.774
+A separate agent, which didn't write
+a line of the app, tries to break it.
+
+32
+00:02:05.833 --> 00:02:07.592
+And it finds something.
+
+33
+00:02:07.804 --> 00:02:11.446
+A badly formed request
+could still book a slot.
+
+34
+00:02:11.579 --> 00:02:16.526
+The app's own page never sends one,
+but the app should have refused it.
+
+35
+00:02:19.480 --> 00:02:24.506
+So the problem goes back to the
+builder, along with a test that fails.
+
+36
+00:02:24.818 --> 00:02:27.118
+The builder fixes the cause.
+
+37
+00:02:27.305 --> 00:02:32.066
+Then the breaker tries again, with
+thousands of random requests,
+
+38
+00:02:32.066 --> 00:02:34.543
+and this time it can't break the app.
+
+39
+00:02:40.316 --> 00:02:43.390
+Before you decide, try the app yourself.
+
+40
+00:02:43.601 --> 00:02:47.676
+Cowork gives you a link, and
+the app opens in your browser.
+
+41
+00:02:49.780 --> 00:02:52.782
+Here are two students, Ana and Ben.
+
+42
+00:02:52.995 --> 00:02:57.082
+They both want the same slot, and
+they click at the same moment.
+
+43
+00:02:57.082 --> 00:02:59.076
+Only one of them gets it.
+
+44
+00:02:59.179 --> 00:03:02.932
+The other is told, in plain
+words, that it's taken.
+
+45
+00:03:04.330 --> 00:03:05.776
+That isn't luck.
+
+46
+00:03:06.008 --> 00:03:09.521
+The breaker did this with
+all six students at once,
+
+47
+00:03:09.521 --> 00:03:14.277
+fifteen times over, and only
+one got the slot every time.
+
+48
+00:03:17.494 --> 00:03:19.497
+Now the approval card.
+
+49
+00:03:19.555 --> 00:03:20.803
+What was built.
+
+50
+00:03:20.854 --> 00:03:21.992
+What broke.
+
+51
+00:03:21.992 --> 00:03:23.435
+How it was fixed.
+
+52
+00:03:23.506 --> 00:03:26.773
+And the tests: 59 out of 59.
+
+53
+00:03:26.773 --> 00:03:29.367
+We approve, and the app is finished.
+
+54
+00:03:39.715 --> 00:03:44.884
+The factory is still there, so the
+next change is just another sentence.
+
+55
+00:03:45.133 --> 00:03:47.440
+Let students cancel a booking.
+
+56
+00:03:51.048 --> 00:03:54.759
+It goes through the same
+steps, with the same agents.
+
+57
+00:03:55.083 --> 00:03:58.971
+The planner adds seven new
+checks, lists what it assumed,
+
+58
+00:03:58.971 --> 00:04:01.759
+and asks before anything is built.
+
+59
+00:04:01.834 --> 00:04:03.083
+We approve.
+
+60
+00:04:09.848 --> 00:04:13.814
+The builder adds it, and the
+breaker goes to work again.
+
+61
+00:04:14.125 --> 00:04:16.417
+This time it finds nothing,
+
+62
+00:04:16.417 --> 00:04:20.844
+even after two thousand random
+bookings and cancellations.
+
+63
+00:04:21.014 --> 00:04:22.996
+So that's what it reports.
+
+64
+00:04:24.317 --> 00:04:26.044
+Here's the new version.
+
+65
+00:04:26.304 --> 00:04:31.894
+Ana has a booking, clicks Cancel, and
+the slot is free again for anyone.
+
+66
+00:04:34.079 --> 00:04:35.715
+One last card.
+
+67
+00:04:35.802 --> 00:04:38.617
+91 tests out of 91.
+
+68
+00:04:38.657 --> 00:04:41.128
+And read the lines below, too.
+
+69
+00:04:41.482 --> 00:04:44.798
+The card also says what nobody has tested,
+
+70
+00:04:44.798 --> 00:04:47.488
+so you know exactly what you're approving.
+
+71
+00:04:55.700 --> 00:04:59.324
+To put an app online, you'd
+start here, in Launchpad.
+
+72
+00:04:59.491 --> 00:05:01.548
+We'll leave this one where it is.
+
+73
+00:05:02.133 --> 00:05:04.112
+That's a software factory.
+
+74
+00:05:04.250 --> 00:05:08.799
+One agent plans, one builds,
+one breaks, and you decide.
+
+75
+00:05:09.103 --> 00:05:13.594
+Write your rules, make your agents,
+and give them one sentence.

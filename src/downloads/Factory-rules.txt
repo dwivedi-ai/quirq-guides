@@ -1,0 +1,16 @@
+## How this project works
+
+This is a small software factory. A sentence comes in, and nothing reaches `main` until the owner approves it.
+
+1. The planner turns the sentence into `PLAN.md`: one page, with the checks the app must pass. The owner confirms it.
+2. The builder builds the app in its own copy of the project.
+3. The breaker, a different agent that didn't write the code, tries to break it and turns every problem into a test in `tests/breaker/`. It fixes nothing.
+4. The builder fixes each problem and the breaker tries again. After three rounds without passing, stop and ask the owner.
+5. When the breaker passes the app, the owner gets a link to the running app to try, and then XO Space's approval card asking whether to merge. The card says in a few lines what was built, what broke, how it was fixed and the test results, all from a fresh test run. The agent that will do the merge sends that card itself, so the owner is asked once, and merges only if the owner approves.
+
+Rules:
+- The planner, builder and breaker each work in their own thread.
+- The builder never approves its own work. The breaker isn't told what the builder thinks of it.
+- Only the owner approves a merge. Nothing is pushed or deployed.
+- If the breaker finds nothing, say so. Never plant a problem.
+- Standard-library Python and SQLite only. Install nothing.

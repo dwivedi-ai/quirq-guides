@@ -34,7 +34,7 @@ Make the web film from a finished master, which stays as it is:
 
     ffmpeg -i master.mp4 -vf scale=1920:1080:flags=lanczos -c:v libx264 -preset medium -crf 24 -pix_fmt yuv420p -c:a copy -movflags +faststart media/<id>/<id>-1080p.mp4
 
-`tools/captions.mjs` wrote the coding agent's captions from the narration and its timings.
+`tools/captions.mjs` writes the captions from a film's narration and its timings. The software factory's film is in `media/` too, with its chapter times in `src/guides.mjs`; its guide waits for the PDF, starter files and steps.
 
 ## Add a guide
 
