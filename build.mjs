@@ -256,7 +256,7 @@ ${g.steps.map(step).join("\n")}
 <section class="verify" id="check" aria-labelledby="h-check">
 <div class="do"><div class="step-head"><span class="num">${icon("check")}</span><h2 id="h-check">${esc(g.check.title)}</h2>${chip(g.checkAt)}</div>
 ${g.check.body.map(part).join("\n")}
-<ul>${g.check.results.map((r) => `<li>${icon("checked")}${esc(r)}</li>`).join("")}</ul></div>
+<ul>${g.check.results.map((r) => `<li>${icon("checked")}<span>${rich(r)}</span></li>`).join("")}</ul></div>
 ${image(g, "check", ...picture(g, "check").size.map((n) => n / 2), g.check.picture, LAZY)}
 </section>${g.sources.length ? `
 <section class="sources" aria-labelledby="h-sources"><h2 id="h-sources">Sources</h2><ul>${g.sources.map(credit).join("")}</ul></section>` : ""}

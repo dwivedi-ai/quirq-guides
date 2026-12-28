@@ -93,6 +93,12 @@ without(words("citation-map"), (t) => t.replace(/^Result: .*$/m, `Result: ${type
 });
 passed("quotes and apostrophes are curly in the words, and as typed in code");
 
+without(words("citation-map"), (t) => t.replace(/(## Check the result yourself[\s\S]*?\n- ).*/, "$1**Left out** gives a reason in `checks.md`"), (r) => {
+  assert.equal(r.status, 0, r.stderr);
+  assert.ok(page("citation-map").includes("<span><b>Left out</b> gives a reason in <code>checks.md</code></span></li>"));
+});
+passed("bold and code work in the final checklist too");
+
 const port = 4398;
 without(words("agent-gym"), (t) => t.replace("status: ready", "status: draft"), (r) => {
   assert.equal(r.status, 0, r.stderr);
