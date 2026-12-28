@@ -1,0 +1,188 @@
+# What each guide must arrive with
+
+For the 20 new guides, S01 to S20. One folder per guide, laid out exactly like this. The site's build checks it and refuses a guide with anything missing or different.
+
+Everything a reader could see in two places is typed once here and reused: step names, messages, file names and chapter times.
+
+## The folder
+
+Put it at `/home/coder/marketing/series20/S01/guide/` (S14 and so on for the others). `<id>` is the guide's address name from the table at the end, for example `graph-to-spreadsheet`.
+
+| File | What it is | Made by |
+|---|---|---|
+| `guide.md` | All the page's words | Gemini writer |
+| `<id>.pdf` | The PDF guide | Marketing |
+| `<id>-starter.zip` | Everything the reader needs to follow along | Marketing |
+| `<id>-answer-key.<csv, pdf…>` | Only if the guide holds an answer back | Marketing |
+| `agents/<name>.txt` | Only if the reader makes a saved agent, one file each | Marketing |
+| `screens/step-1.png`, `step-2.png` … `check.png` | One uncropped screenshot per step, and one of the final check | Marketing |
+| `film/<id>-1080p.mp4` | The finished film, web version | Scorsese |
+| `film/<id>-poster.jpg` | One frame of the film | Scorsese |
+| `film/<id>.vtt` | English captions | Scorsese |
+| `film.json` | Chapter times, and the messages as sent on screen | Scorsese |
+
+Guides makes the rest: the card pictures, the step pictures (cropped and marked from your screenshots), and a text file of all the messages, which the site writes from `guide.md`.
+
+The working example stays in its own folder, `/home/coder/marketing/series20/S01/example/`, ready for Launchpad: a Dockerfile, a health address and no secrets. It isn't part of the page's folder.
+
+## guide.md
+
+```
+---
+number: S01
+topic: Data
+title: 
+card: 
+row: 
+promise: 
+promise: 
+search: 
+simulated: no
+example: 
+answer key: 
+agents: 
+---
+
+## First step’s name
+
+What to do, in short paragraphs. **Bold** for buttons and places in Cowork, `code` for file names and commands.
+
+> The message to send, exactly as sent in the film.
+> It can run over several lines.
+
+Result: What the reader should now see.
+Picture: What the screenshot shows, and what to notice in it.
+
+## Second step’s name
+
+…
+
+## Check the result yourself
+
+How to check it.
+
+[answer key]
+
+- What must be true
+- What else must be true
+
+Picture: What the last screenshot shows.
+
+## Sources
+
+- What it is | Who made it | https://link | Licence or permission
+```
+
+| Field | Rule |
+|---|---|
+| `title` | Up to 44 characters |
+| `card` | One or two sentences for the home page, up to 115 characters |
+| `row` | One sentence for the library, up to 75 characters |
+| `promise` | Two lines under the title, one sentence or two each, up to 115 characters a line |
+| `search` | Other words a student might type to find this guide |
+| `simulated` | `no`, or a sentence saying exactly what is simulated. The page shows that sentence beside the film |
+| `example` | The working example's https link. Leave it empty until it exists; the page then shows no button |
+| `answer key` | The answer file's name, if there is one |
+| `agents` | The agent files' names, separated by commas, if there are any |
+
+- **Steps:** 3 to 6, then **Check the result yourself**, which is always the last section and has that name. A step name is up to 24 characters.
+- **Messages:** every line starting with `>` becomes a box with a copy button. Put nothing else in one.
+- **`[agents]`** on a line of its own shows the copy buttons for the agents' instructions.
+- **`[answer key]`** on a line of its own goes where the reader should open it. The page keeps it closed until they choose to. It appears nowhere else.
+- **Sources:** every dataset, paper, picture, piece of footage or person’s work used in the film, PDF or ZIP. For something made for the guide, write `Made for this guide` in place of the link. For a person's footage or writing, write `Used with permission` and keep the proof in `/home/coder/marketing/series20/S01/permissions/`, never in this folder.
+
+## film.json
+
+```
+{
+  "duration": 118.4,
+  "chapters": [
+    { "at": 12.35, "title": "First step’s name" },
+    { "at": 101.2, "title": "Check the result yourself" }
+  ],
+  "messages": [
+    "Each message sent on screen, exactly, in order."
+  ]
+}
+```
+
+- One chapter for every step in `guide.md`, in the same order with the same names, and the check last.
+- `at` is in seconds, to two decimals: the first frame where the chapter's title card fills the screen. Take it from the finished film, after the last edit.
+
+## The film
+
+| | |
+|---|---|
+| Video | 1920×1080, H.264, yuv420p, up to 60 frames a second |
+| Sound | AAC, 48 kHz, stereo |
+| File | Up to 50 MB, with its index at the front (`-movflags +faststart`). The two live films are 5 to 7 MB a minute |
+| Poster | 1920×1080 JPG, up to 400 KB, with no play button drawn on it |
+| Captions | WebVTT, one or two lines of up to 44 characters, matching what is said, numbers as digits, ending before the film does |
+
+Web version from a master, as the live films were made:
+
+    ffmpeg -i master.mp4 -vf scale=1920:1080:flags=lanczos -c:v libx264 -preset medium -crf 24 -pix_fmt yuv420p -c:a copy -movflags +faststart <id>-1080p.mp4
+
+Keep the master where it is. It doesn't go to the site.
+
+## The PDF
+
+- Real text, not pictures of text, so the build can read it. Up to 5 MB.
+- Every step name from `guide.md`, spelled the same.
+- Every message, word for word, in full.
+- The starter ZIP's exact name.
+- If it prints chapter times, they match `film.json`.
+
+## The starter ZIP
+
+- Opens to exactly the files the steps name, with nothing else needed. Up to 20 MB.
+- File names use letters, digits, dots, hyphens and underscores, with no spaces.
+- No answer key under any name, no `.git`, `node_modules`, `.env`, `.DS_Store` or keys.
+- Every file in it may be shared under the licence given in Sources.
+
+## The screenshots
+
+- PNG, from the verified run, uncropped, at double size (a 1440-wide window gives a 2880-wide picture).
+- No email addresses, tokens, real people's names or private projects in view.
+- The same numbers and names as the film.
+
+## What the build compares
+
+| | Page | Film | PDF | ZIP |
+|---|---|---|---|---|
+| Step names and their order | ✓ | ✓ | ✓ | |
+| Messages, character for character | ✓ | ✓ | ✓ | |
+| Chapter times | from the film | ✓ | if printed | |
+| File names | ✓ | | ✓ | ✓ |
+| Answer key kept out | ✓ | | | ✓ |
+
+Line breaks and curly or straight quotes don't count as differences. Everything else does.
+
+A message in the film that the reader shouldn't send, such as one that only sets up the recording, is the one exception. Write it in `film.json` as `{ "text": "…", "not for the reader": "why" }`.
+
+## The 20 guides
+
+| Number | `<id>` | `topic` |
+|---|---|---|
+| S01 | `graph-to-spreadsheet` | Data |
+| S02 | `reproduce-a-paper` | Research |
+| S03 | `recurring-mistakes` | Study |
+| S04 | `past-paper-explorer` | Study |
+| S05 | `submission-checker` | Code |
+| S06 | `phone-video-physics` | Data |
+| S07 | `csv-dashboard` | Data |
+| S08 | `notebook-to-web-app` | Code |
+| S09 | `paper-tracker` | Research |
+| S10 | `resume-builder` | Jobs and college |
+| S11 | `diagram-to-simulation` | Study |
+| S12 | `scholarship-desk` | Jobs and college |
+| S13 | `agent-gym` | Code |
+| S14 | `citation-map` | Research |
+| S15 | `viva-examiner` | Study |
+| S16 | `placement-job-board` | Jobs and college |
+| S17 | `degree-planner` | Jobs and college |
+| S18 | `survey-cleaner` | Data |
+| S19 | `coding-practice-judge` | Code |
+| S20 | `evidence-board` | Research |
+
+The `<id>` is the page's address and the start of its file names, so it can't change after release.
