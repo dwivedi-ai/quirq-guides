@@ -34,11 +34,11 @@ Make the web film from a finished master, which stays as it is:
 
     ffmpeg -i master.mp4 -vf scale=1920:1080:flags=lanczos -c:v libx264 -preset medium -crf 24 -pix_fmt yuv420p -c:a copy -movflags +faststart media/<id>/<id>-1080p.mp4
 
-`tools/captions.mjs` writes the captions from a film's narration and its timings. The software factory's film is in `media/` too, with its chapter times in `src/guides.mjs`; its guide waits for the PDF, starter files and steps.
+`tools/captions.mjs` writes the captions from a film's narration and its timings. The software factory's film is in `media/` too, with its chapter times in `src/guides.mjs`; its guide waits for the web video.
 
 ## Add a guide
 
-A guide without `ready: true` is listed as "Coming soon", with nothing to click. When its film is done: put the files in the media folder, put its PDF and ZIP in `src/downloads`, fill in `duration`, `chapters`, `steps`, `check` and `agentFile` (the agent as a text file) in `src/guides.mjs` as the coding agent does, set `ready: true` (and `captions: true` if there is a `.vtt`), and build.
+A guide without `ready: true` is listed as "Coming soon", with nothing to click. When its film is done: put the files in the media folder, put its PDF and ZIP in `src/downloads`, fill in `duration`, `chapters`, `steps`, `check` and `agents` (each agent as a text file) in `src/guides.mjs` as the coding agent does, set `ready: true` (and `captions: true` if there is a `.vtt`), and build.
 
 ## Deploying
 

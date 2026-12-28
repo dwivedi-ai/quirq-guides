@@ -132,8 +132,7 @@ function guide(g) {
   const everyAgent = g.agents.length > 1 ? g.agents.map((a) => `${a.name}\n\n${a.instructions}`).join("\n\n\n") : g.agents[0].instructions;
   const part = (b) => typeof b === "string" ? `<p>${rich(b)}</p>`
     : b.copy ? `<div class="message"><p>${esc(b.copy)}</p><button type="button" data-copy="${esc(b.copy)}" data-copied="Message copied" aria-label="Copy this message">${icon("copy")}</button></div>`
-    : b.long ? take(b.label, b.long, b.said, b.file)
-    : g.agents.map((a) => g.agents.length > 1 ? take(`Copy ${a.name} instructions`, a.instructions, `${a.name} instructions copied`, a.file) : take("Copy agent instructions", a.instructions, "Agent instructions copied", a.file)).join("\n");
+    : g.agents.map((a) => g.agents.length > 1 ? take(`Copy ${a.name} instructions`, a.instructions, `${a.name[0].toUpperCase() + a.name.slice(1)} instructions copied`, a.file) : take("Copy agent instructions", a.instructions, "Agent instructions copied", a.file)).join("\n");
   const step = (s, i) => `<section class="step" id="step-${i + 1}" aria-labelledby="h-${i + 1}">
 <div class="do"><div class="step-head"><span class="num">${two(i)}</span><h2 id="h-${i + 1}">${esc(g.chapters[i].title)}</h2>${chip(g.chapters[i].at)}</div>
 ${s.body.map(part).join("\n")}</div>
@@ -180,7 +179,8 @@ ${m.captions ? '<label class="line">Captions<input type="checkbox" class="m-cc">
 <ul class="resources">
 <li><a href="/downloads/${g.pdf.file}" target="_blank" rel="noopener">${icon("file")}<span>Read PDF</span><small>${g.pdf.note}</small>${icon("external")}</a></li>
 <li><a href="/downloads/${g.zip.file}" download>${icon("zip")}<span>Download starter files</span><small>${g.zip.note}</small>${icon("download")}</a></li>
-<li><button type="button" data-copy="${esc(everyAgent)}" data-copied="Agent instructions copied">${icon("code")}<span>Copy agent instructions</span>${icon("copy")}</button></li>
+${g.prompts ? `<li><a href="/downloads/${g.prompts.file}" download>${icon("caption")}<span>Download messages</span><small>${g.prompts.note}</small>${icon("download")}</a></li>
+` : ""}<li><button type="button" data-copy="${esc(everyAgent)}" data-copied="Agent instructions copied">${icon("code")}<span>Copy agent instructions</span>${icon("copy")}</button></li>
 </ul>
 </aside>
 </section>
