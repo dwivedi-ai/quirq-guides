@@ -99,6 +99,14 @@ without(words("citation-map"), (t) => t.replace(/(## Check the result yourself[\
 });
 passed("bold and code work in the final checklist too");
 
+without(words("citation-map"), (t) => t.replace(/^- Everything else here .*$/m, "$& | Made by Quirq. Free to use, change and share.\n- A lent recording | Private contributor | Used with permission | Watch only\n- The diagrams | Quirq | Made for this guide"), (r) => {
+  assert.equal(r.status, 0, r.stderr); const p = page("citation-map");
+  assert.ok(p.includes("<li><b>Everything else here</b><span>Quirq</span><span>Made for this guide</span><span>Made by Quirq. Free to use, change and share.</span></li>"));
+  assert.ok(p.includes("<li><b>A lent recording</b><span>Used with permission</span><span>Watch only</span></li>") && !p.includes("Private contributor"));
+  assert.ok(p.includes("<li><b>The diagrams</b><span>Quirq</span><span>Made for this guide</span></li>"));
+});
+passed("a source without a link shows what a reader may do with it, and looks as before when that isn't given");
+
 const port = 4398;
 without(words("agent-gym"), (t) => t.replace("status: ready", "status: draft"), (r) => {
   assert.equal(r.status, 0, r.stderr);

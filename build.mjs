@@ -197,7 +197,7 @@ function guide(g) {
     : b.answer ? `<details class="answer"><summary>${icon("check")}<span>Answer key</span><b>Reveal</b></summary><p><a href="/downloads/${g.answer}" download>${icon("download")}${g.answer}</a></p></details>`
     : b.copy ? `<div class="message"><p>${esc(b.copy)}</p><button type="button" data-copy="${esc(b.copy)}" data-copied="Message copied" aria-label="Copy this message">${icon("copy")}</button></div>`
     : g.agents.map((a) => g.agents.length > 1 ? take(`Copy ${a.name} instructions`, a.instructions, `${a.name[0].toUpperCase() + a.name.slice(1)} instructions copied`, a.file) : take("Copy agent instructions", a.instructions, "Agent instructions copied", a.file)).join("\n");
-  const credit = (s) => `<li>${s.link ? `<a href="${esc(s.link)}" target="_blank" rel="noopener">${esc(s.what)}</a><span>${esc(s.who)}</span><span>${esc(s.licence)}</span>` : `<b>${esc(s.what)}</b>${s.who === PRIVATE ? "" : `<span>${esc(s.who)}</span>`}<span>${esc(s.where)}</span>`}</li>`;
+  const credit = (s) => `<li>${s.link ? `<a href="${esc(s.link)}" target="_blank" rel="noopener">${esc(s.what)}</a><span>${esc(s.who)}</span><span>${esc(s.licence)}</span>` : `<b>${esc(s.what)}</b>${s.who === PRIVATE ? "" : `<span>${esc(s.who)}</span>`}<span>${esc(s.where)}</span>${s.licence ? `<span>${esc(s.licence)}</span>` : ""}`}</li>`;
   const step = (s, i) => `<section class="step" id="step-${i + 1}" aria-labelledby="h-${i + 1}">
 <div class="do"><div class="step-head"><span class="num">${two(i)}</span><h2 id="h-${i + 1}">${esc(g.chapters[i].title)}</h2>${chip(g.chapters[i].at)}</div>
 ${s.body.map(part).join("\n")}</div>

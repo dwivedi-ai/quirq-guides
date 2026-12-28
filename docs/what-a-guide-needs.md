@@ -125,10 +125,11 @@ One line under `## Sources` for every dataset, paper, picture, piece of footage 
 ```
 - Quantifying the Impact of Land Cover Composition on Intra-Urban Air Temperature Variations at a Mid-Latitude City | Yan H, Fan S, Guo C, Hu J, Dong L (2014), PLOS ONE | https://doi.org/10.1371/journal.pone.0102124 | CC BY 4.0
 - Phone video of the bouncing ball | Private contributor | Used with permission
-- Sample transcripts, with made-up names | Quirq | Made for this guide
+- Sample transcripts, with made-up names, and the agents' instructions | Quirq | Made for this guide | Made by Quirq. Free to use, change and share.
 ```
 
 - The third part is a link, `Used with permission` or `Made for this guide`. A link needs a licence after it.
+- The fourth part says what a reader may do with it, and the page shows it whether or not the source has a link. For Quirq's own sample files, answer key and agents' instructions, write exactly `Made by Quirq. Free to use, change and share.` It goes fourth, after `Made for this guide`, never in its place.
 - For `Used with permission` the second part is always `Private contributor`. The build refuses anything else there.
 - `permissions/` sits beside `guide/`, never inside it. Keep it out of Git in every project: if the folder above it is ever put in a repo, `permissions/` goes in that repo's `.gitignore` first. It holds the signed permissions and `private-names.txt`, one name to a line. That list should have every private contributor and every real name removed from sample data, in each spelling used.
 - The check looks for those names in `guide.md`, `film.json`, the captions, the PDF, the agents' files, the answer key and everything in the ZIP that it can read as text, including spreadsheets. It says which file and which line of the list, and never repeats the name. It can't read pictures or the film, so someone has to look at those.
