@@ -16,8 +16,8 @@ const passed = (what) => console.log(`✓ ${what}`);
 const s01 = page("graph-to-spreadsheet"), s02 = page("reproduce-a-paper"), s14 = page("citation-map"), key = "graph-to-spreadsheet-answer-key.csv";
 const soon = fs.readdirSync(guides).filter((id) => !/^status: ready$/m.test(fs.readFileSync(words(id), "utf8")));
 assert.deepEqual(fs.readdirSync(path.join(site, "guides"), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).sort(), fs.readdirSync(guides).filter((id) => !soon.includes(id)).sort());
-assert.deepEqual(soon, ["research-lab"]);
-passed("23 guides have a page, and the one coming soon has none");
+assert.deepEqual(soon, []);
+passed("all 24 guides have a page");
 
 assert.match(fs.readFileSync(words("reproduce-a-paper"), "utf8"), /^\[example\]$/m);
 assert.ok(!/working example/i.test(s02) && !/href=""/.test(s02) && !/<p>\s*<\/p>|<div class="take">\s*<\/div>/.test(s02));
@@ -113,6 +113,9 @@ without(words("citation-map"), (t) => t.replace(/^Picture: .*$/m, "Picture: The 
   assert.equal(r.status, 0, r.stderr); assert.ok(page("citation-map").includes('alt="The Map tab beside papers.csv."'));
 });
 passed("a picture's description is read out without bold or code marks");
+
+assert.ok(page("research-lab").includes("still beat neural networks?\n\nAn automation starts the reader.")); assert.match(fs.readFileSync(path.join(root, "src", fs.readdirSync(path.join(root, "src")).find((f) => f.endsWith(".css"))), "utf8"), /\.message p\{[^}]*white-space:pre-line/);
+passed("a message with several paragraphs keeps them on the page");
 
 const port = 4398;
 without(words("agent-gym"), (t) => t.replace("status: ready", "status: draft"), (r) => {

@@ -14,7 +14,7 @@ The guides site, built from the owner's vanGogh design (`guidespage.vangogh`): a
 | `site.config.json` | the featured guide, topics, size limits, and the differences we accept in the first two guides |
 | `src/site.css`, `src/*.js` | the look, search, player |
 | `src/read-guide.mjs`, `src/check-guide.mjs` | read a guide's folder, and find what is missing or doesn't match |
-| `src/icons.mjs` | icons taken from the design by `tools/export-design.mjs`, which also exports the coding agent's pictures and the four card pictures (the newsroom and software factory cards with their own words, in the copy it renders) |
+| `src/icons.mjs` | icons taken from the design by `tools/export-design.mjs`, which also exports the coding agent's pictures and the four card pictures (three of them with their own words or numbers, in the copy it renders) |
 | `build.mjs` | writes the site to `dist/` |
 | `serve.mjs` | serves `dist/`, and the films of its guides at `/media/` |
 
@@ -50,7 +50,7 @@ No page needs code of its own. A guide is a folder, and the build makes its page
 4. `node build.mjs --drafts` builds the site with it into `work/drafts`. See it with `SITE_DIR=work/drafts node serve.mjs 4322`.
 5. Write `status: ready` and `published: <date>` in its `guide.md`, and build.
 
-A **draft** is never on the site, and its film can't be opened. A guide marked **ready** with anything missing stops the build. Only research lab and newsroom may say **coming soon**.
+A **draft** is never on the site, and its film can't be opened. A guide marked **ready** with anything missing stops the build. Only the first four guides may say **coming soon**, and none does now.
 
 From nine guides on, the home page lists every guide by topic and the library gets its topics (`manyFrom` in `site.config.json`).
 

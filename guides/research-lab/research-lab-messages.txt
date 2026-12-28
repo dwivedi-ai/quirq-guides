@@ -1,0 +1,21 @@
+Project chat
+
+Replace YOUR NAME and YOUR EMAIL before sending. Both go into every commit, so use an email you don't mind sharing.
+
+Set up Git in this project with a branch called main, and make a first commit with the files here. Use the name YOUR NAME and the email YOUR EMAIL, and save both for this project only.
+
+
+Large text box in the new automation
+
+On small tables of data, do tree-based models still beat neural networks? Find 3 to 5 papers that test this, and note what each one really claims.
+
+
+Project chat
+
+We're going to answer one question: on small tables of data, do tree-based models still beat neural networks?
+
+An automation starts the reader. When it hands over, start my other agents one at a time, one thread each, in this order: planner, builder, runner, checker, writer. Give each one the branch of the one before it.
+
+The planner will ask me to approve its plan. It asks me itself, so don't ask me again for the same thing. Nothing gets built or run before I approve. If the checker sends the work back, return it to the agent it names, then check again.
+
+Finish with a report I can open. Every number must come from a saved run. If the result is unclear, or the prediction was wrong, say so. You can read papers and download the data tables, but don't install or publish anything.

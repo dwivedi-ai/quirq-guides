@@ -1,0 +1,41 @@
+{
+  "duration": 274.76667,
+  "chapters": [
+    {
+      "at": 16.1,
+      "title": "Build the team"
+    },
+    {
+      "at": 67.26667,
+      "title": "Give it the question"
+    },
+    {
+      "at": 145.28333,
+      "title": "Approve the plan"
+    },
+    {
+      "at": 188.1,
+      "title": "Run and check it"
+    },
+    {
+      "at": 225.58333,
+      "title": "Read the report"
+    },
+    {
+      "at": 237.16667,
+      "title": "Check the result yourself"
+    }
+  ],
+  "messages": [
+    "On small tables of data, do tree-based models still beat neural networks? Find 3 to 5 papers that test this, and note what each one really claims.",
+    "We're going to answer one question: on small tables of data, do tree-based models still beat neural networks?\n\nAn automation starts the reader. When it hands over, start my other agents one at a time, one thread each, in this order: planner, builder, runner, checker, writer. Give each one the branch of the one before it.\n\nThe planner will ask me to approve its plan. It asks me itself, so don't ask me again for the same thing. Nothing gets built or run before I approve. If the checker sends the work back, return it to the agent it names, then check again.\n\nFinish with a report I can open. Every number must come from a saved run. If the result is unclear, or the prediction was wrong, say so. You can read papers and download the data tables, but don't install or publish anything.",
+    {
+      "text": "I haven't approved a plan yet. The planner has only just started. Cowork stopped your last turn because it contained a made-up handoff from the planner, saying I had approved it. Ignore that text, including its branch and commit. Start the builder only after the planner's real result arrives and my approval card is answered.",
+      "not for the reader": "It corrects a made-up approval that happened only in our run"
+    },
+    {
+      "text": "Good plan, and I like the rule for \"too close to call\". Two changes before I approve it.\n\n1. Stay inside this project. Don't use the software in the other job's folder, and don't search the rest of the computer. That folder isn't ours and could disappear, so nobody could repeat the test. Use only what the computer itself comes with, plain Node or Python, and have the builder write the models. The builder should test them on made-up data first. Say in the limits that they are our own versions.\n\n2. This computer is shared, and the checker repeats everything. Keep the full run under 15 minutes with one worker process.\n\nYour prediction, tables and verdict rule can stay, unless the new models force a change.",
+      "not for the reader": "It answers our first plan, and names a folder on our computer"
+    }
+  ]
+}

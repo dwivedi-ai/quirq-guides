@@ -73,6 +73,28 @@ N["2:292"].text.characters = "Merge booking app?";
   say("2:355", "“DeepSeek-V4.1-\nFlash-1214 Release\n2026/12/14”"); N["2:354"].size.w = 130;
   for (const wood of ["2:317", "3:73"]) for (const n of kids(wood)) if (/^(Wind turbine|Rotor)$/.test(n.name)) n.visible = false;
 }
+// The research lab card shows what its film compared: the AUC of six tables, for trees (purple) and networks (dark), as in the film's report. Site's copy only.
+{
+  const trees = [0.907, 0.982, 0.732, 0.937, 0.793, 0.93], networks = [0.906, 0.935, 0.73, 0.933, 0.789, 0.926];
+  /** Draws one line, its shading and its end dot. Grid lines stand for 1.0, 0.9, 0.8 and 0.7: `top` is 1.0, `gap` the space between two. */
+  const plot = (values, { line, area, dot, left, wide, top, gap }) => {
+    const at = values.map((v, i) => ({ x: r((wide * i) / (values.length - 1)), y: r(top + ((1 - v) / 0.1) * gap) })), high = Math.min(...at.map((p) => p.y)), low = top + 3 * gap;
+    const straight = (n) => ({ start: n, end: n + 1, tangentStart: { x: 0, y: 0 }, tangentEnd: { x: 0, y: 0 } });
+    const set = (id, points, bottom, closed) => {
+      const n = N[id], segments = points.map((_, i) => straight(i)); segments[points.length - 1].end = 0; if (!closed) segments.pop();
+      n.vector = { regions: closed ? [{ loops: [points.map((_, i) => i)], windingRule: "nonzero" }] : [], segments, vertices: points.map((p) => ({ x: p.x, y: r(p.y - high) })) };
+      n.size = { w: wide, h: r(bottom - high) }; n.transform.e = left; n.transform.f = high;
+    };
+    set(line, at, Math.max(...at.map((p) => p.y)), false);
+    if (area) set(area, [...at, { x: wide, y: low }, { x: 0, y: low }], low, true);
+    const end = at.at(-1); N[dot].transform.e = r(left + end.x - N[dot].size.w / 2); N[dot].transform.f = r(end.y - N[dot].size.h / 2);
+  };
+  const card = { left: 16, wide: 185, top: 51, gap: 22 }, small = { left: 13, wide: 88, top: 16, gap: 20 };
+  plot(networks, { ...card, line: "2:237", dot: "2:239" }); plot(trees, { ...card, line: "2:236", area: "2:235", dot: "2:238" });
+  plot(networks, { ...small, line: "3:44", dot: "3:46" }); plot(trees, { ...small, line: "3:43", dot: "3:45" });
+  N["2:230"].text.characters = "AUC by table"; N["2:242"].text.characters = "Networks"; N["2:244"].text.characters = "Trees"; N["2:242"].size.w = 49.3; N["2:243"].transform.e = 72.3; N["2:244"].transform.e = 87.3;
+  for (const [id, word, y] of [["3:47", "Trees", 14], ["3:48", "Networks", 31]]) { const n = N[id]; n.text.characters = word; n.text.fontSize = 9.5; n.text.lineHeight = 12; n.text.letterSpacing = 0; n.size = { w: 48, h: 12 }; n.transform.e = 110; n.transform.f = y; }
+}
 const copy = path.join(work, "design.vangogh");
 fs.writeFileSync(copy, JSON.stringify(doc));
 const thumb = all.find((n) => n.name.startsWith("Coding agent • chapter one")).id;
