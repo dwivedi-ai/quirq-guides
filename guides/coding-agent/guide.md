@@ -18,6 +18,14 @@ starter: split-bill-starter.zip
 
 Three friends split a ₹100 bill, but the app loses one paisa. Create a project called `split-bill` in Cowork.
 
+You need Git and a first commit before you go on. Press **+** in the right-hand panel, choose **Shell**, then run `git log -1 --oneline main`. If it prints one line, a short code first and then a title the agent wrote, there’s already a commit and you can skip the message below. An error means there’s no commit yet.
+
+If there’s no commit, replace YOUR NAME and YOUR EMAIL with your own before sending this in the project chat. Both go into every commit, so anyone who gets the project can read them. Choose an email you don’t mind sharing. Nothing is pushed anywhere.
+
+> Set up Git in this project with a branch called main, and make a first commit with the files here. Use the name YOUR NAME and the email YOUR EMAIL, and save both for this project only.
+
+A **Needs you** card warns about changed files that let agents or Git run code. It looks alarming, but it’s expected during Git setup and there’s nothing to approve. Choose **Decide**, then **Seen**. Run the **Shell** check again. It prints one line, a short code first and then a title the agent wrote. An error means there’s no commit yet.
+
 Unzip `split-bill-starter.zip`. Attach `index.html`, `package.json` and `test/split.test.js` in the project chat. Send this message with the files.
 
 > Check that Git is set up. Make a first commit on main if needed. Add the files unchanged and put split.test.js in the test folder.
