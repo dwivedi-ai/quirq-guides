@@ -1,1 +1,21 @@
-{"schema": 1, "name": "quirq-guides", "port": 8080, "health_path": "/health", "env": []}
+{
+  "schema": 1,
+  "name": "quirq-guides",
+  "app_id": "6c87b8bc-93ea-429c-a68f-057855090fcf",
+  "slug": "quirq-guides-xo-6xm4ilj",
+  "url": "https://quirq-guides-xo-6xm4ilj.apps.hello-xo.nl",
+  "workflow": "launchpad-quirq-guides-xo-6xm4ilj.yml",
+  "repo": {
+    "full_name": "dwivedi-ai/quirq-guides",
+    "remote": "launchpad",
+    "branch": "main"
+  },
+  "port": 8080,
+  "health_path": "/health",
+  "size": "xo.medium",
+  "storage": {
+    "path": "/data",
+    "size_gb": 2
+  },
+  "env": []
+}
