@@ -9,3 +9,5 @@ media/**/*
 !media/*/*-1080p.mp4
 !media/*/*-poster.jpg
 !media/*/*.vtt
+# private permissions and names never go into Git
+permissions/
