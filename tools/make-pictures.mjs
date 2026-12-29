@@ -2,7 +2,7 @@
 //   node tools/make-pictures.mjs <id> <delivered folder>/screens <ffmpeg>
 // What to cut is in guides/<id>/pictures/crops.json, in the screenshot's own pixels, [left, top, width, height]:
 //   { "step-1": { "show": [900, 200, 1296, 700], "full": [600, 0, 2200, 1700], "mark": [[1000, 420, 380, 120]] }, "check": { "show": […] } }
-//   show  the picture in the step      full  the larger one behind the magnifier; the whole screenshot unless set      mark  boxes to outline, in both
+//   show  the picture in the step      full  the larger one behind the magnifier; the whole screenshot unless set. The check has one only when it is set      mark  boxes to outline, in both
 // Each picture's screenshot is noted there as "from", so take-in.mjs can say when a corrected one has arrived.
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -22,7 +22,7 @@ for (const [name, c] of Object.entries(crops)) {
     else jobs.push({ as, from, cut: [x, y, w, h], width, height, scale, marks: (c.mark ?? []).map((m) => [m[0] - x, m[1] - y, m[2], m[3]].map((n) => n * scale)) });
   };
   add(name, c.show, wide);
-  if (name !== "check") { const full = c.full ?? [0, 0, W, H]; add(`${name}-full`, full, Math.min(pictures.full, full[2])); }
+  if (name !== "check" || c.full) { const full = c.full ?? [0, 0, W, H]; add(`${name}-full`, full, Math.min(pictures.full, full[2])); }
   c.from = createHash("sha256").update(fs.readFileSync(from)).digest("hex").slice(0, 12);
 }
 if (wrong.length) { console.error(`No picture was made.\n${wrong.map((w) => `  ✗ ${w}`).join("\n")}`); process.exit(1); }

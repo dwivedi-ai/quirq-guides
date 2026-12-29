@@ -54,6 +54,7 @@ passed("made-up data, limits and credited sources are on the page");
 const gone = (where) => ({ folder, film }) => fs.rmSync(where(folder, film)), map = "citation-map", s05 = "submission-checker";
 const pack = (t) => t.replace(/^Result: .*$/m, "Result: The builder packs `submission.zip`."), typed = `A student's "first" try in \`it's.py\`, the '90s, **"why"** and ("so").`;
 const own = (t) => t.replace(/^example: .*$/m, "example: /examples/citation-map/"), example = (html = "<!doctype html><title>A stand-in</title><script>document.title = 1</script>") => ({ folder }) => { fs.mkdirSync(path.join(folder, "example"), { recursive: true }); fs.writeFileSync(path.join(folder, "example/index.html"), html); fs.writeFileSync(path.join(folder, "example/credits.txt"), "Made by Quirq.\n"); };
+const larger = () => ({ folder }) => fs.copyFileSync(path.join(folder, "pictures/step-1-full.webp"), path.join(folder, "pictures/check-full.webp"));
 const tests = [
   ["a ready guide missing its film, captions, PDF, a picture, a promise or its made-up line stops the build and leaves the last site as it was", [
     () => refuses(/citation-map-1080p\.mp4: missing/, map, null, gone((_, film) => path.join(film, `${map}-1080p.mp4`))),
@@ -89,6 +90,14 @@ const tests = [
       for (const [says, pages] of Object.entries(refused)) for (const p of pages) { const found = exampleProblems(p); assert.equal(found.length, 1, p); assert.ok(found[0].startsWith(says), `${p} ${found}`); assert.equal(exampleProblems(p, true).length, /download/.test(p) ? 0 : 1, p); }
       assert.deepEqual(exampleProblems('<!-- <link href="a"> --><link rel="icon" href="data:,"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'"><img src="data:image/png;base64,xx"><a href="#top">x</a><a href="credits.txt">x</a><a href="https://example.com/">x</a><style>a{fill:url(#g);background:url(data:x)}</style><script type="application/json">{"a":"fetch(1)"}</script><script>img.src = use.src; confirmed(1); important(2)</script><form id="f"></form>'), []);
     },
+  ]],
+  ["the check's picture has the steps' magnifier only when the guide has a larger one for it", [
+    async () => { const r = await builds(map); assert.ok(!r.page.includes("check-full") && !r.has(`assets/art/${map}-check-full.webp`)); assert.match(r.page, /<\/ul><\/div>\n<img src="[^"]*-check\.webp/); },
+    async () => {
+      const r = await builds(map, null, larger()), [step, check] = ["step-1", "check"].map((s) => new RegExp(`<button [^>]*data-zoom="[^"]*${map}-${s}-full\\.webp[^>]*>.*?</button>`).exec(r.page)[0].replace(/data-zoom="[^"]*"/, ""));
+      assert.equal(check, step); assert.match(r.page, /<div class="shot"><img src="[^"]*-check\.webp[^>]*><button /); assert.ok(r.has(`assets/art/${map}-check-full.webp`));
+    },
+    () => refuses(/check-full\.webp: 3000 wide\. The page never shows more than 2200/, map, null, ({ folder }) => fs.writeFileSync(path.join(folder, "pictures/check-full.webp"), png(3000, 1000))),
   ]],
   ["only a guide with a real run may leave out that its chat is written", [
     () => refuses(/guide\.md line \d+: “simulated” has to say that the chat is an example we wrote\. Only S14 and S16 show a real run/, s05, (t) => t.replace(/^simulated: .*$/m, "simulated: no")),

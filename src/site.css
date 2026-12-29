@@ -322,7 +322,8 @@ figcaption.long{align-items:flex-start}figcaption.long .i{flex:none;margin-top:4
 .verify li{display:flex;align-items:center;gap:10px}
 .verify li .i{width:20px;height:20px;color:var(--leaf)}
 .new .verify li{align-items:flex-start}.new .verify li .i{flex:none;margin-top:3px}
-.verify>img{flex:none;align-self:flex-start;width:min(494px,43%)}
+.verify>img,.verify>.shot{flex:none;align-self:flex-start;width:min(494px,43%)}
+.verify>.shot>img{border-radius:0;background:none}
 .reading{position:fixed;inset:auto 0 0;z-index:10;height:88px;background:var(--paper);border-top:1px solid #dadcd3;visibility:hidden;translate:0 100%;transition:translate .2s,visibility .2s}
 .reading.on{visibility:visible;translate:0 0}
 .reading .wrap{display:flex;align-items:center;height:87px}
@@ -344,7 +345,7 @@ figcaption.long{align-items:flex-start}figcaption.long .i{flex:none;margin-top:4
 
 /* More than one row of cards, and a long step: its picture stays in view while its text scrolls past */
 @media (min-width:1021px){.cards{row-gap:52px}}
-@media (min-width:1021px) and (min-height:840px){.step.long>figure,.verify.long>img{position:sticky;top:32px;align-self:flex-start}}
+@media (min-width:1021px) and (min-height:840px){.step.long>figure,.verify.long>img,.verify.long>.shot{position:sticky;top:32px;align-self:flex-start}}
 
 @media (max-width:1240px){
   .find{grid-template-columns:minmax(0,1fr);gap:20px}.find h1{padding-top:0}
@@ -361,7 +362,7 @@ figcaption.long{align-items:flex-start}figcaption.long .i{flex:none;margin-top:4
   .featured{gap:28px}.lead{padding-top:0}.outcome{max-width:560px}
   .cards{grid-template-columns:1fr 1fr}
   .watch{gap:28px}.step{gap:28px;padding-bottom:40px}
-  .verify{flex-direction:column;align-items:stretch;gap:24px;padding:32px clamp(20px,5vw,46px)}.verify .do{width:auto}.verify>img{width:min(494px,100%);align-self:center}
+  .verify{flex-direction:column;align-items:stretch;gap:24px;padding:32px clamp(20px,5vw,46px)}.verify .do{width:auto}.verify>img,.verify>.shot{width:min(494px,100%);align-self:center}
   .reading .name{display:none}.reading ol{gap:18px}
   .reading [aria-current] .name{display:block}
   .row{grid-template-columns:200px 1fr;gap:0 24px;padding-bottom:20px}

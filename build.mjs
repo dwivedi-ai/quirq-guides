@@ -67,6 +67,7 @@ const asset = (file) => `/assets/${file}?v=${stamp(file)}`;
 const url = (g) => `/guides/${g.id}/`;
 const media = (g) => { const at = `${films}/${g.id}/${g.id}`; return { video: `${at}-1080p.mp4`, poster: `${at}-poster.jpg`, captions: `${at}.vtt` }; };
 const picture = (g, name) => { const file = path.join(g.folder, "pictures", `${name}.webp`); return { size: imageSize(file), url: `/assets/art/${g.id}-${name}.webp?v=${createHash("sha256").update(fs.readFileSync(file)).digest("hex").slice(0, 8)}` }; };
+const hasPicture = (g, name) => fs.existsSync(path.join(g.folder, "pictures", `${name}.webp`));   // only the check's larger view may be left out
 const image = (g, name, w, h, alt, more = "") => `<img src="${picture(g, name).url}" width="${w}" height="${h}" alt="${esc(alt.replace(/\*\*([^*]+)\*\*|`([^`]+)`/g, "$1$2"))}"${more}>`;   // a description is read out, so without bold and code marks
 const LAZY = ' loading="lazy"';
 const MATERIAL = { video: "movie", pdf: "file", starter: "zip", data: "table", sources: "sources", example: "external", answer: "check" };
@@ -200,10 +201,12 @@ function guide(g) {
   const credit = (s) => `<li>${s.link ? `<a href="${esc(s.link)}" target="_blank" rel="noopener">${esc(s.what)}</a><span>${esc(s.who)}</span><span>${esc(s.licence)}</span>` : `<b>${esc(s.what)}</b>${s.who === PRIVATE ? "" : `<span>${esc(s.who)}</span>`}<span>${esc(s.where)}</span>${s.licence ? `<span>${esc(s.licence)}</span>` : ""}`}</li>`;
   // Long words push the design's one-line places: a caption, a check or a step past these lengths gets its own small rules in site.css
   const long = (cls, what, most) => { const n = [what].flat().map((b) => (typeof b === "string" ? b : b.copy ?? "")).join(" ").length, c = [cls, n > most && "long"].filter(Boolean).join(" "); return c && ` class="${c}"`; };
+  const enlarge = (g, name) => { const { url, size: [w, h] } = picture(g, name); return `<button type="button" class="enlarge" data-zoom="${url}" data-w="${w}" data-h="${h}" aria-label="Enlarge screenshot">${icon("magnify")}</button>`; };
+  const checkPicture = image(g, "check", ...picture(g, "check").size.map((n) => n / 2), g.check.picture, LAZY);
   const step = (s, i) => `<section${long("step", s.body, 2800)} id="step-${i + 1}" aria-labelledby="h-${i + 1}">
 <div class="do"><div class="step-head${g.chapters[i].title.length > 17 ? " wide" : ""}"><span class="num">${two(i)}</span><h2 id="h-${i + 1}">${esc(g.chapters[i].title)}</h2>${chip(g.chapters[i].at)}</div>
 ${s.body.map(part).join("\n")}</div>
-<figure class="fig-${g.id}-${i + 1}"><div class="shot">${image(g, `step-${i + 1}`, ...picture(g, `step-${i + 1}`).size.map((n) => n / 2), s.picture, LAZY)}<button type="button" class="enlarge" data-zoom="${picture(g, `step-${i + 1}-full`).url}" data-w="${picture(g, `step-${i + 1}-full`).size[0]}" data-h="${picture(g, `step-${i + 1}-full`).size[1]}" aria-label="Enlarge screenshot">${icon("magnify")}</button></div>
+<figure class="fig-${g.id}-${i + 1}"><div class="shot">${image(g, `step-${i + 1}`, ...picture(g, `step-${i + 1}`).size.map((n) => n / 2), s.picture, LAZY)}${enlarge(g, `step-${i + 1}-full`)}</div>
 <figcaption${long("", s.result, 128)}>${icon("caption")}<span>${rich(s.result)}</span></figcaption></figure>
 </section>`;
   return page({
@@ -259,7 +262,7 @@ ${g.steps.map(step).join("\n")}
 <div class="do"><div class="step-head"><span class="num">${icon("check")}</span><h2 id="h-check">${esc(g.check.title)}</h2>${chip(g.checkAt)}</div>
 ${g.check.body.map(part).join("\n")}
 <ul>${g.check.results.map((r) => `<li${long("", r, 160)}>${icon("checked")}<span>${rich(r)}</span></li>`).join("")}</ul></div>
-${image(g, "check", ...picture(g, "check").size.map((n) => n / 2), g.check.picture, LAZY)}
+${hasPicture(g, "check-full") ? `<div class="shot">${checkPicture}${enlarge(g, "check-full")}</div>` : checkPicture}
 </section>${g.sources.length ? `
 <section class="sources" aria-labelledby="h-sources"><h2 id="h-sources">Sources</h2><ul>${g.sources.map(credit).join("")}</ul></section>` : ""}
 </div>
@@ -289,7 +292,7 @@ fs.cpSync(path.join(src, "fonts"), path.join(dist, "assets/fonts"), { recursive:
 // Only what a guide names is copied, so nothing else in its folder can go out by accident.
 const owner = new Map(), download = (g, name, write) => { if (owner.has(name)) throw new Error(`${g.id} and ${owner.get(name)} both have a file called ${name}`); owner.set(name, g.id); write(`downloads/${name}`); };
 for (const g of guides) {
-  for (const p of ["card", "thumb", ...(g.ready ? [...g.steps.flatMap((_, i) => [`step-${i + 1}`, `step-${i + 1}-full`]), "check"] : [])]) copy(path.join(g.folder, "pictures", `${p}.webp`), `assets/art/${g.id}-${p}.webp`);
+  for (const p of ["card", "thumb", ...(g.ready ? [...g.steps.flatMap((_, i) => [`step-${i + 1}`, `step-${i + 1}-full`]), "check", ...(hasPicture(g, "check-full") ? ["check-full"] : [])] : [])]) copy(path.join(g.folder, "pictures", `${p}.webp`), `assets/art/${g.id}-${p}.webp`);
   if (!g.ready) continue;
   put(`guides/${g.id}/index.html`, guide(g));
   for (const f of [g.pdf, g.starter, g.messages, g.answer].filter(Boolean)) download(g, f, (to) => published.has(f) ? put(to, published.get(f)) : copy(path.join(g.folder, f), to));
