@@ -65,7 +65,7 @@ Then open `ticket-dashboard.html` in **Preview** and click **Full size**.
 
 Pick an event and confirm that the chart, the totals and the table of rows all change together. Check that order numbers starting with zero keep their zeros and buyer names with commas stay whole: with our files, `00871` kept its leading zeros, and “Grewal, Harsh” and the other buyer names stayed whole.
 
-If the page includes a control to open another CSV from your computer, wait until you have finished **Check the result yourself** and answered the approval before trying it inside **Preview**, because replacing the rows removes the sample data that the next two sections use. If a note beside that control offers a rebuild, do that in a new project. In our test in a browser, **Choose a CSV file** opened a three-row cut of the same sample. We did not try the page inside Cowork’s own **Preview**.
+If the page includes a control to open another CSV from your computer, wait until you have finished **Check the result yourself** and answered the approval before trying it inside **Preview**, because replacing the rows removes the sample data that the next two sections use. If a note beside that control offers a rebuild, do that in a new project. In our tests, opening a three-row cut of the same sample worked in a browser and inside Cowork’s own **Preview**.
 
 The page cannot read `ticket-sales.csv` sitting next to it in the project. The rows are copied inside `ticket-dashboard.html`, so changing the CSV means either opening the new file inside the page or making a page in a new project, as described in the last section of this guide.
 
