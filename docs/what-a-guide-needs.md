@@ -7,6 +7,7 @@ Everything a reader could see in two places is typed once here and reused: step 
 A filled-in example is in [`docs/example-guide/guide.md`](example-guide/guide.md), made from the live software factory guide. Check your own at any point, from this project's folder:
 
     node check.mjs /home/coder/marketing/series20/S01/guide --words    guide.md alone, before filming
+    node check.mjs /home/coder/marketing/series20/S01/guide --no-film  everything but the film and its screenshots
     node check.mjs /home/coder/marketing/series20/S01/guide            the whole folder
 
 It lists each problem with its line and changes nothing.

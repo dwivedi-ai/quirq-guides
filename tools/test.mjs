@@ -125,7 +125,11 @@ const delivered = async () => {
   /** Marketing's copy of a delivery. */
   const take = (from) => { for (const f of ["film", "screens", "film.json"]) fs.cpSync(path.join(from, f), path.join(given, f), { recursive: true }); };
   const local = { DELIVERIES_DIR: path.dirname(sent), GUIDES_DIR: path.join(box, "guides"), MEDIA_DIR: path.join(box, "media") };
-  const tried = async (tool, status, ...says) => { const r = await node(tool, [given], local); assert.equal(r.status, status, r.stdout + r.stderr); for (const x of says) assert.ok(r.stdout.includes(x), `“${x}” isn't in:\n${r.stdout}`); };
+  const tried = async (tool, status, ...says) => { const [file, ...how] = tool.split(" "), r = await node(file, [given, ...how], local); assert.equal(r.status, status, r.stdout + r.stderr); for (const x of says) assert.ok(r.stdout.includes(x), `“${x}” isn't in:\n${r.stdout}`); };
+  fs.rmSync(path.join(given, "film.json")); await tried("check.mjs", 1, "film.json: missing", "screens/check.png: missing"); await tried("tools/take-in.mjs --no-film", 0, "Everything but the film is here and matches.", "without its film, status: draft");
+  assert.ok(fs.existsSync(path.join(local.GUIDES_DIR, id, "guide.md")) && !fs.existsSync(path.join(local.GUIDES_DIR, id, "film.json")) && !fs.existsSync(path.join(local.MEDIA_DIR, id)));
+  const pdf = path.join(given, `${id}.pdf`); fs.renameSync(pdf, path.join(box, "away.pdf")); await tried("tools/take-in.mjs --no-film", 1, `${id}.pdf: missing`, "1 to fix"); fs.renameSync(path.join(box, "away.pdf"), pdf);
+  passed("everything but the film can be taken in first, and a missing PDF is still refused");
   send(sent, ""); take(sent);
   await tried("check.mjs", 0, "Everything is here and matches.");
   fs.writeFileSync(path.join(given, "screens/step-2.png"), png(2880, 1620)); await tried("check.mjs", 1, "screens/step-2.png: 2880×1620. An uncropped screenshot at double size is 3200×1800", "this isn't the file that was delivered", "2 to fix"); take(sent);

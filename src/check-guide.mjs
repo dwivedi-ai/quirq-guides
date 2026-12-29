@@ -17,6 +17,9 @@ const hash = (b) => createHash("sha256").update(b).digest("hex");
 const KEY = /\b(sk-[\w-]{20,}|gh[pousr]_\w{30,}|github_pat_\w{30,}|AKIA[0-9A-Z]{16}|xox[abprs]-[\w-]{10,})|-----BEGIN [A-Z ]*PRIVATE KEY/;
 const UNWANTED = /(^|\/)(\.git|node_modules|__MACOSX|\.DS_Store|\.env[^/]*|Thumbs\.db|id_rsa[^/]*)(\/|$)/;
 
+/** A problem that is only there until the film arrives. */
+export const ofTheFilm = (problem) => /^(film\.json|[\w-]+-1080p\.mp4|[\w-]+-poster\.jpg|[\w-]+\.vtt|screens\/|there is no delivery at )/.test(problem);
+
 /** What would keep a working example from running by itself, in one page, behind the rules serve.mjs sends with it. */
 export function exampleProblems(html, downloads = false) {
   const code = [], css = [], found = [], page = html.replace(/<!--[\s\S]*?-->/g, "")
@@ -93,6 +96,7 @@ export function checkGuide(g, { config, stage, films }) {
   // What a writer leaves open until the run is saved
   const open = g.text.split("\n").flatMap((l, i) => (/\[[A-Z]{2,}[A-Z ]*(:|\])/.test(l) ? [i + 1] : []));
   if (open.length) { const what = `guide.md: ${open.length} ${open.length > 1 ? "lines still hold" : "line still holds"} a note to fill in, like [FROM SAVED RUN: …]: line${open.length > 1 ? "s" : ""} ${open.join(", ")}`; stage === "words" ? notes.push(what) : add(what); }
+  if (stage !== "site") g.text.split("\n").forEach((l, i) => { const n = l.trim().split(/\s+/).length; if (n > 150 && !/^\s*>/.test(l)) notes.push(`guide.md line ${i + 1}: one paragraph of ${n} words. An empty line or two in it makes it easier to read, above all on a phone`); });
   if (stage === "words") {
     let inside = null;
     if (fs.existsSync(zipped)) try { inside = new Set(unzip(fs.readFileSync(zipped)).map((x) => path.posix.basename(x.name))); } catch (e) { add(`${g.starter}: ${e.message}`); }
