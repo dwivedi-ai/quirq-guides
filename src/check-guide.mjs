@@ -18,7 +18,7 @@ const KEY = /\b(sk-[\w-]{20,}|gh[pousr]_\w{30,}|github_pat_\w{30,}|AKIA[0-9A-Z]{
 const UNWANTED = /(^|\/)(\.git|node_modules|__MACOSX|\.DS_Store|\.env[^/]*|Thumbs\.db|id_rsa[^/]*)(\/|$)/;
 
 /** What would keep a working example from running by itself, in one page, behind the rules serve.mjs sends with it. */
-export function exampleProblems(html) {
+export function exampleProblems(html, downloads = false) {
   const code = [], css = [], found = [], page = html.replace(/<!--[\s\S]*?-->/g, "")
     .replace(/(<script\b[^>]*>)([\s\S]*?)<\/script>/gi, (_, tag, inside) => { if (!/type\s*=\s*["']?application\/json/i.test(tag)) code.push(inside); return tag; })
     .replace(/<style\b[^>]*>([\s\S]*?)<\/style>/gi, (_, inside) => { css.push(inside); return ""; });
@@ -30,8 +30,9 @@ export function exampleProblems(html) {
   no(code.join("\n"), /\b(?:fetch|importScripts|import)\s*\([^)]*|\bnew\s+(?:XMLHttpRequest|WebSocket|EventSource|Worker|SharedWorker)\b|\bsendBeacon\b|^\s*import\s.*/m, "it isn't self-contained");
   no(code.join("\n"), /\b(?:localStorage|sessionStorage|indexedDB)\b|\bdocument\.cookie\b/, "it can't save anything in the browser there");
   const blocked = "the rules for examples block this. Tell Guides if the guide needs it";
-  no(page, /<[^>]*\s(?:target\s*=\s*["']?_blank|download(?=[\s=>]))[^>]*>/i, blocked);
-  no(code.join("\n"), /\bnavigator\.clipboard\b|\bwindow\.(?:open|print)\s*\(|\.download\s*=|(?:^|[^.\w])(?:alert|confirm|prompt)\s*\(/m, blocked);
+  no(page, /<[^>]*\starget\s*=\s*["']?_blank[^>]*>/i, blocked);
+  no(code.join("\n"), /\bnavigator\.clipboard\b|\bwindow\.(?:open|print)\s*\(|(?:^|[^.\w])(?:alert|confirm|prompt)\s*\(/m, blocked);
+  if (!downloads) { no(page, /<[^>]*\sdownload(?=[\s=>])[^>]*>/i, blocked); no(code.join("\n"), /\.download\s*=/, blocked); }
   return found;
 }
 
@@ -203,7 +204,7 @@ export function checkGuide(g, { config, stage, films }) {
   else if (examples.length) {
     const html = fs.readFileSync(path.join(shelf, examples[0]), "utf8"), credits = path.join(shelf, "credits.txt");
     size(path.join(shelf, examples[0]), limits.megabytes.example, `example/${examples[0]}`);
-    for (const p of exampleProblems(html)) add(`example/${examples[0]}: ${p}`);
+    for (const p of exampleProblems(html, config.exampleDownloads.includes(g.id))) add(`example/${examples[0]}: ${p}`);
     if (!fs.existsSync(credits)) add("example/credits.txt: missing (who made what the example shows)"); else texts.push(["example/credits.txt", fs.readFileSync(credits, "utf8")]);
     texts.push([`example/${examples[0]}`, html]);
     if (stage === "site" && g.example !== ours) add(`guide.md: “example” is ${ours}, since the site serves example/ itself`);

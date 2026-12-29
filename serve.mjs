@@ -15,11 +15,14 @@ const site = path.resolve(root, process.env.SITE_DIR || "dist"), films = path.re
 const TYPE = { ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".svg": "image/svg+xml", ".webp": "image/webp", ".jpg": "image/jpeg", ".woff2": "font/woff2", ".mp4": "video/mp4", ".vtt": "text/vtt; charset=utf-8", ".pdf": "application/pdf", ".zip": "application/zip", ".txt": "text/plain; charset=utf-8", ".csv": "text/csv; charset=utf-8", ".xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" };
 const MEDIA = new Set([".mp4", ".vtt", ".jpg"]);
 // A working example is a page an agent wrote, served from our own address. The browser gives it nothing but what is inside its file: no
-// network, and with the sandbox no access to the site or what the site saved. Never add allow-same-origin.
+// network, and with the sandbox no access to the site or what the site saved. Never add allow-same-origin. The examples listed as
+// exampleDownloads in site.config.json say that their download button works in a browser, so those may also save a file.
 const EXAMPLE = {
   "content-security-policy": "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; form-action 'none'; base-uri 'none'; frame-ancestors 'self'; sandbox allow-scripts",
   "referrer-policy": "no-referrer",
 };
+
+const SAVES = { ...EXAMPLE, "content-security-policy": `${EXAMPLE["content-security-policy"]} allow-downloads` };
 
 const server = http.createServer((req, res) => {
   const end = (code, head = {}) => { res.writeHead(code, { "content-length": 0, ...head }); res.end(); };
@@ -49,7 +52,7 @@ const server = http.createServer((req, res) => {
   const head = {
     "content-type": TYPE[path.extname(file)] ?? "application/octet-stream", "accept-ranges": "bytes", etag, "last-modified": modified, "x-content-type-options": "nosniff",
     "cache-control": code === 404 ? "no-cache" : versioned ? "public, max-age=31536000, immutable" : film || name.startsWith("/assets/") ? "public, max-age=3600" : "no-cache",
-    ...(code === 200 && name.startsWith("/examples/") ? EXAMPLE : {}),
+    ...(code === 200 && name.startsWith("/examples/") ? (config.exampleDownloads.includes(name.split("/")[2]) ? SAVES : EXAMPLE) : {}),
   };
   const { range: asked, "if-range": unless, "if-none-match": known, "if-modified-since": since } = req.headers;
   if (code === 200 && (known ? known.split(/,\s*/).includes(etag) : since && Date.parse(since) >= Math.floor(stat.mtimeMs / 1000) * 1000)) {

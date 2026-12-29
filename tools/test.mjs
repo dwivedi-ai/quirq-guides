@@ -86,7 +86,7 @@ const tests = [
     () => refuses(/A working example is one page/, map, own, ({ folder }) => { example()({ folder }); fs.writeFileSync(path.join(folder, "example/server.py"), ""); }),
     () => {
       const refused = { "it isn't self-contained": ['<link rel="stylesheet" href="x.css">', '<img src="https://example.com/a.png">', "<img src=a.png>", '<script src="a.js"></script>', '<form action="/x">', '<style>@import "a.css";</style>', "<style>a{background:url(a.png)}</style>", '<script>fetch("/x")</script>', "<script>new XMLHttpRequest()</script>"], "it links to a file that won't be there": ['<a href="other.html">x</a>'], "it can't save anything in the browser there": ["<script>localStorage.x = 1</script>"], "the rules for examples block this": ['<a href="https://example.com/" target="_blank">x</a>', '<a href="#" download>x</a>', '<script>window.open("x")</script>', '<script>navigator.clipboard.writeText("x")</script>', '<script>a.download = "b.csv"</script>'] };
-      for (const [says, pages] of Object.entries(refused)) for (const p of pages) { const found = exampleProblems(p); assert.equal(found.length, 1, p); assert.ok(found[0].startsWith(says), `${p} ${found}`); }
+      for (const [says, pages] of Object.entries(refused)) for (const p of pages) { const found = exampleProblems(p); assert.equal(found.length, 1, p); assert.ok(found[0].startsWith(says), `${p} ${found}`); assert.equal(exampleProblems(p, true).length, /download/.test(p) ? 0 : 1, p); }
       assert.deepEqual(exampleProblems('<!-- <link href="a"> --><img src="data:image/png;base64,xx"><a href="#top">x</a><a href="credits.txt">x</a><a href="https://example.com/">x</a><style>a{fill:url(#g);background:url(data:x)}</style><script type="application/json">{"a":"fetch(1)"}</script><script>img.src = use.src; confirmed(1); important(2)</script><form id="f"></form>'), []);
     },
   ]],
@@ -175,6 +175,7 @@ const port = 4398;
 for (const [id, was, now] of [["agent-gym", "status: ready", "status: draft"], [map, "", ""]]) { example()({ folder: path.join(guides, id) }); fs.writeFileSync(words(id), fs.readFileSync(words(id), "utf8").replace(was, now).replace(/^example: .*$/m, `example: /examples/${id}/`)); }
 { const r = await node("build.mjs", [], env); assert.equal(r.status, 0, r.stderr); }
 assert.deepEqual(fs.readdirSync(path.join(site, "examples")), [map]);
+const saves = config.exampleDownloads[0]; fs.cpSync(path.join(site, "examples", map), path.join(site, "examples", saves), { recursive: true });
 assert.ok(!fs.existsSync(path.join(site, "guides/agent-gym")) && !["index.html", "guides/index.html"].some((f) => /agent-gym|Agent gym/.test(read(f))) && !fs.readdirSync(path.join(site, "downloads")).some((f) => f.startsWith("agent-gym")) && !fs.readdirSync(path.join(site, "assets/art")).some((f) => f.startsWith("agent-gym")));
 const server = spawn("node", [path.join(root, "serve.mjs"), String(port)], { env, stdio: ["ignore", "pipe", "inherit"] });
 try {
@@ -190,8 +191,9 @@ try {
   const rules = async (p) => { const r = await ask(p); await r.arrayBuffer(); return [r.status, r.headers.get("content-security-policy")]; }, [status, strictly] = await rules(`/examples/${map}/`);
   assert.equal(status, 200); assert.match(strictly, /^default-src 'none'; .*; sandbox allow-scripts$/); assert.doesNotMatch(strictly, /https?:|allow-same-origin/);
   assert.deepEqual([await rules(`/examples/${map}/credits.txt`), await rules(`//examples/./${map}/index.html`)], [[200, strictly], [200, strictly]]);
+  assert.deepEqual(await rules(`/examples/${saves}/`), [200, `${strictly} allow-downloads`]);
   assert.deepEqual([await rules(`/guides/${map}/`), await rules("/examples/agent-gym/")], [[200, null], [404, null]]);
-  passed("a working example is shut off from the network and from the site, and the site's own pages keep their usual headers");
+  passed("a working example is shut off from the network and from the site, only one listed for it may save a file, and the site's own pages keep their usual headers");
   passed(`a draft is nowhere on the site, and its film or example can't be reached. All ${links.size} addresses on the other pages open`);
 } finally { server.kill(); }
 fs.rmSync(path.join(out, "trials"), { recursive: true });

@@ -38,7 +38,7 @@ Scorsese delivers to `/home/coder/Quirq-videos/series20/S01/`, and Marketing cop
 
 Guides makes the rest: the card pictures, the step pictures (cropped and marked from your screenshots), and a text file of all the messages, which the site writes from `guide.md`.
 
-**The working example** is in `/home/coder/marketing/series20/S01/example/`, beside the guide's folder: one self-contained HTML page and `credits.txt`, which says who made what it shows. The site serves it itself at `/examples/<id>/`, once its guide is ready, so nothing has to be deployed for it. The full check reads both files. Anything else in that folder stays there.
+**The working example** is in `/home/coder/marketing/series20/S01/example/`, beside the guide's folder: one self-contained HTML page and `credits.txt`, which says who made what it shows. The site serves it itself at `/examples/<id>/`, once its guide is ready, so nothing has to be deployed for it. The full check reads both files. Anything else in that folder stays there. A download button in it works only for the guides listed as `exampleDownloads` in `site.config.json` (S01 and S12), so tell us if another one needs it.
 
 The browser gives the page nothing but what is inside its file. It can use its own buttons, open a file from the reader's computer, and link to other sites in the same tab. It can't load anything, save anything in the browser, copy with a button, start a download or open a new tab, and the check refuses a page that tries. If a guide tells the reader to do one of the last three, tell Guides.
 

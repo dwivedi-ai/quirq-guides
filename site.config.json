@@ -16,6 +16,7 @@
   },
   "ownFiles": { "on": true, "terms": "Made by Quirq. Free to use, change and share." },
   "recordedRuns": ["S14", "S16"],
+  "exampleDownloads": ["graph-to-spreadsheet", "scholarship-desk"],
   "madeInTheRun": { "S05": ["submission.zip"] },
   "mustSay": { "S04": ["made up"], "S06": ["limit"], "S17": ["made up"] },
   "pictures": { "screen": [3200, 1800], "full": 2200, "card": [1504, 904], "thumb": [480, 272], "step": [1296, 400, 800], "check": [988, 420, 480] },

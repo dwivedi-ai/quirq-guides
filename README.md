@@ -18,7 +18,7 @@ The guides site, built from the owner's vanGogh design (`guidespage.vangogh`): a
 | `src/icons.mjs` | icons taken from the design by `tools/export-design.mjs`, which also exports the coding agent's pictures and the four card pictures (three of them with their own words or numbers, in the copy it renders) |
 | `tools/make-card.mjs` | draws a new guide's card pictures from its `card.html`, one guide or several (`<id>,<id>`), with the shapes and tints they share from `tools/card.css`. `tools/vector.mjs` reads the design's shapes for it and for `tools/export-design.mjs` |
 | `build.mjs` | writes the site to `dist/` |
-| `serve.mjs` | serves `dist/`, and the films of its guides at `/media/`. Working examples get strict rules of their own, so they can't reach the network or the site |
+| `serve.mjs` | serves `dist/`, and the films of its guides at `/media/`. Working examples get strict rules of their own, so they can't reach the network or the site. Only those listed as `exampleDownloads` in `site.config.json` may save a file |
 
 ## Films
 
