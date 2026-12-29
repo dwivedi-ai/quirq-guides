@@ -1,0 +1,29 @@
+{
+  "duration": 332.833,
+  "chapters": [
+    {
+      "at": 21.02,
+      "title": "Make the agents"
+    },
+    {
+      "at": 73.74,
+      "title": "Build the citation map"
+    },
+    {
+      "at": 119.79,
+      "title": "Open and check the map"
+    },
+    {
+      "at": 191.04,
+      "title": "Add a fourth paper"
+    },
+    {
+      "at": 258.02,
+      "title": "Check the result yourself"
+    }
+  ],
+  "messages": [
+    "Save all attached files in the project under their own names, without changing them.\nBuild a visual citation map with links to the reference evidence from these three papers, all in one page called citation-map.html.\nInclude every source that at least two of the papers cite, in the order to read them, with the reason for each.\nHave the mapper build it, the checker check it against the printed pages, and the mapper fix any mistakes.\nLeave each agent's model and thinking as I set them.\nOnce the checker is satisfied, give me the page to try.",
+    "Save the attached file in the project as xining.pdf, without changing it.\nAdd xining.pdf to citation-map.html, and tell me in words which shared sources are new and which one to read first now.\nHave the mapper update the page, the checker check it against the printed pages, and the mapper fix any mistakes.\nOnce the checker is satisfied, give me the updated page to try and ask for my approval before calling it finished."
+  ]
+}

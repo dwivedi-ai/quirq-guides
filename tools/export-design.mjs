@@ -5,6 +5,7 @@
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import { d, r } from "./vector.mjs";
 
 const [design, render, ffmpeg] = process.argv.slice(2);
 const root = path.resolve(import.meta.dirname, "..");
@@ -13,24 +14,8 @@ fs.mkdirSync(work, { recursive: true });
 /** Where a picture belongs: coding-agent-zoom-1 is guides/coding-agent/pictures/step-1-full.webp */
 const place = (k) => { const [, id, rest] = /^(coding-agent|research-lab|software-factory|newsroom)-?(.*)$/.exec(k); return path.join(root, "guides", id, "pictures", `${rest.replace(/^zoom-(\d)$/, "step-$1-full") || "card"}.webp`); };
 const doc = JSON.parse(fs.readFileSync(design, "utf8")), N = doc.nodes, all = Object.values(N);
-const r = (v) => +v.toFixed(2);
 
-// ---- icons: vector paths, drawn at their place inside the icon's own frame
-function d(v) {
-  const V = v.vertices.map((p) => p.position ?? p), S = v.segments;
-  const seg = (s, back) => {
-    const a = V[back ? s.end : s.start], b = V[back ? s.start : s.end];
-    const ta = back ? s.tangentEnd : s.tangentStart, tb = back ? s.tangentStart : s.tangentEnd;
-    return !ta.x && !ta.y && !tb.x && !tb.y ? `L${r(b.x)} ${r(b.y)}` : `C${r(a.x + ta.x)} ${r(a.y + ta.y)} ${r(b.x + tb.x)} ${r(b.y + tb.y)} ${r(b.x)} ${r(b.y)}`;
-  };
-  let s = "", first = -1, at = -1;
-  for (const x of S) {
-    if (x.start !== at) { s += `M${r(V[x.start].x)} ${r(V[x.start].y)}`; first = x.start; }
-    s += seg(x); at = x.end;
-    if (at === first) { s += "Z"; at = -1; }
-  }
-  return s;
-}
+// ---- icons
 const hex = (f) => { const c = f?.find((x) => x.visible !== false)?.color; return c ? "#" + [c.r, c.g, c.b].map((x) => Math.round(x * 255).toString(16).padStart(2, "0")).join("") : "none"; };
 const kids = (id) => all.filter((n) => n.parent === id).sort((a, b) => (a.index < b.index ? -1 : 1));
 function svg(id, keepColour) {

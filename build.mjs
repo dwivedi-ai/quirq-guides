@@ -198,14 +198,16 @@ function guide(g) {
     : b.copy ? `<div class="message"><p>${esc(b.copy)}</p><button type="button" data-copy="${esc(b.copy)}" data-copied="Message copied" aria-label="Copy this message">${icon("copy")}</button></div>`
     : g.agents.map((a) => g.agents.length > 1 ? take(`Copy ${a.name} instructions`, a.instructions, `${a.name[0].toUpperCase() + a.name.slice(1)} instructions copied`, a.file) : take("Copy agent instructions", a.instructions, "Agent instructions copied", a.file)).join("\n");
   const credit = (s) => `<li>${s.link ? `<a href="${esc(s.link)}" target="_blank" rel="noopener">${esc(s.what)}</a><span>${esc(s.who)}</span><span>${esc(s.licence)}</span>` : `<b>${esc(s.what)}</b>${s.who === PRIVATE ? "" : `<span>${esc(s.who)}</span>`}<span>${esc(s.where)}</span>${s.licence ? `<span>${esc(s.licence)}</span>` : ""}`}</li>`;
-  const step = (s, i) => `<section class="step" id="step-${i + 1}" aria-labelledby="h-${i + 1}">
-<div class="do"><div class="step-head"><span class="num">${two(i)}</span><h2 id="h-${i + 1}">${esc(g.chapters[i].title)}</h2>${chip(g.chapters[i].at)}</div>
+  // Long words push the design's one-line places: a caption, a check or a step past these lengths gets its own small rules in site.css
+  const long = (cls, what, most) => { const n = [what].flat().map((b) => (typeof b === "string" ? b : b.copy ?? "")).join(" ").length, c = [cls, n > most && "long"].filter(Boolean).join(" "); return c && ` class="${c}"`; };
+  const step = (s, i) => `<section${long("step", s.body, 2800)} id="step-${i + 1}" aria-labelledby="h-${i + 1}">
+<div class="do"><div class="step-head${g.chapters[i].title.length > 17 ? " wide" : ""}"><span class="num">${two(i)}</span><h2 id="h-${i + 1}">${esc(g.chapters[i].title)}</h2>${chip(g.chapters[i].at)}</div>
 ${s.body.map(part).join("\n")}</div>
 <figure class="fig-${g.id}-${i + 1}"><div class="shot">${image(g, `step-${i + 1}`, ...picture(g, `step-${i + 1}`).size.map((n) => n / 2), s.picture, LAZY)}<button type="button" class="enlarge" data-zoom="${picture(g, `step-${i + 1}-full`).url}" data-w="${picture(g, `step-${i + 1}-full`).size[0]}" data-h="${picture(g, `step-${i + 1}-full`).size[1]}" aria-label="Enlarge screenshot">${icon("magnify")}</button></div>
-<figcaption>${icon("caption")}<span>${rich(s.result)}</span></figcaption></figure>
+<figcaption${long("", s.result, 200)}>${icon("caption")}<span>${rich(s.result)}</span></figcaption></figure>
 </section>`;
   return page({
-    title: `${g.title} · Quirq Guides`, description: g.promise.join(" "), cls: "guide", script: "guide.js", header: masthead,
+    title: `${g.title} · Quirq Guides`, description: g.promise.join(" "), cls: g.number ? "guide new" : "guide", script: "guide.js", header: masthead,
     preload: `\n<link rel="preload" href="${m.poster}" as="image">`,
     body: `<section class="intro wrap"><div><h1>${esc(g.title)}</h1><p>${g.promise.map(esc).join(" <br>")}</p></div>
 <button type="button" class="button light share">${icon("link")}Share guide</button></section>
@@ -253,10 +255,10 @@ ${g.messages ? `<li><a href="/downloads/${g.messages}" download>${icon("file")}<
 </section>
 <div class="steps wrap">
 ${g.steps.map(step).join("\n")}
-<section class="verify" id="check" aria-labelledby="h-check">
+<section${long("verify", g.check.body, 2800)} id="check" aria-labelledby="h-check">
 <div class="do"><div class="step-head"><span class="num">${icon("check")}</span><h2 id="h-check">${esc(g.check.title)}</h2>${chip(g.checkAt)}</div>
 ${g.check.body.map(part).join("\n")}
-<ul>${g.check.results.map((r) => `<li>${icon("checked")}<span>${rich(r)}</span></li>`).join("")}</ul></div>
+<ul>${g.check.results.map((r) => `<li${long("", r, 160)}>${icon("checked")}<span>${rich(r)}</span></li>`).join("")}</ul></div>
 ${image(g, "check", ...picture(g, "check").size.map((n) => n / 2), g.check.picture, LAZY)}
 </section>${g.sources.length ? `
 <section class="sources" aria-labelledby="h-sources"><h2 id="h-sources">Sources</h2><ul>${g.sources.map(credit).join("")}</ul></section>` : ""}

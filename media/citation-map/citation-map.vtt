@@ -1,0 +1,189 @@
+WEBVTT
+
+00:00:00.200 --> 00:00:04.369
+You get a map of the earlier
+sources our sample papers share,
+
+00:00:04.369 --> 00:00:07.746
+and a suggestion for which to read first.
+
+00:00:08.100 --> 00:00:13.451
+Every line can be checked against
+a picture of the printed reference.
+
+00:00:13.451 --> 00:00:19.827
+Our example uses three open papers on
+heat in cities, with a fourth added later.
+
+00:00:22.433 --> 00:00:25.062
+Create and name the project first,
+
+00:00:25.062 --> 00:00:30.214
+because the agent form only lists
+projects that already exist.
+
+00:00:33.567 --> 00:00:36.567
+The mapper comes from its starter file.
+
+00:00:36.567 --> 00:00:42.232
+It reads the reference lists, finds the
+shared sources, and builds the page.
+
+00:00:42.350 --> 00:00:47.260
+Set Thinking to high, May to “Read,
+change files and run commands”,
+
+00:00:47.260 --> 00:00:51.790
+Kept for to this project,
+leaving the rest at Default.
+
+00:00:53.250 --> 00:00:56.822
+A second agent, the checker,
+didn’t make the map.
+
+00:00:56.822 --> 00:01:01.283
+It checks it against the printed
+pages and changes nothing.
+
+00:01:15.550 --> 00:01:21.686
+The Xining paper stays out, because Cowork
+stores files as soon as they’re attached.
+
+00:01:21.686 --> 00:01:25.665
+We ask for every source at
+least two of the papers cite,
+
+00:01:25.665 --> 00:01:28.477
+in reading order, with reasons.
+
+00:01:31.083 --> 00:01:34.582
+That took about 14 minutes:
+9 for the mapper,
+
+00:01:34.582 --> 00:01:39.204
+then 4.5 for the checker,
+which found nothing to fix.
+
+00:01:47.700 --> 00:01:53.004
+The checker read all 213 references
+and reported no problems.
+
+00:01:53.004 --> 00:01:57.699
+It also says it hasn’t
+seen the page in a browser.
+
+00:02:01.600 --> 00:02:03.992
+We’re the first to try the page.
+
+00:02:03.992 --> 00:02:07.247
+Switching to full size gives the map room.
+
+00:02:11.317 --> 00:02:13.935
+Two sources are shared.
+
+00:02:13.935 --> 00:02:19.696
+First comes Oke, 1982: “Start here
+for how the heat island works.”
+
+00:02:19.696 --> 00:02:26.143
+Second is Spronken-Smith and Oke,
+1998, on why parks are cooler.
+
+00:02:27.400 --> 00:02:30.487
+The Beijing paper cites Oke, 1982,
+
+00:02:30.487 --> 00:02:35.160
+as reference 5, and the
+US paper as reference 19.
+
+00:02:35.160 --> 00:02:42.418
+Each shows a picture of the printed
+reference and the sentences that cite it.
+
+00:02:43.983 --> 00:02:48.384
+Sharing a source doesn’t mean those
+papers cite each other or agree,
+
+00:02:48.384 --> 00:02:52.105
+and the reading order
+isn’t a measure of quality.
+
+00:02:58.150 --> 00:03:02.565
+Don’t take the map’s word alone:
+here’s the whole page.
+
+00:03:02.565 --> 00:03:08.939
+Your own copy of the PDF is the real
+check, because an agent made this picture.
+
+00:03:12.850 --> 00:03:16.129
+Now we add the Xining paper,
+asking what’s new,
+
+00:03:16.129 --> 00:03:20.510
+what to read first now,
+and for our approval at the end.
+
+00:03:28.583 --> 00:03:33.664
+Three shared sources are new,
+and Oke, 1982 is still first.
+
+00:03:33.664 --> 00:03:37.206
+The checker found reference
+pictures too small
+
+00:03:37.206 --> 00:03:41.536
+in a narrow window,
+and the mapper fixed that.
+
+00:03:49.967 --> 00:03:56.180
+The rebuilt map shows five shared
+sources: Oke, 1982 stays first,
+
+00:03:56.180 --> 00:04:04.015
+Ziter is second, the 1998 source is third,
+then Buyantuyev and Wu, and Peng.
+
+00:04:05.367 --> 00:04:10.436
+This dashed line is a direct
+citation: the Xining paper cites
+
+00:04:10.436 --> 00:04:15.921
+the US paper as reference 19,
+outside the reading order.
+
+00:04:19.833 --> 00:04:25.670
+The Xining paper prints “basic” where
+the Beijing and US papers print “Basis”.
+
+00:04:25.670 --> 00:04:31.481
+The map points out that difference itself,
+and it’s still the same source.
+
+00:04:37.817 --> 00:04:44.829
+On page 19 of the Xining paper, those same
+words appear in reference 5 at the top.
+
+00:04:46.383 --> 00:04:52.441
+The project chat asks, not one of the
+agents: “Approve the updated citation
+
+00:04:52.441 --> 00:04:59.072
+map with xining.pdf as finished.”
+After our own check, we press Approve.
+
+00:05:09.367 --> 00:05:15.335
+Four papers and 281 references gave
+us a map of five shared sources.
+
+00:05:15.335 --> 00:05:20.518
+It matched the list we’d made
+ourselves before the run.
+
+00:05:20.683 --> 00:05:25.853
+For your own papers, start a new
+project and save both agents again.
+
+00:05:25.853 --> 00:05:31.479
+Bring at least two papers with numbered
+references and selectable text.

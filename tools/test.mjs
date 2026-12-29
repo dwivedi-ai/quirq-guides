@@ -76,6 +76,12 @@ const tests = [
   ["a picture's description is read out without bold or code marks", [
     async () => assert.ok((await builds(map, (t) => t.replace(/^Picture: .*$/m, "Picture: The **Map** tab beside `papers.csv`."))).page.includes('alt="The Map tab beside papers.csv."')),
   ]],
+  ["a long caption, check or step gets the rules made for it, and a guide of ordinary length doesn't", [async () => {
+    const marked = /<(section|figcaption|li) class="([a-z]+ )?long"/, words = (n) => "word ".repeat(n / 5).trim() + ".";
+    assert.doesNotMatch(page("coding-agent"), marked); assert.doesNotMatch(s14, marked); assert.ok(s14.includes('<body class="guide new"') && page("coding-agent").includes('<body class="guide"'));
+    const { page: p } = await builds(map, (t) => t.replace(/^Result: .*$/m, `${words(3000)}\n\nResult: ${words(230)}`).replace(/(## Check the result yourself[\s\S]*?\n- ).*/, `$1${words(200)}`));
+    assert.ok(p.includes('<figcaption class="long">') && p.includes('<li class="long">') && p.includes('<section class="step long" id="step-1"') && p.includes('<section class="step" id="step-2"'));
+  }]],
   ["a source without a link shows what a reader may do with it, and looks as before when that isn't given", [async () => {
     const { page: p } = await builds(map, (t) => t.replace(/^- Everything else here .*$/m, "$&\n- A lent recording | Private contributor | Used with permission | Watch only\n- The diagrams | A class | Made for this guide"));
     assert.ok(p.includes("<li><b>Everything else here</b><span>Quirq</span><span>Made for this guide</span><span>Made by Quirq. Free to use, change and share.</span></li>"));
