@@ -1,0 +1,29 @@
+{
+  "duration": 150.767,
+  "chapters": [
+    {
+      "at": 8.22,
+      "title": "Save the two agents"
+    },
+    {
+      "at": 25.92,
+      "title": "Build the tracker"
+    },
+    {
+      "at": 52.34,
+      "title": "Read the first list"
+    },
+    {
+      "at": 63.54,
+      "title": "Compare the next list"
+    },
+    {
+      "at": 92.8,
+      "title": "Check the result yourself"
+    }
+  ],
+  "messages": [
+    "Have the builder make paper-tracker.html, a page that compares two lists of arXiv papers which I choose inside the page. Leave each agent's model and thinking as I set them. Neither agent should look up papers or lists online, because I choose the files myself. Once the builder has finished, have the checker check paper-tracker.html, and have the builder fix anything the checker finds so the checker can look again. Once the checker is satisfied, give me the page to try. Do not ask for approval yet.",
+    "Have the checker finish the code check on the saved paper-tracker.html. If anything is left, have the builder fix it and have the checker look again. Once the checker is satisfied, ask me for my approval of paper-tracker.html."
+  ]
+}

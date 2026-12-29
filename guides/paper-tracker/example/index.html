@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Paper tracker · arXiv</title>
+<style>
+:root{--paper:#F7F7F5;--panel:#FFFFFF;--ink:#1A1A1A;--quiet:#5F5F5F;--line:#E3E3E0;--green:#3F7D0F;--wash:#eff6e9}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-wrap:anywhere}
+main{width:min(1120px,94%);margin:0 auto;padding:26px 0 64px}
+[hidden]{display:none!important}
+button,input{font:inherit;color:inherit}
+button,.picker{cursor:pointer;border:1px solid var(--line);border-radius:9px;background:white;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:9px 14px;font-size:15px;font-weight:600;line-height:1.4}
+button:enabled:hover,.picker:hover,summary:hover{background:var(--paper)}
+button:disabled{cursor:default;color:var(--quiet);background:var(--paper)}
+:focus-visible,.picker:focus-within{outline:3px solid var(--green);outline-offset:3px}
+h1,h2,h3,h4,p,dl,dd{margin:0}
+h1{font-size:clamp(28px,3.5vw,38px);font-weight:660;line-height:1.2;letter-spacing:-.045em}
+h2{font-size:21px;letter-spacing:-.035em;line-height:1.35}
+h3,h4{font-size:17px;letter-spacing:-.02em}
+svg{display:block;width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.flex{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.spread{justify-content:space-between}
+.quiet,dt{color:var(--quiet);font-size:15px}
+header{margin-bottom:22px}
+.logo{display:grid;place-items:center;width:45px;height:45px;color:white;background:var(--green);border-radius:13px}
+.logo svg{width:29px;height:29px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 2px 4px #1a1a1a04}
+.slot{display:flex;flex-direction:column;padding:20px;gap:14px}
+.step{display:grid;place-items:center;border:1px solid var(--line);width:28px;height:28px;border-radius:50%;font-size:15px;font-weight:650;color:var(--quiet)}
+.saved .step{background:var(--wash);color:var(--green);border-color:transparent}
+.fileline{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px}
+.picker{position:relative;color:var(--green);background:var(--wash);border:1px solid #d8e7cd}
+.picker input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.action{margin-top:auto;width:100%}
+.action:enabled{background:var(--ink);color:white;border-color:var(--ink)}
+.action:enabled:hover{background:var(--green);border-color:var(--green)}
+.problem{color:#982b19;padding:10px 12px;border-radius:8px;background:#fff3ee}
+.problem:empty,.savedName:empty{display:none}
+.results{margin-top:20px}
+.toolbar{padding:18px 20px;gap:14px}
+.search{position:relative;display:flex;align-items:center;width:min(100%,360px);color:var(--quiet)}
+.search svg{position:absolute;left:13px;pointer-events:none}
+.search input{width:100%;background:white;color:var(--ink);padding:9px 10px 9px 42px;border:1px solid #cfcfca;border-radius:10px}
+.search input::placeholder{color:var(--quiet)}
+#filters{padding:0 20px 18px;gap:8px}
+#filters button{border-radius:20px;padding:7px 13px;flex-wrap:wrap}
+#filters button[aria-pressed=true]{background:var(--green);color:white;border-color:var(--green)}
+.count{font-variant-numeric:tabular-nums}
+.group h3{padding:10px 20px;background:var(--paper);border-top:1px solid var(--line)}
+.empty{padding:36px 20px;text-align:center;border-top:1px solid var(--line)}
+.empty svg{width:36px;height:36px;margin:0 auto 12px;color:var(--quiet);stroke-width:1.4}
+article{border-top:1px solid var(--line);padding:16px 20px}
+article:has(details[open]){box-shadow:inset 3px 0 var(--green)}
+summary{display:grid;grid-template-columns:20px minmax(0,1fr);gap:12px;cursor:pointer;list-style:none;border-radius:5px}
+summary::-webkit-details-marker{display:none}
+summary svg{margin-top:4px;color:var(--green)}
+details[open] summary svg{transform:rotate(90deg)}
+.title{display:block;font-size:18px;line-height:1.45;font-weight:620;letter-spacing:-.02em;white-space:pre-wrap}
+.id{font-variant-numeric:tabular-nums;font-size:15px;color:var(--quiet)}
+.history{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin:14px 0}
+.version{padding:14px;background:var(--paper);border-radius:10px}
+dt{margin-top:10px}
+dd{white-space:pre-wrap}
+.source{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 10px;margin-top:10px}
+.address{color:var(--quiet);font-size:15px;user-select:all}
+.source button{font-size:15px;padding:6px 9px}
+.feedback{grid-column:1/-1;color:var(--green);font-size:15px}
+.feedback:empty{display:none}
+@media(max-width:830px){
+  .toolbar,.slot,article{padding:16px}
+  .pair{gap:12px}
+  .search{width:100%}
+  #filters{padding:0 16px 16px}
+}
+@media(max-width:690px){
+  main{width:calc(100% - 28px);padding-top:16px}
+  header{margin-bottom:14px}
+  header .quiet{font-size:15px}
+  .logo{width:38px;height:38px}
+  .logo svg{width:24px;height:24px}
+  .pair{grid-template-columns:minmax(0,1fr)}
+  .results{margin-top:14px}
+  .slot{gap:10px;padding:14px}
+  .toolbar{gap:10px}
+  h2{font-size:19px}
+}
+@media(max-width:470px){
+  header .quiet svg{display:none}
+  .source button svg{display:none}
+  #filters button{padding:7px 10px}
+}
+@media(max-width:350px){.fileline,.source{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<svg style="position:absolute;width:0;height:0" aria-hidden="true">
+  <symbol id="stack" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
+  <symbol id="folder" viewBox="0 0 24 24"><path d="M3 18V6a2 2 0 0 1 2-2h5l3 3h6a2 2 0 0 1 2 2v2H6l-3 8h16l3-8"/></symbol>
+  <symbol id="save" viewBox="0 0 24 24"><path d="M5 21V5q0-2 2-2h10q2 0 2 2v16l-7-5z"/></symbol>
+  <symbol id="compare" viewBox="0 0 24 24"><path d="M3 7h18l-4-4M21 17H3l4 4"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3v12h2"/></symbol>
+  <symbol id="paper" viewBox="0 0 24 24"><path d="M5 3a1 1 0 0 1 1-1h8l5 5v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1zM14 2v6h5M9 12h6M9 16h4"/></symbol>
+</svg>
+<main>
+  <header class="flex spread">
+    <div class="flex"><span class="logo"><svg aria-hidden="true"><use href="#stack"/></svg></span><h1>Paper tracker</h1></div>
+    <div class="flex quiet"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3M12 14v3"/></svg>Local files only</div>
+  </header>
+  <div class="pair">
+    <section class="panel slot" id="baseline" aria-labelledby="baselineTitle">
+      <div class="flex"><span class="step" aria-hidden="true">1</span><h2 id="baselineTitle">Earlier list</h2></div>
+      <div class="fileline">
+        <label class="picker"><svg aria-hidden="true"><use href="#folder"/></svg>Choose CSV<input type="file" accept=".csv,text/csv" aria-label="Choose CSV for the earlier baseline list" aria-describedby="baselineName baselineError"></label>
+        <span class="quiet filename" id="baselineName">No file chosen</span>
+      </div>
+      <p class="quiet savedName"></p>
+      <p class="problem" id="baselineError" role="alert"></p>
+      <button type="button" class="action" disabled><svg aria-hidden="true"><use href="#save"/></svg>Save baseline</button>
+    </section>
+    <section class="panel slot" id="later" aria-labelledby="laterTitle">
+      <div class="flex"><span class="step" aria-hidden="true">2</span><h2 id="laterTitle">Later list</h2></div>
+      <div class="fileline">
+        <label class="picker"><svg aria-hidden="true"><use href="#folder"/></svg>Choose CSV<input type="file" accept=".csv,text/csv" aria-label="Choose CSV for the later comparison list" aria-describedby="laterName laterError"></label>
+        <span class="quiet filename" id="laterName">No file chosen</span>
+      </div>
+      <p class="quiet savedName"></p>
+      <p class="problem" id="laterError" role="alert"></p>
+      <button type="button" class="action" disabled><svg aria-hidden="true"><use href="#compare"/></svg>Compare lists</button>
+    </section>
+  </div>
+  <section class="panel results" aria-labelledby="view">
+    <div class="toolbar flex spread">
+      <div role="status"><h2 id="view">Papers</h2><p class="quiet count" id="totals"></p></div>
+      <label class="search">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+        <input type="search" aria-label="Search titles by whole word" placeholder="Search titles by whole word" autocomplete="off">
+      </label>
+    </div>
+    <div class="flex" id="filters" role="group" aria-label="Filter papers by status" hidden></div>
+    <div id="rows">
+      <div class="empty"><svg aria-hidden="true"><use href="#paper"/></svg><h3>No baseline yet</h3><p class="quiet">Choose the earlier CSV and save it as your baseline.</p></div>
+    </div>
+  </section>
+</main>
+<script id="logic">
+'use strict';
+const Tracker = (() => {
+  const header = 'arxiv_id,first_submitted_utc,version_utc,title,categories,url';
+  const statuses = ['New','Revised','Unchanged','Baseline-only'];
+  function fail(message) { throw new Error(message); }
+
+  function decode(bytes) {
+    try { return new TextDecoder('utf-8',{fatal:true}).decode(bytes); }
+    catch { fail('The file must be valid UTF-8.'); }
+  }
+
+  function* records(text) {
+    let i = 0, number = 1;
+    while (i < text.length) {
+      if ((text[i] === '\n' && i+1 === text.length) ||
+          (text[i] === '\r' && text[i+1] === '\n' && i+2 === text.length)) break;
+      const fields = [];
+      const bad = () => fail('Record ' + number + ' has malformed CSV quoting.');
+      while (true) {
+        let value = '';
+        if (text[i] === '"') {
+          i++;
+          while (true) {
+            const end = text.indexOf('"',i);
+            if (end < 0) fail('Record ' + number + ' has an unclosed quote.');
+            value += text.slice(i,end);
+            i = end + 1;
+            if (text[i] !== '"') break;
+            value += '"';
+            i++;
+          }
+        } else {
+          const start = i;
+          while (i < text.length && !',\r\n'.includes(text[i])) {
+            if (text[i] === '"') bad();
+            i++;
+          }
+          value = text.slice(start,i);
+        }
+        fields.push(value);
+        if (text[i] === ',') { i++; continue; }
+        if (text[i] === '\r' && text[i+1] === '\n') i += 2;
+        else if (text[i] === '\n') i++;
+        else if (text[i] === '\r') fail('Record ' + number + ' needs an LF or CRLF line ending.');
+        else if (i < text.length) bad();
+        break;
+      }
+      yield {number,fields};
+      number++;
+    }
+  }
+
+  function instant(raw,where) {
+    const match = /^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d):(\d\d)(?:\.(\d+))?(?:Z|\+00:00)$/.exec(raw);
+    const bad = () => fail(where + ' needs a real UTC date and time ending in Z or +00:00.');
+    if (!match) bad();
+    const [year,month,day,hour,minute,second] = match.slice(1,7).map(Number);
+    const leap = year%4 === 0 && (year%100 !== 0 || year%400 === 0);
+    const days = [0,31,leap ? 29 : 28,31,30,31,30,31,31,30,31,30,31];
+    if (!days[month] || !day || day > days[month] || hour > 23 || minute > 59 || second > 59) bad();
+    // Fixed-width UTC calendar prefix, followed by the fraction at full precision.
+    return raw.slice(0,19) + '.' + (match[7] || '').replace(/0+$/,'');
+  }
+
+  function validate({number,fields}) {
+    const at = 'Record ' + number + ' · ';
+    if (fields.length !== 6) fail(at + 'expected six columns.');
+    const missing = fields.findIndex(field => !field.trim());
+    if (missing >= 0) fail(at + header.split(',')[missing] + ' is required.');
+    const [id,first,updated,title,categories,url] = fields;
+    const match = /^(\d+\.\d+)v([1-9]\d*)$/.exec(id);
+    if (!match) fail(at + 'arxiv_id needs digits, a dot, digits, lowercase v and a positive version without leading zeroes.');
+    if (url !== 'https://arxiv.org/abs/' + id) fail(at + 'url must be https://arxiv.org/abs/ followed by the exact versioned arxiv_id.');
+    const tokens = categories.trim().split(/[,;|]/u).flatMap(part => part.trim().split(/\s+/u));
+    if (tokens.some(t => !/^[a-zA-Z0-9]+(?:[.-][a-zA-Z0-9]+)*$/.test(t)) || !tokens.includes('cs.IR'))
+      fail(at + 'categories must include cs.IR as a separate token. Use spaces, commas, semicolons or pipes between tokens.');
+    const submitted = instant(first,at + 'first_submitted_utc');
+    const time = instant(updated,at + 'version_utc');
+    if (time < submitted) fail(at + 'version_utc precedes first_submitted_utc.');
+    return {base:match[1],version:BigInt(match[2]),id,first,updated,title,categories,url,time,fields};
+  }
+
+  function consistent(earlier,later,crossFile) {
+    const prefix = later.base + (crossFile ? ' across lists · ' : ' in this list · ');
+    if (earlier.first !== later.first) fail(prefix + 'first_submitted_utc differs.');
+    if (earlier.version > later.version) fail(prefix + 'the later list goes backwards in version.');
+    if (earlier.version === later.version && earlier.fields.some((f,i) => f !== later.fields[i]))
+      fail(prefix + 'the same version has conflicting fields.');
+    if (earlier.time > later.time) fail(prefix + 'the higher version has an earlier version_utc.');
+  }
+
+  function parse(bytes) {
+    const text = decode(bytes);
+    if (text.split(/[\r\n]/,1)[0] !== header) fail('Expected this exact header: ' + header);
+    const batches = new Map();
+    for (const record of records(text)) {
+      if (record.number === 1) continue;
+      const row = validate(record);
+      if (!batches.has(row.base)) batches.set(row.base,[]);
+      batches.get(row.base).push(row);
+    }
+    const retained = new Map();
+    for (const [base,versions] of batches) {
+      versions.sort((a,b) => a.version === b.version ? 0 : a.version < b.version ? -1 : 1);
+      for (let i=1; i<versions.length; i++) consistent(versions[i-1],versions[i],false);
+      retained.set(base,versions.at(-1));
+    }
+    return retained;
+  }
+
+  function save(bytes,name) {
+    return {baseline:parse(bytes),baselineName:name,later:null,laterName:''};
+  }
+  function compare(state,bytes,name) {
+    if (!state) fail('Save the baseline first.');
+    const later = parse(bytes);
+    for (const [base,row] of later) {
+      const prior = state.baseline.get(base);
+      if (prior) consistent(prior,row,true);
+    }
+    return {...state,later,laterName:name};
+  }
+  function view(state,query = '') {
+    const term = query.trim().replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+    const edge = '[^\\p{L}\\p{M}\\p{N}]';
+    const pattern = new RegExp('(?:^|' + edge + ')' + term + '(?=$|' + edge + ')','iu');
+    const filter = list => new Map([...list].filter(([,row]) => !term || pattern.test(row.title)));
+    const baseline = filter(state.baseline);
+    if (!state.later) return {baseline};
+    const later = filter(state.later);
+    const groups = Object.fromEntries(statuses.map(status => [status,[]]));
+    for (const [base,after] of later) {
+      const before = baseline.get(base);
+      const status = !before ? 'New' : before.version < after.version ? 'Revised' : 'Unchanged';
+      groups[status].push({before,after});
+    }
+    for (const [base,before] of baseline) {
+      if (!later.has(base)) groups['Baseline-only'].push({before});
+    }
+    const total = statuses.reduce((n,key) => n + groups[key].length,0);
+    return {baseline,later,groups,total};
+  }
+  return {parse,save,compare,view,statuses};
+})();
+if (typeof module !== 'undefined') module.exports = Tracker;
+</script>
+<script>
+'use strict';
+(() => {
+  const byId = id => document.getElementById(id);
+  const search = document.querySelector('input[type=search]');
+  const filters = byId('filters');
+  const rows = byId('rows');
+  let state = null, active = 'All', busy = false;
+  function element(tag,style,text) {
+    const node = document.createElement(tag);
+    if (style) node.className = style;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+  function icon(name) {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns,'svg');
+    const use = document.createElementNS(ns,'use');
+    svg.setAttribute('aria-hidden','true');
+    use.setAttribute('href','#' + name);
+    svg.append(use);
+    return svg;
+  }
+  function slot(key) {
+    const box = byId(key);
+    const get = selector => box.querySelector(selector);
+    const item = {key,box,input:get('input'),button:get('button'),name:get('.filename'),
+                  saved:get('.savedName'),error:get('.problem'),pending:null};
+    item.input.addEventListener('change',() => {
+      const file = item.input.files[0];
+      if (!file) return;
+      item.pending = file;
+      item.input.value = '';
+      item.error.textContent = '';
+      sync();
+    });
+    item.button.addEventListener('click',() => apply(item));
+    return item;
+  }
+  const baseline = slot('baseline'), later = slot('later');
+
+  function sync() {
+    for (const item of [baseline,later]) {
+      const list = state?.[item.key];
+      const saved = state?.[item.key + 'Name'];
+      item.box.classList.toggle('saved',!!list);
+      item.name.textContent = item.pending?.name || saved || 'No file chosen';
+      item.saved.textContent = list && item.pending ? 'In use · ' + saved : '';
+      if (item === baseline && item.pending && state?.later)
+        item.saved.textContent += ' · Saving a new baseline clears the comparison.';
+      if (item === later && item.pending && !state) item.saved.textContent = 'Save the baseline first.';
+      item.input.disabled = busy;
+      item.button.disabled = busy || (item === baseline ? !item.pending : !state || !(item.pending || list));
+    }
+  }
+  async function apply(item) {
+    if (busy) return;
+    const file = item.pending;
+    item.error.textContent = '';
+    if (!file) {
+      if (item === later && state?.later) { active = 'All'; render(); }
+      return;
+    }
+    busy = true;
+    sync();
+    item.name.textContent = 'Reading ' + file.name + '…';
+    try {
+      const bytes = await file.arrayBuffer();
+      const next = item === baseline ? Tracker.save(bytes,file.name) : Tracker.compare(state,bytes,file.name);
+      state = next;
+      item.pending = null;
+      if (item === baseline) later.error.textContent = '';
+      active = 'All';
+      render();
+    } catch (error) {
+      item.pending = null;
+      item.error.textContent = file.name + ' · ' + error.message + (state ? ' Loaded lists kept.' : '');
+    } finally {
+      busy = false;
+      sync();
+      (item.button.disabled ? item.input : item.button).focus({preventScroll:true});
+    }
+  }
+
+  function source(row) {
+    const line = element('div','source');
+    const address = element('span','address',row.url);
+    const copy = element('button','','Copy');
+    const message = element('span','feedback');
+    message.setAttribute('role','status');
+    copy.setAttribute('aria-label','Copy address for ' + row.id);
+    copy.prepend(icon('copy'));
+    copy.addEventListener('click',() => {
+      const selection = window.getSelection();
+      const range = document.createRange();
+      range.selectNodeContents(address);
+      selection.removeAllRanges();
+      selection.addRange(range);
+      let success = false;
+      try { success = document.execCommand("copy"); } catch {}
+      message.textContent = success ? 'Copied' : 'Press Ctrl+C or Cmd+C to copy.';
+      if (success) selection.removeAllRanges();
+    });
+    line.append(address,copy,message);
+    return line;
+  }
+  function version(label,row,includeSource) {
+    const box = element('div','version');
+    const list = element('dl');
+    box.append(element('h4','',label + ' · ' + row.id),list);
+    for (const [field,value] of [['Title',row.title],['First submitted (UTC)',row.first],
+                                 ['Version (UTC)',row.updated],['Categories',row.categories]])
+      list.append(element('dt','',field),element('dd','',value));
+    if (includeSource) box.append(source(row));
+    return box;
+  }
+  function entry({before,after}) {
+    const current = after || before;
+    const earlier = state.baseline.get(current.base);
+    const latest = state.later?.get(current.base);
+    const item = element('article');
+    const details = element('details');
+    const summary = element('summary');
+    const info = element('span');
+    const versions = element('div','history');
+    const label = before && after && before.id !== after.id ? before.id + ' → ' + after.id : current.id;
+    info.append(element('span','title',current.title),element('span','id',label + ' · Details'));
+    summary.append(icon('arrow'),info);
+    if (earlier) versions.append(version('Earlier list' + (!before ? ' (outside search)' : ''),earlier,earlier !== current));
+    if (latest) versions.append(version('Later list' + (!after ? ' (outside search)' : ''),latest,latest !== current));
+    details.append(summary,versions);
+    item.append(details,source(current));
+    return item;
+  }
+
+  function render(refocus = false) {
+    if (!state) return;
+    const result = Tracker.view(state,search.value);
+    const compared = !!result.groups;
+    byId('view').textContent = compared ? 'Comparison' : 'Baseline';
+    byId('totals').textContent = 'Baseline ' + result.baseline.size + (compared ? ' · Later ' + result.later.size : '');
+    filters.hidden = !compared;
+    filters.replaceChildren();
+    const content = document.createDocumentFragment();
+    if (compared) {
+      for (const name of ['All',...Tracker.statuses]) {
+        const count = name === 'All' ? result.total : result.groups[name].length;
+        const btn = element('button','',name);
+        btn.append(element('span','count',count));
+        btn.setAttribute('aria-pressed',String(active === name));
+        btn.addEventListener('click',() => { active = name; render(true); });
+        filters.append(btn);
+        if (refocus && active === name) btn.focus({preventScroll:true});
+      }
+      for (const name of Tracker.statuses) {
+        const group = result.groups[name];
+        if (!group.length || (active !== 'All' && active !== name)) continue;
+        const box = element('section','group');
+        box.append(element('h3','',name + ' · ' + group.length));
+        for (const pair of group) box.append(entry(pair));
+        content.append(box);
+      }
+    } else {
+      for (const before of result.baseline.values()) content.append(entry({before}));
+    }
+    if (!content.childElementCount) {
+      const empty = element('div','empty');
+      empty.append(icon('paper'),element('h3','','No papers in this view'));
+      if (search.value.trim() || active !== 'All') empty.append(element('p','quiet','Try a different filter.'));
+      content.append(empty);
+    }
+    rows.replaceChildren(content);
+  }
+  search.addEventListener('input',() => render());
+  sync();
+})();
+</script>
+</body>
+</html>

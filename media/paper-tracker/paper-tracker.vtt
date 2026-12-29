@@ -1,0 +1,104 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.373
+This example checks which
+papers on a topic are new
+
+00:00:03.373 --> 00:00:07.483
+to the later list, and which
+only got a new version.
+
+00:00:07.483 --> 00:00:09.641
+Create the project first.
+
+00:00:09.641 --> 00:00:13.465
+The agent form lists
+only projects that exist.
+
+00:00:14.400 --> 00:00:19.029
+Save the builder and checker with
+Thinking on high, May on “Read,
+
+00:00:19.029 --> 00:00:23.909
+change files and run commands”,
+and Kept for on this project.
+
+00:00:25.183 --> 00:00:29.376
+Ask the builder to make the tracker
+and the checker to check it.
+
+00:00:29.376 --> 00:00:31.147
+Neither gets the lists.
+
+00:00:31.147 --> 00:00:33.700
+You choose them inside the page.
+
+00:00:44.833 --> 00:00:49.985
+The agents built and checked the page
+without opening it, so you try it.
+
+00:00:51.600 --> 00:00:55.304
+First, load the earlier
+list and type retrieval.
+
+00:00:55.304 --> 00:01:01.145
+Save that filtered view as the baseline,
+so you have a clear starting point.
+
+00:01:02.800 --> 00:01:07.618
+Now load the later list, keep
+retrieval, and run the comparison.
+
+00:01:07.618 --> 00:01:10.786
+The same word keeps both views fair.
+
+00:01:10.900 --> 00:01:15.299
+The tracker shows 11 new,
+1 revised, and 8 unchanged.
+
+00:01:15.299 --> 00:01:18.041
+Each group sits separately.
+
+00:01:18.950 --> 00:01:20.833
+Both show version 2.
+
+00:01:20.833 --> 00:01:25.855
+The first was in the earlier list
+at version 1, so it is revised.
+
+00:01:25.855 --> 00:01:29.035
+The other was absent, so it is new.
+
+00:01:36.017 --> 00:01:41.039
+The page, both CSV files,
+and the answer key agree.
+
+00:01:41.039 --> 00:01:46.658
+The key holds only the 20
+retrieval papers, not all 75.
+
+00:01:46.850 --> 00:01:51.147
+Next, ask for the final check
+of the saved page’s code.
+
+00:01:57.867 --> 00:02:05.220
+Both lists were made on 29 December 2026
+from arXiv’s records by submission date.
+
+00:02:05.220 --> 00:02:08.143
+The page fetches nothing.
+
+00:02:08.750 --> 00:02:12.997
+You press Approve only now,
+after finishing your own check.
+
+00:02:17.350 --> 00:02:22.336
+Here you got 11 new, 1 revised,
+and 8 unchanged papers.
+
+00:02:22.700 --> 00:02:25.920
+Try 2 matching exports in a new project.
+
+00:02:25.920 --> 00:02:30.008
+Change the query and rules,
+and check the result.

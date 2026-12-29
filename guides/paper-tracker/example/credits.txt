@@ -1,0 +1,12 @@
+Credits for the paper tracker
+
+cs.IR paper records in the two lists
+arXiv and the authors listed in SOURCES.txt, in the guide's starter ZIP
+https://export.arxiv.org/api/query?search_query=cat:cs.IR&sortBy=submittedDate&sortOrder=descending&max_results=100
+CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/
+Selected metadata and reconstructed version lists, 29 December 2026 UTC.
+
+The format of the two lists
+Made by Quirq. Free to use, change and share.
+
+arXiv and the authors did not make, check or recommend this guide.
