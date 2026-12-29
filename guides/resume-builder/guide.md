@@ -42,7 +42,7 @@ Attach these eight files from the unzipped folder in the project chat: `opening.
 
 The builder reads the files and stops to ask before writing any lines when the files do not settle what a person did on their own.
 
-Result: All eight files are saved unchanged. Before writing any résumé line, the builder stops to ask one question with five choices about a piece of team work the files do not settle.
+Result: All eight files are saved unchanged. Before writing any résumé line, the builder stops to ask one or two questions, each with a few choices, about team work the files do not settle.
 Picture: The project chat showing the first message, its eight attached files, and Cowork’s reply that all eight are saved.
 
 ## Answer the question
@@ -65,7 +65,7 @@ If an agent wrote more than one report, the latest one may be further down in th
 
 Cowork writes a job title for each thread instead of the agent’s name, so find a thread by the job its title names. A finished thread is usually under **Done**, a heading in the list that can be folded, so open **Done** if it is folded. If it is not there, look under **Needs you**.
 
-Result: The question asks who did what on the team’s dashboard page, and `answers.md` holds the typed answer word for word. With our files, `resume-lines.json` holds six lines covering all 15 items (3 covered, 7 partly covered, and 5 with no evidence), with every quote matching its source file word for word. `resume-builder.html` is one file of 23,565 bytes that loads nothing from outside, built without the builder opening it in a browser.
+Result: One question asks who did what on the team’s dashboard page. A second may ask about something else, such as who worked out the averages. `answers.md` holds the typed answers word for word. With our files, `resume-lines.json` holds six lines covering all 15 items (3 covered, 7 partly covered, and 5 with no evidence), with every quote matching its source file word for word. `resume-builder.html` is one file of about 25 KB that loads nothing from outside, built without the builder opening it in a browser.
 Picture: Rhea’s typed answer in the project chat and the builder’s first report in its thread.
 
 ## Review and save lines
@@ -82,7 +82,7 @@ Then open `resume-builder.html` from the **Files** tab in Cowork’s **Preview**
 
 Pick a requirement to see its résumé line, its source file, and the exact quote behind it. Reword one line on the page, and look at the items listed as having no evidence. The page cannot save files on its own, and any line you change on the page has to be checked against its source again.
 
-Use the page’s **Copy** button to copy the finished lines. If **Copy** fails inside **Preview**, the text stays selected and the page tells you to press Ctrl+C or Cmd+C. Do not open another file, go back to the file list, or choose **Open** or **Decide** on a card before you have pasted your lines into the project chat and sent them, because any of those clears your edits from the page.
+Use the page’s **Copy** button to copy the finished lines. If your page has more than one, use the one for the finished lines. If **Copy** fails inside **Preview**, the text stays selected and the page tells you to press Ctrl+C or Cmd+C. Do not open another file, go back to the file list, or choose **Open** or **Decide** on a card before you have pasted your lines into the project chat and sent them, because any of those clears your edits from the page.
 
 Click **Back beside the conversation**, which keeps your work, paste the copied lines into the project chat, and send this message with them. Cowork may show the long paste as an attached file. That is fine.
 
@@ -109,8 +109,8 @@ Opening that source file emptied the page, so open `resume-builder.html` again f
 
 [answer key]
 
-- `resume-builder.html` is one file under 1 MB that loads nothing from outside. With our files, it is 23,557 bytes after the rewording.
-- `answers.md` holds any typed answer word for word. With our files, there was one question, so the other reply was not needed.
+- `resume-builder.html` is one file under 1 MB that loads nothing from outside. With our files, it is about 25 KB after the rewording.
+- `answers.md` holds any typed answer word for word. With our files, one or two questions came, and the second gets the other reply.
 - `resume-lines.json` has `lines`, `partly`, and `no_evidence`, with every task from the opening in one of the three and none in both `partly` and `no_evidence`. With our files, all 15 items are placed (3 covered, 7 in `partly`, and 5 in `no_evidence`), with none in both lists.
 - Every résumé line matches its source file and exact quote. With our files, there are 6 lines (line 1 rests on 20 rows of `readings.csv` with Rhea’s name), W3 is partly covered (calibrating is shown, looking after instruments is not), W8 has no evidence, and 13 of the 15 items agree with `resume-builder-answer-key.csv`, with the page stricter on the other two (W5 and N3).
 
