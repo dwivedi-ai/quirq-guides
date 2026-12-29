@@ -1,0 +1,6 @@
+Credits for the ticket sales dashboard
+
+Ticket sales
+Made by Quirq. Free to use, change and share.
+
+The ticket sales file is invented sample data for five student club events from October to December 2026.

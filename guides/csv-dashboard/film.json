@@ -1,0 +1,33 @@
+{
+  "duration": 156.4,
+  "chapters": [
+    {
+      "at": 9.29,
+      "title": "Save the two agents"
+    },
+    {
+      "at": 35.15,
+      "title": "Agree the numbers"
+    },
+    {
+      "at": 66.25,
+      "title": "Try the dashboard"
+    },
+    {
+      "at": 73.62,
+      "title": "See what was left out"
+    },
+    {
+      "at": 97.4,
+      "title": "Check the result yourself"
+    }
+  ],
+  "messages": [
+    "Save the attached file in the project as ticket-sales.csv, unchanged. Have the builder make ticket-dashboard.html from ticket-sales.csv for a student club treasurer, so picking an event updates the chart, totals and rows together. List any row that cannot be used, with a reason, on the page only. Do not give a row, reason or count in this chat or in any thread until I have looked at that list on the page. Pass that request on to any thread you start. Before working out any totals, have the builder ask me how refunds count and give me choices to pick from. Leave each agent's model and thinking as I set them.",
+    {
+      "text": "Take refunds off both: subtract refunded money from sales and refunded tickets from ticket counts",
+      "not for the reader": "It's the first choice the builder offered here. The guide tells readers to pick the choice that takes refunds off both, or to type its own sentence saying so."
+    },
+    "Have the checker add up Winter Concert from ticket-sales.csv without looking at ticket-dashboard.html. Refunds come off sales and ticket counts. Report tickets sold, tickets refunded, net tickets, sales, refunds and net sales, and list any row it could not use with a reason. Then ask for my approval of ticket-dashboard.html."
+  ]
+}

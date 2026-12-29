@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ticket sales by event</title>
+<style>
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#F7F7F5;color:#1A1A1A;font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+[hidden]{display:none!important}
+.page{max-width:1240px;margin:0 auto;padding:14px 20px 24px;display:grid;gap:12px}
+.page>*,.top>*{min-width:0}
+h1,h2,p,ul{margin:0}
+h1{font-size:21px;line-height:1.25;font-weight:650}
+h2{font-size:16px;line-height:1.35;font-weight:650}
+.quiet{color:#5F5F5F}
+.wrap{overflow-wrap:anywhere}
+.head{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px}
+.panel{background:#FFFFFF;border:1px solid #E3E3E0;border-radius:8px;padding:12px 16px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 14px}
+.top{display:grid;grid-template-columns:320px minmax(0,1fr);gap:12px;align-items:stretch}
+button,select,.filebtn{font:inherit;color:#1A1A1A;background:#FFFFFF;border:1px solid #C9C9C4;border-radius:7px;min-height:38px;padding:6px 13px;cursor:pointer}
+button:hover,.filebtn:hover{border-color:#5F5F5F}
+button:focus-visible,select:focus-visible,.scroll:focus-visible,input:focus-visible+.filebtn{outline:3px solid #3F7D0F;outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{max-width:100%;overflow-wrap:anywhere}
+.chips button[aria-pressed=true]{background:#3F7D0F;border-color:#3F7D0F;color:#FFFFFF}
+.pick{display:none}
+.pick select{display:block;width:100%;margin-top:4px;border:2px solid #3F7D0F}
+.many .chips{display:none}
+.many .pick{display:block}
+.totals{width:100%;border-collapse:collapse;margin-top:6px}
+.totals th,.totals td{padding:6px 0;border-top:1px solid #E3E3E0;text-align:left;font-weight:400}
+.totals td{text-align:right;font-variant-numeric:tabular-nums;padding-left:10px;overflow-wrap:anywhere}
+.totals tr:first-child th,.totals tr:first-child td{border-top:0}
+.totals .net th,.totals .net td{font-weight:700}
+.totals .net+tr th,.totals .net+tr td{border-top:2px solid #1A1A1A}
+.rule{margin-top:6px}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px}
+.key i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.sale{background:#3F7D0F}.refund{background:#1A1A1A}
+#chart{margin-top:8px;width:100%;overflow:hidden}
+#chart svg{display:block}
+#chart text{font-size:15px;fill:#1A1A1A;font-family:inherit}
+#chart text.q{fill:#5F5F5F}
+.scroll{max-height:400px;overflow-y:auto;overflow-x:hidden;margin-top:8px;border-top:1px solid #E3E3E0}
+.rows{width:100%;border-collapse:collapse}
+.rows th{position:sticky;top:0;background:#FFFFFF;box-shadow:inset 0 -1px 0 #C9C9C4;color:#5F5F5F;font-weight:600;text-align:left;padding:7px 7px}
+.rows td{padding:6px 7px;border-bottom:1px solid #E3E3E0;vertical-align:top;overflow-wrap:break-word}
+.rows .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rows .d{white-space:nowrap}
+.rows td.long{overflow-wrap:anywhere}
+.left{list-style:none;padding:0;margin-top:8px;max-height:440px;overflow-y:auto}
+.left li{border-top:1px solid #E3E3E0;padding:10px 0}
+.left pre{margin:6px 0 0;padding:8px 10px;background:#F7F7F5;border:1px solid #E3E3E0;border-radius:6px;font:15px/1.4 ui-monospace,Consolas,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.filebox{position:relative;display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.filebox input{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0}
+.filebtn{display:inline-block}
+#fileMsg{font-weight:600}
+@media (max-width:900px){.rows th,.rows td{padding-left:5px;padding-right:5px}}
+@media (max-width:820px){
+  .page{padding:12px 12px 20px;gap:10px}
+  .panel{padding:12px}
+  .top{grid-template-columns:minmax(0,1fr);gap:10px}
+  .chips{display:none}
+  .pick{display:block}
+  .rows,.rows tbody{display:block}
+  .rows thead{display:none}
+  .rows tr{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px 8px;padding:9px 2px;border-bottom:1px solid #E3E3E0}
+  .rows td{padding:0;border:0;grid-column:span 2}
+  .rows .n{white-space:normal}
+  .rows td.ev,.rows td.am{order:1;font-weight:650}
+  .rows td.bu,.rows td.ti{order:2}
+  .rows td.ty,.rows td.pr{order:3}
+  .rows td.or,.rows td.da,.rows td.ki{order:4}
+  .rows td.ev,.rows td.bu,.rows td.ty{grid-column:span 4}
+  .rows td.ki{text-align:right}
+  .rows td.or,.rows td.da,.rows td.ty,.rows td.pr{color:#5F5F5F}
+  .rows td.or::before{content:"Order "}
+  .rows td.ti::before{content:"Tickets: "}
+  .rows td.pr::before{content:"Each: "}
+}
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="head">
+    <h1>Ticket sales by event</h1>
+    <p class="quiet wrap">Showing <span id="fileName"></span></p>
+  </header>
+
+  <section id="picker" aria-label="Choose an event">
+    <div class="chips" id="chips" role="group" aria-label="Event"></div>
+    <label class="pick">Event<select id="pick"></select></label>
+  </section>
+
+  <div class="top">
+    <section class="panel" aria-labelledby="totalsHead">
+      <h2 id="totalsHead" class="wrap"></h2>
+      <table class="totals" aria-labelledby="totalsHead"><tbody id="totals"></tbody></table>
+      <p class="quiet rule">Refunds are taken off both sales and ticket counts.</p>
+    </section>
+    <section class="panel" aria-labelledby="chartHead">
+      <div class="bar">
+        <h2 id="chartHead" class="wrap"></h2>
+        <p class="key"><span><i class="sale"></i>Sales</span><span><i class="refund"></i>Refunds</span></p>
+      </div>
+      <div id="chart"></div>
+      <p id="readout" class="quiet" aria-live="polite"></p>
+    </section>
+  </div>
+
+  <section class="panel" aria-labelledby="rowsHead">
+    <h2 id="rowsHead" class="wrap"></h2>
+    <div class="scroll" id="rowsBox" tabindex="0" role="region" aria-labelledby="rowsHead">
+      <table class="rows">
+        <thead><tr><th>Order</th><th>Date</th><th>Event</th><th>Buyer</th><th>Type</th><th>Kind</th><th class="n">Tickets</th><th class="n">Price each</th><th class="n">Amount</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="leftHead">
+    <div class="bar">
+      <h2 id="leftHead"></h2>
+      <button type="button" id="leftBtn" aria-expanded="false" aria-controls="leftBody"></button>
+    </div>
+    <p id="leftNote" class="quiet"></p>
+    <div id="leftBody" hidden><ul class="left" id="leftList" tabindex="0" aria-labelledby="leftHead"></ul></div>
+  </section>
+
+  <section class="panel" aria-labelledby="fileHead">
+    <h2 id="fileHead">Open another CSV file</h2>
+    <div class="filebox">
+      <input type="file" id="file" accept=".csv,text/csv">
+      <label class="filebtn" for="file">Choose a CSV file</label>
+      <button type="button" id="backBtn" hidden>Go back to ticket-sales.csv</button>
+    </div>
+    <p id="fileMsg" class="wrap" role="status"></p>
+    <p class="quiet">It needs the same column names. The file is read on this page and sent nowhere. If Preview does not open a file picker, ask for this page to be rebuilt with the new file.</p>
+  </section>
+</main>
+
+<script type="text/plain" id="csv-data">order_no,bought_on,event,buyer,ticket_type,tickets,price_inr,amount_inr,kind,refund_of
+00871,2026-10-03,Quiz Night,"Grewal, Harsh",Member,1,80,80,Sale,
+00872,2026-10-03,Quiz Night,"Iyer, Divya",Member,2,80,160,Sale,
+00873,2026-10-04,Quiz Night,"Saxena, Farah",Guest,2,120,240,Sale,
+00874,2026-10-04,Quiz Night,"Menon, Zoya",Member,4,80,320,Sale,
+00875,2026-10-04,Quiz Night,"Joshi, Ritu",Member,2,80,160,Sale,
+00876,2026-10-05,Quiz Night,"Das, Ritu",Guest,4,120,480,Sale,
+00877,2026-10-05,Quiz Night,"Lobo, Anika",Member,4,80,320,Sale,
+00879,2026-10-05,Quiz Night,"Sarkar, Dev",Guest,2,120,240,Sale,
+00880,2026-10-07,Quiz Night,"Saxena, Vikram",Guest,1,120,120,Sale,
+00881,2026-10-08,Quiz Night,"Thomas, Zoya",Guest,1,120,120,Sale,
+00882,2026-10-08,Quiz Night,"Kohli, Harsh",Member,1,80,80,Sale,
+00883,2026-10-08,Quiz Night,"Thomas, Rohan",Member,3,80,240,Sale,
+00884,2026-10-08,Quiz Night,"Mehta, Meera",Member,5,80,400,Sale,
+00886,2026-10-08,Quiz Night,"Verma, Rohan",Member,2,80,160,Sale,
+00887,2026-10-09,Quiz Night,"Kohli, Rohan",Guest,2,120,240,Sale,
+00888,2026-10-09,Quiz Night,"Lobo, Priya",Guest,2,120,240,Sale,
+00889,2026-10-09,Quiz Night,"Fernandes, Yusuf",Member,3,80,240,Sale,
+00890,2026-10-10,Quiz Night,"Ansari, Sana",Guest,6,120,720,Sale,
+00891,2026-10-10,Quiz Night,"Chawla, Neel",Member,1,80,80,Sale,
+00892,2026-10-11,Quiz Night,"Sethi, Pooja",Guest,2,120,240,Sale,
+00893,2026-10-11,Quiz Night,"Reddy, Tara",Member,2,80,160,Sale,
+00894,2026-10-11,Quiz Night,"Sarkar, Joel",Guest,2,120,240,Sale,
+00895,2026-10-12,Quiz Night,"Lobo, Imran",Member,2,80,160,Sale,
+00896,2026-10-12,Quiz Night,"Lobo, Rohan",Guest,3,120,360,Sale,
+00897,2026-10-12,Quiz Night,"Qureshi, Ishaan",Guest,1,120,120,Sale,
+00898,2026-10-12,Quiz Night,"Thomas, Rohan",Member,2,80,160,Refund,00883
+00899,2026-10-12,Quiz Night,"Lobo, Sameer",Member,5,80,400,Sale,
+00900,2026-10-13,Quiz Night,"Joshi, Farah",Member,1,80,80,Sale,
+00901,2026-10-13,Film Screening,"Mehta, Ritu",Guest,2,100,200,Sale,
+00902,2026-10-13,Quiz Night,"Saxena, Zoya",Guest,1,120,120,Sale,
+00903,2026-10-15,Quiz Night,"Saxena, Nisha",Guest,2,120,240,Sale,
+00904,2026-10-15,Quiz Night,"Sethi, Joel",Guest,2,120,240,Sale,
+00905,2026-10-16,Film Screening,"Khan, Nisha",Guest,1,100,100,Sale,
+00906,2026-10-16,Film Screening,"Lobo, Meera",Guest,2,100,200,Sale,
+00907,2026-10-17,Film Screening,"Grewal, Rohan",Member,1,60,60,Sale,
+00909,2026-10-18,Film Screening,"Chawla, Sameer",Guest,1,100,100,Sale,
+00911,2026-10-18,Film Screening,"Ansari, Priya",Guest,6,100,600,Sale,
+00912,2026-10-19,Film Screening,"Sethi, Farah",Member,2,60,120,Sale,
+00913,2026-10-20,Film Screening,"Thomas, Sameer",Guest,2,100,200,Sale,
+00914,2026-10-22,Film Screening,"Pillai, Rohan",Guest,4,100,400,Sale,
+00915,2026-10-22,Film Screening,"Joshi, Asha",Member,1,60,60,Sale,
+00916,2026-10-22,Film Screening,"Pillai, Priya",Member,1,60,60,Sale,
+00917,2026-10-23,Film Screening,"Thomas, Priya",Guest,3,100,300,Sale,
+00918,2026-10-23,Film Screening,"Das, Imran",Member,3,60,180,Sale,
+00919,2026-10-24,Battle of the Bands,"Sarkar, Tanvi",Member,1,150,150,Sale,
+00920,2026-10-25,Film Screening,"Qureshi, Neel",Member,1,60,60,Sale,
+00921,2026-10-26,Film Screening,"Reddy, Maya",Member,2,60,120,Sale,
+00922,2026-10-26,Film Screening,"Verma, Neel",Guest,2,100,200,Sale,
+00923,2026-10-26,Film Screening,"Nambiar, Leela",Member,1,60,60,Sale,
+00924,2026-10-26,Film Screening,"Debate Team, Year 2",Member,4,60,240,Sale,
+00925,2026-10-26,Film Screening,"Bose, Asha",Member,2,60,120,Sale,
+00926,2026-10-26,Film Screening,"Fernandes, Harsh",Guest,1,100,100,Sale,
+00927,2026-10-27,Battle of the Bands,"Sarkar, Yusuf",Member,1,150,150,Sale,
+00928,2026-10-27,Film Screening,"Grewal, Tanvi",Guest,1,100,100,Sale,
+00929,2026-10-27,Film Screening,"Grewal, Omar",Guest,3,100,300,Sale,
+00930,2026-10-27,Film Screening,"Bose, Asha",Member,2,60,120,Refund,00925
+00931,2026-10-28,Film Screening,"Bose, Sameer",Member,2,60,120,Sale,
+00933,2026-10-28,Film Screening,"Iyer, Arjun",Member,4,60,240,Sale,
+00934,2026-10-28,Film Screening,"Saxena, Arjun",Guest,3,100,300,Sale,
+00935,2026-10-28,Film Screening,"Mehta, Neel",Member,2,60,120,Sale,
+00936,2026-10-29,Battle of the Bands,Physics Society,Member,3,150,450,Sale,
+00938,2026-10-30,Battle of the Bands,"Menon, Sameer",Member,2,150,300,Sale,
+00939,2026-10-30,Film Screening,"Kulkarni, Tanvi",Guest,1,100,100,Sale,
+00940,2026-10-30,Battle of the Bands,"Qureshi, Pooja",Member,2,150,300,Sale,
+00941,2026-10-31,Battle of the Bands,"Kohli, Neel",Member,2,150,300,Sale,
+00942,2026-10-31,Battle of the Bands,"Saxena, Ritu",Guest,2,220,440,Sale,
+00943,2026-10-31,Battle of the Bands,"Kulkarni, Farah",Member,4,150,600,Sale,
+00944,2026-11-01,Battle of the Bands,"Grewal, Kabir",Guest,3,220,660,Sale,
+00945,2026-11-03,Battle of the Bands,"Grewal, Meera",Guest,2,220,440,Sale,
+00946,2026-11-04,Battle of the Bands,"Rao, Neel",Member,1,150,150,Sale,
+00947,2026-11-04,Battle of the Bands,"Sarkar, Divya",Guest,#VALUE!,220,#VALUE!,Sale,
+00948,2026-11-04,Battle of the Bands,"Chawla, Sana",Member,1,150,150,Sale,
+00949,2026-11-04,Battle of the Bands,"Verma, Omar",Member,3,150,450,Sale,
+00950,2026-11-05,Battle of the Bands,"Chawla, Sana",Member,1,150,150,Refund,00948
+00951,2026-11-05,Battle of the Bands,"Lobo, Leela",Guest,2,220,440,Sale,
+00952,2026-11-05,Battle of the Bands,"Verma, Kabir",Guest,1,220,220,Sale,
+00953,2026-11-06,Battle of the Bands,"Joshi, Ishaan",Member,3,150,450,Sale,
+00954,2026-11-06,Battle of the Bands,"Thomas, Tara",Guest,3,220,660,Sale,
+00956,2026-11-06,Battle of the Bands,"Menon, Tanvi",Member,1,150,150,Sale,
+00957,2026-11-06,Battle of the Bands,"Sarkar, Divya",Member,2,150,300,Sale,
+00958,2026-11-07,Battle of the Bands,"Nambiar, Sana",Guest,1,220,220,Sale,
+00959,2026-11-07,Battle of the Bands,"Pillai, Ritu",Guest,4,220,880,Sale,
+00960,2026-11-07,Battle of the Bands,"Bose, Farah",Member,2,150,300,Sale,
+00961,2026-11-08,Battle of the Bands,"Chawla, Divya",Guest,1,220,220,Sale,
+00962,2026-11-08,Battle of the Bands,"Grewal, Priya",Guest,1,220,220,Sale,
+00963,2026-11-08,Battle of the Bands,"Bose, Harsh",Member,1,150,150,Sale,
+00964,2026-11-08,Battle of the Bands,"Kohli, Imran",Member,2,150,300,Sale,
+00966,2026-11-08,Battle of the Bands,"Pillai, Arjun",Guest,2,220,440,Sale,
+00967,2026-11-09,Battle of the Bands,"Lobo, Joel",Member,3,150,450,Sale,
+00968,2026-11-09,Battle of the Bands,"Menon, Rohan",Member,2,150,300,Sale,
+00969,2026-11-09,Battle of the Bands,"Bose, Tanvi",Guest,2,220,440,Sale,
+00970,2026-11-10,Battle of the Bands,"Reddy, Yusuf",Member,1,150,150,Sale,
+00971,2026-11-10,Battle of the Bands,"Grewal, Divya",Member,1,150,150,Sale,
+00972,2026-11-10,Battle of the Bands,"Qureshi, Zoya",Guest,6,220,1320,Sale,
+00973,2026-11-10,Battle of the Bands,"Iyer, Maya",Member,2,150,300,Sale,
+00974,2026-11-10,Battle of the Bands,"Kohli, Harsh",Member,1,150,150,Sale,
+00975,2026-11-11,Battle of the Bands,"Fernandes, Imran",Member,3,150,450,Sale,
+00976,2026-11-12,Battle of the Bands,"Pillai, Ritu",Guest,3,220,660,Refund,00959
+00977,2026-11-12,Battle of the Bands,"Menon, Joel",Member,3,150,450,Sale,
+00978,2026-11-12,Battle of the Bands,"Menon, Tanvi",Member,1,150,150,Refund,00956
+00979,2026-11-15,Winter Concert,"Nambiar, Imran",Guest,2,350,700,Sale,
+00980,2026-11-16,Winter Concert,"Kulkarni, Farah",Guest,1,350,350,Sale,
+00981,2026-11-17,Winter Concert,"Kulkarni, Vikram",Guest,4,350,1400,Sale,
+00982,2026-11-17,Winter Concert,"Kohli, Harsh",Guest,3,350,1050,Sale,
+00983,2026-11-18,Winter Concert,"Nambiar, Kabir",Member,2,250,500,Sale,
+00984,2026-11-18,Winter Concert,"Lobo, Dev",Member,2,250,500,Sale,
+00985,2026-11-19,Winter Concert,"Pillai, Sana",Member,1,250,250,Sale,
+00986,2026-11-19,Winter Concert,"Pillai, Leela",Member,2,250,500,Sale,
+00987,2026-11-19,Winter Concert,"Fernandes, Sana",Member,2,250,500,Sale,
+00989,2026-11-19,Winter Concert,"Pillai, Farah",Guest,3,350,1050,Sale,
+00990,2026-11-19,Winter Concert,"Verma, Yusuf",Guest,2,350,700,Sale,
+00991,2026-11-20,Winter Concert,"Verma, Priya",Guest,1,350,350,Sale,
+00992,2026-11-21,Winter Concert,"Rao, Anika",Member,2,250,500,Sale,
+00993,2026-11-22,Winter Concert,"Saxena, Joel",Member,6,250,1500,Sale,
+00994,2026-11-22,Winter Concert,"Ansari, Nisha",Member,2,250,500,Sale,
+00995,2026-11-22,Winter Concert,"Kulkarni, Divya",Member,3,250,750,Sale,
+00996,2026-11-22,Winter Concert,"Menon, Farah",Member,2,250,500,Sale,
+00997,2026-11-23,Drama Night,"Lobo, Priya",Member,1,180,180,Sale,
+00998,2026-11-23,Winter Concert,"Joshi, Sana",Guest,2,350,700,Sale,
+00999,2026-11-23,Drama Night,"Pillai, Farah",Member,1,180,180,Sale,
+01001,2026-11-23,Winter Concert,"Lobo, Omar",Guest,2,350,700,Sale,
+01003,2026-11-24,Drama Night,"Iyer, Tara",Guest,2,250,500,Sale,
+01004,2026-11-24,Drama Night,"Chawla, Sameer",Member,1,180,180,Sale,
+01005,2026-11-24,Winter Concert,"Lobo, Priya",Guest,3,350,1050,Sale,
+01006,2026-11-25,Winter Concert,"Grewal, Vikram",Guest,1,350,350,Sale,
+01007,2026-11-25,Drama Night,"Nambiar, Aditya",Guest,2,250,500,Sale,
+01008,2026-11-25,Winter Concert,"Chawla, Rohan",Member,1,250,250,Sale,
+01009,2026-11-25,Winter Concert,"Das, Yusuf",Guest,1,350,350,Sale,
+01010,2026-11-25,Winter Concert,"Bose, Sana",Mem
+01011,2026-11-26,Drama Night,"Rao, Imran",Member,1,180,180,Sale,
+01012,2026-11-26,Winter Concert,"Thomas, Rohan",Member,6,250,1500,Sale,
+01013,2026-11-27,Drama Night,"Mehta, Aditya",Guest,2,250,500,Sale,
+01014,2026-11-27,Winter Concert,"Kulkarni, Arjun",Guest,1,350,350,Sale,
+01015,2026-11-27,Winter Concert,"Saxena, Joel",Member,5,250,1250,Refund,00993
+01016,2026-11-27,Drama Night,"Bose, Dev",Member,4,180,720,Sale,
+01017,2026-11-27,Drama Night,"Verma, Sana",Member,1,180,180,Sale,
+01018,2026-11-28,Winter Concert,"Sarkar, Divya",Guest,3,350,1050,Sale,
+01019,2026-11-28,Winter Concert,"Chawla, Yusuf",Guest,2,350,700,Sale,
+01020,2026-11-28,Drama Night,"Kohli, Pooja",Member,1,180,180,Sale,
+01021,2026-11-28,Drama Night,"Saxena, Priya",Guest,3,250,750,Sale,
+01022,2026-11-28,Drama Night,"Reddy, Rohan",Member,3,180,540,Sale,
+01023,2026-11-28,Winter Concert,Library Staff,Member,2,250,500,Sale,
+01024,2026-11-28,Winter Concert,"Rao, Priya",Guest,1,350,350,Sale,
+01025,2026-11-28,Winter Concert,"Iyer, Harsh",Guest,2,350,700,Sale,
+01026,2026-11-28,Winter Concert,"Verma, Harsh",Member,1,250,250,Sale,
+01027,2026-11-29,Winter Concert,"Joshi, Dev",Member,1,250,250,Sale,
+01028,2026-11-30,Winter Concert,"Ansari, Anika",Member,1,250,250,Sale,
+01029,2026-11-30,Winter Concert,"Kulkarni, Arjun",Guest,1,350,350,Refund,01014
+01030,2026-11-30,Winter Concert,"Rao, Harsh",Member,3,250,750,Sale,
+01031,2026-11-30,Winter Concert,"Bose, Priya",Member,2,250,500,Sale,
+01032,2026-11-30,Winter Concert,"Iyer, Sameer",Member,2,250,500,Sale,
+01033,2026-11-30,Drama Night,"Mehta, Farah",Member,1,180,180,Sale,
+01034,2026-12-01,Winter Concert,"Chawla, Nikhil",Guest,4,350,1400,Sale,
+01035,2026-12-01,Winter Concert,"Iyer, Farah",Guest,2,350,700,Sale,
+01036,2026-12-01,Drama Night,"Thomas, Meera",Member,1,180,180,Sale,
+01038,2026-12-01,Winter Concert,"Chawla, Rohan",Member,1,250,250,Refund,01008
+01039,2026-12-02,Winter Concert,"Nambiar, Pooja",Member,3,250,750,Sale,
+01040,2026-12-03,Winter Concert,"Kohli, Divya",Member,1,250,250,Sale,
+01041,2026-12-03,Drama Night,"Kohli, Joel",Guest,1,250,250,Sale,
+01043,2026-12-03,Winter Concert,"Rao, Omar",Guest,2,350,700,Sale,
+01044,2026-12-03,Winter Concert,"Bose, Maya",Member,2,250,500,Sale,
+01045,2026-12-03,Winter Concert,"Joshi, Dev",Member,1,250,250,Refund,01027
+01046,2026-12-04,Drama Night,"Kulkarni, Sameer",Member,1,180,180,Sale,
+01047,2026-12-04,Drama Night,"Bose, Neel",Member,1,180,180,Sale,
+01049,2026-12-04,Drama Night,"Joshi, Harsh",Member,2,180,360,Sale,
+01050,2026-12-04,Drama Night,"Iyer, Dev",Guest,1,250,250,Sale,
+01051,2026-12-04,Winter Concert,"Joshi, Vikram",Guest,2,350,700,Sale,
+01052,2026-12-04,Drama Night,"Kulkarni, Arjun",Guest,3,250,750,Sale,
+01053,2026-12-05,Drama Night,"Kulkarni, Tara",Guest,3,250,750,Sale,
+01054,2026-12-05,Drama Night,"Joshi, Tanvi",Member,2,180,360,Sale,
+01056,2026-12-05,Drama Night,"Saxena, Neel",Member,2,180,360,Sale,
+01057,2026-12-06,Drama Night,"Menon, Zoya",Member,2,180,360,Sale,
+01058,2026-12-07,Drama Night,"Kulkarni, Leela",Guest,2,250,500,Sale,
+01059,2026-12-07,Drama Night,"Ansari, Meera",Member,4,180,720,Sale,
+01060,2026-12-07,Drama Night,"Thomas, Nisha",Member,1,180,180,Sale,
+01061,2026-12-08,Drama Night,"Thomas, Pooja",Guest,1,250,250,Sale,
+01062,2026-12-08,Drama Night,"Lobo, Priya",Member,1,180,180,Refund,00997
+01063,2026-12-08,Drama Night,"Kulkarni, Leela",Guest,2,250,500,Refund,01058
+01064,2026-12-08,Drama Night,"Rao, Asha",Guest,3,250,750,Sale,
+01065,2026-12-10,Drama Night,"Grewal, Nisha",Member,4,180,720,Sale,
+01066,2026-12-11,Drama Night,"Lobo, Nikhil",Guest,1,250,250,Sale,
+</script>
+
+<script id="calc-code">
+/* Reading, checking and adding up. Nothing here touches the page, so the same code runs in Node. */
+var TicketCalc = (function () {
+  "use strict";
+  var COLUMNS = ["order_no", "bought_on", "event", "buyer", "ticket_type", "tickets", "price_inr", "amount_inr", "kind", "refund_of"];
+  var NAMES = { order_no: "order number", bought_on: "date", event: "event", buyer: "buyer", ticket_type: "ticket type", tickets: "number of tickets", price_inr: "price", amount_inr: "amount", kind: "kind", refund_of: "refunded order" };
+
+  /* Reads one record from position i. Returns null when its quotes do not pair up properly. */
+  function readRecord(text, i) {
+    var fields = [], n = text.length, value, c;
+    for (;;) {
+      value = "";
+      if (text[i] === '"') {
+        i++;
+        for (;;) {
+          if (i >= n) return null;
+          c = text[i];
+          if (c === '"') {
+            if (text[i + 1] === '"') { value += '"'; i += 2; continue; }
+            i++;
+            break;
+          }
+          value += c;
+          i++;
+        }
+        if (i < n && text[i] !== "," && text[i] !== "\n" && text[i] !== "\r") return null;
+      } else {
+        while (i < n && text[i] !== "," && text[i] !== "\n" && text[i] !== "\r") {
+          if (text[i] === '"') return null;
+          value += text[i];
+          i++;
+        }
+      }
+      fields.push(value);
+      if (text[i] === ",") { i++; continue; }
+      return { fields: fields, end: i };
+    }
+  }
+
+  function skipBreak(text, i) {
+    if (text[i] === "\r") i++;
+    if (text[i] === "\n") i++;
+    return i;
+  }
+
+  /* Every record with its first line number and its text as printed. */
+  function parseCsv(text) {
+    var out = [], i = 0, line = 1, rec, end, raw, next;
+    if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+    while (i < text.length) {
+      rec = readRecord(text, i);
+      end = i;
+      if (rec) end = rec.end;
+      else while (end < text.length && text[end] !== "\n" && text[end] !== "\r") end++;
+      raw = text.slice(i, end);
+      if (raw.trim() !== "") out.push({ line: line, raw: raw, fields: rec ? rec.fields : null });
+      next = skipBreak(text, end);
+      line += text.slice(i, next).split(/\r\n|\r|\n/).length - 1;
+      i = next;
+    }
+    return out;
+  }
+
+  /* "80" or "80.50" to whole paise, or null. Whole-number arithmetic only. */
+  function paise(s) {
+    var m = /^(\d+)(?:\.(\d{1,2}))?$/.exec(s);
+    return m ? BigInt(m[1]) * 100n + BigInt(((m[2] || "") + "00").slice(0, 2)) : null;
+  }
+
+  function dayNumber(s) {
+    var m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(s), t;
+    if (!m) return null;
+    t = Date.UTC(+m[1], +m[2] - 1, +m[3]);
+    return new Date(t).toISOString().slice(0, 10) === s ? t / 86400000 : null;
+  }
+
+  function listWords(a) {
+    return a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1];
+  }
+
+  function checkRow(rec, header) {
+    var bad = [], v = {}, row, f = rec.fields;
+    if (!f) return { why: "The quotation marks in this row do not pair up, so its columns cannot be told apart." };
+    if (f.length < header.length) {
+      return { why: "The row stops early. It has " + f.length + " of the " + header.length + " columns, so it is missing the " +
+        listWords(header.slice(f.length).map(function (h) { return NAMES[h] || h; })) + "." };
+    }
+    if (f.length > header.length) return { why: "The row has " + f.length + " columns instead of " + header.length + ", so its values cannot be matched to the column names." };
+    header.forEach(function (h, k) { v[h] = f[k].trim(); });
+    ["order_no", "event", "ticket_type"].forEach(function (k) { if (!v[k]) bad.push("The " + NAMES[k] + " is empty."); });
+    row = { line: rec.line, raw: rec.raw, order: v.order_no, date: v.bought_on, day: dayNumber(v.bought_on), event: v.event, buyer: v.buyer, type: v.ticket_type, kind: v.kind, refundOf: v.refund_of };
+    if (row.day === null) bad.push(v.bought_on ? 'The date is "' + v.bought_on + '", which is not a real date written as year-month-day.' : "The date is empty.");
+    row.tickets = /^\d+$/.test(v.tickets) && BigInt(v.tickets) > 0n ? BigInt(v.tickets) : null;
+    if (row.tickets === null) bad.push(v.tickets ? 'The number of tickets is "' + v.tickets + '", which is not a whole number above zero.' : "The number of tickets is empty.");
+    ["price_inr", "amount_inr"].forEach(function (k) {
+      if (paise(v[k]) === null) bad.push(v[k] ? "The " + NAMES[k] + ' is "' + v[k] + '", which is not a plain amount in rupees.' : "The " + NAMES[k] + " is empty.");
+    });
+    row.price = paise(v.price_inr);
+    row.amount = paise(v.amount_inr);
+    if (row.tickets !== null && row.price !== null && row.amount !== null && row.tickets * row.price !== row.amount) bad.push("The amount is not the number of tickets times the price.");
+    if (v.kind !== "Sale" && v.kind !== "Refund") bad.push(v.kind ? 'The kind is "' + v.kind + '", not Sale or Refund.' : "The kind is empty.");
+    if (v.kind === "Sale" && v.refund_of) bad.push("It is marked as a sale but also names a refunded order.");
+    if (v.kind === "Refund" && !v.refund_of) bad.push("It is a refund but does not say which order it refunds.");
+    return bad.length ? { why: bad.join(" ") } : { row: row };
+  }
+
+  /* Returns {rows, leftOut}, or {error} when the column names are not the expected ones. */
+  function read(text) {
+    var recs = parseCsv(text), header, missing, good = [], leftOut = [], seen = new Map(), sales = new Map(), rows;
+    if (!recs.length) return { error: "The file is empty." };
+    header = (recs[0].fields || []).map(function (h) { return h.trim(); });
+    missing = COLUMNS.filter(function (c) { return header.indexOf(c) < 0; });
+    if (missing.length) return { error: "These column names are missing from its first line: " + missing.join(", ") + "." };
+    if (new Set(header).size !== header.length) return { error: "Its first line uses the same column name more than once." };
+    function leave(rec, why) { leftOut.push({ line: rec.line, raw: rec.raw, why: why }); }
+    recs.slice(1).forEach(function (rec) {
+      var r = checkRow(rec, header);
+      if (r.why) return leave(rec, r.why);
+      if (seen.has(r.row.order)) return leave(rec, "Order number " + r.row.order + " was already used on line " + seen.get(r.row.order) + ".");
+      seen.set(r.row.order, rec.line);
+      good.push(r.row);
+      if (r.row.kind === "Sale") sales.set(r.row.order, { row: r.row, tickets: r.row.tickets, amount: r.row.amount });
+    });
+    rows = good.filter(function (r) {
+      var s;
+      if (r.kind === "Sale") return true;
+      s = sales.get(r.refundOf);
+      if (!s) leave(r, "It refunds order " + r.refundOf + ", which is not a usable sale in this file.");
+      else if (s.row.event !== r.event) leave(r, "It refunds order " + r.refundOf + ", which is for a different event.");
+      else if (r.tickets > s.tickets || r.amount > s.amount) leave(r, "It refunds more than is left on order " + r.refundOf + ".");
+      else { s.tickets -= r.tickets; s.amount -= r.amount; return true; }
+      return false;
+    });
+    leftOut.sort(function (a, b) { return a.line - b.line; });
+    return { rows: rows, leftOut: leftOut };
+  }
+
+  function events(rows) {
+    return Array.from(new Set(rows.map(function (r) { return r.event; })));
+  }
+
+  /* event null means all events. */
+  function pick(rows, event) {
+    return event === null ? rows : rows.filter(function (r) { return r.event === event; });
+  }
+
+  /* The reader's rule: refunds come off both sales and ticket counts. */
+  function totals(rows) {
+    var t = { ticketsSold: 0n, ticketsRefunded: 0n, netTickets: 0n, sales: 0n, refunds: 0n, netSales: 0n };
+    rows.forEach(function (r) {
+      if (r.kind === "Sale") { t.ticketsSold += r.tickets; t.sales += r.amount; }
+      else { t.ticketsRefunded += r.tickets; t.refunds += r.amount; }
+    });
+    t.netTickets = t.ticketsSold - t.ticketsRefunded;
+    t.netSales = t.sales - t.refunds;
+    return t;
+  }
+
+  /* Sales and refunds by the date on each row: days, or weeks or months when the dates run long. */
+  function overTime(rows) {
+    var first = Infinity, last = -Infinity, unit, out = [], at = new Map(), d, key, dt;
+    if (!rows.length) return { unit: "day", points: out };
+    rows.forEach(function (r) { first = Math.min(first, r.day); last = Math.max(last, r.day); });
+    unit = last - first < 45 ? "day" : last - first < 300 ? "week" : "month";
+    function start(day) {
+      if (unit === "day") return day;
+      if (unit === "week") return day - ((day + 3) % 7 + 7) % 7;
+      dt = new Date(day * 86400000);
+      return Date.UTC(dt.getUTCFullYear(), dt.getUTCMonth(), 1) / 86400000;
+    }
+    for (d = start(first); d <= last; d = unit === "day" ? d + 1 : unit === "week" ? d + 7 : start(d + 31)) {
+      key = { day: d, sales: 0n, refunds: 0n };
+      at.set(d, key);
+      out.push(key);
+    }
+    rows.forEach(function (r) {
+      var p = at.get(start(r.day));
+      if (r.kind === "Sale") p.sales += r.amount; else p.refunds += r.amount;
+    });
+    return { unit: unit, points: out };
+  }
+
+  return { parseCsv: parseCsv, read: read, events: events, pick: pick, totals: totals, overTime: overTime };
+})();
+</script>
+
+<script id="page-code">
+/* Buttons, boxes and drawing. Every figure comes from TicketCalc. */
+(function () {
+  "use strict";
+  var OWN_FILE = "ticket-sales.csv", MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
+  var SVG = "http://www.w3.org/2000/svg", MINUS = "\u2212";
+  var state = { name: OWN_FILE, data: null, event: null, showLeft: false }, drawnWidth = 0;
+
+  function $(id) { return document.getElementById(id); }
+  function el(tag, attrs, text) {
+    var e = document.createElement(tag), k;
+    for (k in attrs || {}) e.setAttribute(k, attrs[k]);
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+  function svg(tag, attrs, text) {
+    var e = document.createElementNS(SVG, tag), k;
+    for (k in attrs) e.setAttribute(k, attrs[k]);
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+  function clear(e) { while (e.firstChild) e.removeChild(e.firstChild); return e; }
+
+  /* Indian grouping: 1,23,456 */
+  function whole(n) {
+    var s = String(n < 0n ? -n : n), tail = s.slice(-3), head = s.slice(0, -3);
+    if (head) tail = head.replace(/\B(?=(\d\d)+$)/g, ",") + "," + tail;
+    return (n < 0n ? MINUS : "") + tail;
+  }
+  function money(p) {
+    var a = p < 0n ? -p : p, rest = a % 100n;
+    return (p < 0n ? MINUS : "") + "\u20B9" + whole(a / 100n) + (rest ? "." + String(rest).padStart(2, "0") : "");
+  }
+  function dateText(day, unit, short) {
+    var d = new Date(day * 86400000), m = MONTHS[d.getUTCMonth()], y = d.getUTCFullYear();
+    if (unit === "month") return m + " " + y;
+    return d.getUTCDate() + " " + m + (short ? "" : " " + y);
+  }
+  function plural(n, word) { return whole(BigInt(n)) + " " + word + (n === 1 ? "" : "s"); }
+  function cut(s, n) { return s.length > n ? s.slice(0, n - 1) + "\u2026" : s; }
+  function eventName() { return state.event === null ? "All events" : state.event; }
+
+  function choose(event) {
+    state.event = event;
+    render();
+    $("rowsBox").scrollTop = 0;
+  }
+
+  function buildPicker() {
+    var names = TicketCalc.events(state.data.rows), chips = clear($("chips")), pick = clear($("pick"));
+    $("picker").className = names.length > 8 ? "many" : "";
+    [null].concat(names).forEach(function (name, i) {
+      var b = el("button", { type: "button" }, name === null ? "All events" : name);
+      b.addEventListener("click", function () { choose(name); });
+      chips.appendChild(b);
+      pick.appendChild(el("option", { value: String(i) }, name === null ? "All events" : name));
+    });
+    pick.onchange = function () { choose(pick.selectedIndex === 0 ? null : names[pick.selectedIndex - 1]); };
+  }
+
+  function showPicked() {
+    var names = [null].concat(TicketCalc.events(state.data.rows)), i, at = names.indexOf(state.event), chips = $("chips").children;
+    for (i = 0; i < chips.length; i++) chips[i].setAttribute("aria-pressed", String(i === at));
+    $("pick").selectedIndex = at;
+  }
+
+  function showTotals(rows) {
+    var t = TicketCalc.totals(rows), body = clear($("totals"));
+    $("totalsHead").textContent = "Totals: " + eventName();
+    [["Tickets sold", whole(t.ticketsSold)], ["Tickets refunded", whole(t.ticketsRefunded)], ["Net tickets", whole(t.netTickets), 1],
+      ["Sales (INR)", money(t.sales)], ["Refunds (INR)", money(t.refunds)], ["Net sales (INR)", money(t.netSales), 1]].forEach(function (x) {
+      var tr = el("tr", x[2] ? { "class": "net" } : {});
+      tr.appendChild(el("th", { scope: "row" }, x[0]));
+      tr.appendChild(el("td", {}, x[1]));
+      body.appendChild(tr);
+    });
+  }
+
+  function showRows(rows) {
+    var body = clear($("rows"));
+    $("rowsHead").textContent = "Rows: " + eventName() + " (" + whole(BigInt(rows.length)) + ")";
+    rows.forEach(function (r) {
+      var back = r.kind === "Refund", tr = el("tr");
+      [["or", r.order], ["da d", dateText(r.day)], ["ev", r.event], ["bu", r.buyer || "Not given"], ["ty", r.type], ["ki", back ? "Refund of " + r.refundOf : "Sale"],
+        ["ti n", whole(back ? -r.tickets : r.tickets)], ["pr n", money(r.price)], ["am n", money(back ? -r.amount : r.amount)]].forEach(function (c) {
+        tr.appendChild(el("td", { "class": c[0] + (/\S{19}/.test(c[1]) ? " long" : "") }, c[1]));
+      });
+      body.appendChild(tr);
+    });
+  }
+
+  function showLeft() {
+    var left = state.data.leftOut, list = clear($("leftList")), none = left.length === 0;
+    $("leftHead").textContent = "Rows that could not be used (" + whole(BigInt(left.length)) + ")";
+    $("leftNote").textContent = none ? "None. Every row in this file could be used." : "Left out of every total, chart and table above, whichever event is chosen.";
+    $("leftBtn").hidden = none;
+    $("leftBtn").textContent = state.showLeft ? "Hide these rows" : "Show these rows";
+    $("leftBtn").setAttribute("aria-expanded", String(state.showLeft));
+    $("leftBody").hidden = none || !state.showLeft;
+    left.forEach(function (x) {
+      var li = el("li"), p = el("p", { "class": "wrap" });
+      p.appendChild(el("strong", {}, "Line " + x.line + ". "));
+      p.appendChild(el("span", {}, x.why));
+      li.appendChild(p);
+      li.appendChild(el("pre", {}, x.raw));
+      list.appendChild(li);
+    });
+  }
+
+  /* One pair of bars per event, each with its amount written beside it. */
+  function drawEvents(box, rows, width) {
+    var items = TicketCalc.events(rows).map(function (name) {
+      var t = TicketCalc.totals(TicketCalc.pick(rows, name));
+      return { name: name, sales: t.sales, refunds: t.refunds };
+    }), rest, beside = width >= 480, x0 = beside ? 168 : 0, head = beside ? 0 : 21, step = head + 46, room, max = 1n, s;
+    if (items.length > 8) {
+      items.sort(function (a, b) { return a.sales < b.sales ? 1 : a.sales > b.sales ? -1 : 0; });
+      rest = items.splice(7);
+      items.push(rest.reduce(function (a, b) { a.sales += b.sales; a.refunds += b.refunds; return a; }, { name: rest.length + " other events", sales: 0n, refunds: 0n }));
+    }
+    items.forEach(function (d) { if (d.sales > max) max = d.sales; if (d.refunds > max) max = d.refunds; });
+    room = Math.max(40, width - x0 - 14 - 9 * money(max).length);
+    s = svg("svg", { width: width, height: items.length * step, role: "img", "aria-label": "Sales and refunds for each event. " + items.map(function (d) { return d.name + ": sales " + money(d.sales) + ", refunds " + money(d.refunds); }).join("; ") });
+    items.forEach(function (d, i) {
+      var y = i * step, name = svg("text", { x: 0, y: beside ? y + 24 : y + 15 }, cut(d.name, beside ? 20 : Math.floor(width / 9)));
+      name.appendChild(svg("title", {}, d.name));
+      s.appendChild(name);
+      [[d.sales, "#3F7D0F", 0], [d.refunds, "#1A1A1A", 18]].forEach(function (b) {
+        var w = Number(b[0]) / Number(max) * room, top = y + head + b[2] + 2;
+        if (b[0] > 0n) w = Math.max(w, 2);
+        s.appendChild(svg("rect", { x: x0, y: top, width: w, height: 15, fill: b[1] }));
+        s.appendChild(svg("text", { x: x0 + w + 6, y: top + 13 }, money(b[0])));
+      });
+    });
+    box.appendChild(s);
+  }
+
+  /* One column per day for a single event: sales above the line, refunds below. */
+  function drawTime(box, rows, width) {
+    var got = TicketCalc.overTime(rows), pts = got.points, H = 228, top = 10, bottom = 26, up = 1, down = 0, step, hi, lo, left, plotW, band, bw, s, v, every;
+    pts.forEach(function (p) { up = Math.max(up, Number(p.sales) / 100); down = Math.max(down, Number(p.refunds) / 100); });
+    step = Math.pow(10, Math.floor(Math.log10((up + down) / 4)));
+    step = Math.max(1, [1, 2, 5, 10].map(function (m) { return m * step; }).filter(function (x) { return (up + down) / x <= 5; })[0]);
+    hi = Math.ceil(up / step) * step;
+    lo = Math.ceil(down / step) * step;
+    left = 9 * Math.max(money(BigInt(hi) * 100n).length, money(BigInt(-lo) * 100n).length) + 8;
+    plotW = width - left - 4;
+    band = plotW / pts.length;
+    bw = Math.max(1, Math.min(26, band * 0.7));
+    function y(n) { return top + (hi - n) / (hi + lo) * (H - top - bottom); }
+    s = svg("svg", { width: width, height: H, role: "img", "aria-label": "Sales and refunds for " + state.event + " by " + got.unit + ", from " + dateText(pts[0].day, got.unit) + " to " + dateText(pts[pts.length - 1].day, got.unit) + ". The rows below give every amount." });
+    for (v = -lo; v <= hi; v += step) {
+      s.appendChild(svg("line", { x1: left, x2: width, y1: y(v), y2: y(v), stroke: v === 0 ? "#5F5F5F" : "#E3E3E0", "stroke-width": 1 }));
+      s.appendChild(svg("text", { x: left - 8, y: y(v) + 5, "text-anchor": "end", "class": "q" }, money(BigInt(v) * 100n)));
+    }
+    every = Math.max(1, Math.ceil((got.unit === "month" ? 84 : 64) / band));
+    pts.forEach(function (p, i) {
+      var cx = left + band * (i + 0.5), a = Number(p.sales) / 100, b = Number(p.refunds) / 100, hit, half = got.unit === "month" ? 36 : 25;
+      var words = (got.unit === "week" ? "Week from " : "") + dateText(p.day, got.unit) + ": sales " + money(p.sales) + ", refunds " + money(p.refunds);
+      if (a) s.appendChild(svg("rect", { x: cx - bw / 2, y: y(a), width: bw, height: y(0) - y(a), fill: "#3F7D0F" }));
+      if (b) s.appendChild(svg("rect", { x: cx - bw / 2, y: y(0), width: bw, height: y(-b) - y(0), fill: "#1A1A1A" }));
+      if (i % every === 0) s.appendChild(svg("text", { x: Math.min(Math.max(cx, half), width - half), y: H - 6, "text-anchor": "middle", "class": "q" }, dateText(p.day, got.unit, true)));
+      hit = svg("rect", { x: left + band * i, y: 0, width: band, height: H, fill: "transparent" });
+      hit.addEventListener("pointerenter", function () { $("readout").textContent = words; });
+      hit.addEventListener("click", function () { $("readout").textContent = words; });
+      s.appendChild(hit);
+    });
+    box.appendChild(s);
+    return got.unit;
+  }
+
+  function draw() {
+    var rows = TicketCalc.pick(state.data.rows, state.event), box = $("chart"), unit = "day";
+    drawnWidth = Math.floor(box.clientWidth);
+    clear(box);
+    if (!rows.length || drawnWidth < 60) { $("chartHead").textContent = rows.length ? "Sales and refunds" : "No usable rows to draw"; return ""; }
+    if (state.event === null) drawEvents(box, rows, drawnWidth);
+    else unit = drawTime(box, rows, drawnWidth);
+    $("chartHead").textContent = state.event === null ? "Sales and refunds by event" : state.event + ": sales and refunds by " + unit;
+    return unit;
+  }
+
+  function render() {
+    var rows = TicketCalc.pick(state.data.rows, state.event), unit;
+    $("fileName").textContent = state.name;
+    showPicked();
+    showTotals(rows);
+    unit = draw();
+    $("readout").textContent = state.event !== null && unit ? "Point at or tap a " + unit + " for its figures." : "";
+    showRows(rows);
+    showLeft();
+  }
+
+  function use(name, data) {
+    state = { name: name, data: data, event: null, showLeft: false };
+    $("backBtn").hidden = name === OWN_FILE && data === own;
+    buildPicker();
+    render();
+  }
+
+  $("leftBtn").addEventListener("click", function () { state.showLeft = !state.showLeft; showLeft(); });
+  $("backBtn").addEventListener("click", function () { use(OWN_FILE, own); $("fileMsg").textContent = "Showing " + OWN_FILE + " again."; });
+  $("file").addEventListener("change", function () {
+    var input = $("file"), f = input.files && input.files[0], reader;
+    if (!f) return;
+    reader = new FileReader();
+    reader.onerror = function () { $("fileMsg").textContent = "Could not read " + f.name + ". The page still shows " + state.name + "."; input.value = ""; };
+    reader.onload = function () {
+      var data = TicketCalc.read(String(reader.result));
+      input.value = "";
+      if (data.error) { $("fileMsg").textContent = "Could not use " + f.name + ". " + data.error + " The page still shows " + state.name + "."; return; }
+      use(f.name, data);
+      $("fileMsg").textContent = "Now showing " + f.name + ": " + plural(data.rows.length, "usable row") + ", " + whole(BigInt(data.leftOut.length)) + " left out.";
+    };
+    reader.readAsText(f);
+  });
+
+  /* A new size redraws the chart only, so the chosen event, open list and loaded file all stay. */
+  function resized() { if (Math.floor($("chart").clientWidth) !== drawnWidth) draw(); }
+  if (window.ResizeObserver) new ResizeObserver(function () { window.requestAnimationFrame(resized); }).observe($("chart"));
+  window.addEventListener("resize", resized);
+
+  var own = TicketCalc.read($("csv-data").textContent);
+  use(OWN_FILE, own);
+})();
+</script>
+</body>
+</html>
