@@ -17,6 +17,24 @@ const hash = (b) => createHash("sha256").update(b).digest("hex");
 const KEY = /\b(sk-[\w-]{20,}|gh[pousr]_\w{30,}|github_pat_\w{30,}|AKIA[0-9A-Z]{16}|xox[abprs]-[\w-]{10,})|-----BEGIN [A-Z ]*PRIVATE KEY/;
 const UNWANTED = /(^|\/)(\.git|node_modules|__MACOSX|\.DS_Store|\.env[^/]*|Thumbs\.db|id_rsa[^/]*)(\/|$)/;
 
+/** What would keep a working example from running by itself, in one page, behind the rules serve.mjs sends with it. */
+export function exampleProblems(html) {
+  const code = [], css = [], found = [], page = html.replace(/<!--[\s\S]*?-->/g, "")
+    .replace(/(<script\b[^>]*>)([\s\S]*?)<\/script>/gi, (_, tag, inside) => { if (!/type\s*=\s*["']?application\/json/i.test(tag)) code.push(inside); return tag; })
+    .replace(/<style\b[^>]*>([\s\S]*?)<\/style>/gi, (_, inside) => { css.push(inside); return ""; });
+  const no = (text, pattern, what) => { const m = pattern.exec(text); if (m) found.push(`${what}: ${short(m[0].trim())}`); };
+  no(page, /<(?:link|base|iframe|frame|object|embed)\b[^>]*>|<meta\b[^>]*http-equiv[^>]*>/i, "it isn't self-contained");
+  no(page, /<[^>]*\s(?:src|srcset|poster|action|formaction|xlink:href)\s*=\s*(?!["']?(?:data:|#)|""|''|[\s>])[^\s>]+/i, "it isn't self-contained");
+  no(page, /<a\b[^>]*\shref\s*=\s*(?!["']?(?:https?:|mailto:|#|credits\.txt["'\s>]))[^\s>]+/i, "it links to a file that won't be there");
+  no(`${css.join("\n")}\n${page}`, /@import\b[^;]*|url\(\s*(?!["']?(?:data:|#))[^)]*\)/i, "it isn't self-contained");
+  no(code.join("\n"), /\b(?:fetch|importScripts|import)\s*\([^)]*|\bnew\s+(?:XMLHttpRequest|WebSocket|EventSource|Worker|SharedWorker)\b|\bsendBeacon\b|^\s*import\s.*/m, "it isn't self-contained");
+  no(code.join("\n"), /\b(?:localStorage|sessionStorage|indexedDB)\b|\bdocument\.cookie\b/, "it can't save anything in the browser there");
+  const blocked = "the rules for examples block this. Tell Guides if the guide needs it";
+  no(page, /<[^>]*\s(?:target\s*=\s*["']?_blank|download(?=[\s=>]))[^>]*>/i, blocked);
+  no(code.join("\n"), /\bnavigator\.clipboard\b|\bwindow\.(?:open|print)\s*\(|\.download\s*=|(?:^|[^.\w])(?:alert|confirm|prompt)\s*\(/m, blocked);
+  return found;
+}
+
 export function checkGuide(g, { config, stage, films }) {
   const { limits, pictures } = config, problems = [...g.problems], notes = [], add = (what) => problems.push(what);
   const differs = (kind, what) => { const why = config.accepted?.[g.id]?.[kind]; why ? notes.includes(`accepted, ${kind}: ${why}`) || notes.push(`accepted, ${kind}: ${why}`) : add(what); };
@@ -29,6 +47,8 @@ export function checkGuide(g, { config, stage, films }) {
   for (const k of need) if (!f[k]) add(`guide.md: “${k}:” is missing or empty`);
   for (const [k, most] of Object.entries(limits.characters)) if (f[k]?.length > most) add(`guide.md line ${g.at[k] + 1}: “${k}” has ${f[k].length} characters. The most is ${most}`);
   for (const k of config.mustSay[f.number] ?? []) if (!f[k] || /^no\.?$/i.test(f[k])) add(`guide.md: “${k}:” is missing. ${f.number} has to say this plainly on its page`);
+  // Only some films show a real run. In the others the chat was written, and the page has to say so
+  if (!original && f.simulated && !config.recordedRuns.includes(f.number) && !/\bchat\b[^.]*\b(written|wrote)\b/i.test(f.simulated)) (stage === "words" ? notes : problems).push(`guide.md line ${g.at.simulated + 1}: “simulated” has to say that the chat is an example we wrote. Only ${config.recordedRuns.join(" and ")} show a real run`);
   const [one, two] = g.promise.map(flat);
   for (const k of ["promise 1", "promise 2"]) if (/promise\s*\d?\s*:/i.test(f[k] ?? "")) add(`guide.md line ${g.at[k] + 1}: both promise lines are on one line. Put “promise 1:” and “promise 2:” on lines of their own`);
   if (one && two && (one.includes(two) || two.includes(one))) add("guide.md: the two promise lines repeat each other");
@@ -36,7 +56,8 @@ export function checkGuide(g, { config, stage, films }) {
   if (f.number && !/^S\d\d$/.test(f.number)) add(`guide.md: “${f.number}” isn't a number like S01`);
   if (!["draft", "ready", "coming soon"].includes(g.status)) add(`guide.md: “${g.status}” isn't a status. Use draft or ready`);
   if (soon && !original) add("guide.md: a new guide is draft or ready. Only the first four may say “coming soon”");
-  if (g.example && !/^https:\/\/\S+$/.test(g.example)) add("guide.md: “example” is an https link, or empty until there is one");
+  const ours = `/examples/${g.id}/`;   // where the site itself serves the guide's example/
+  if (g.example && g.example !== ours && !/^https:\/\/\S+$/.test(g.example)) add(`guide.md: “example” is an https link or ${ours}, or empty until there is one`);
   if (soon) return done();
   const [least, most] = limits.steps, all = [...g.steps, ...(g.check ? [g.check] : [])], parts = all.flatMap((s) => s.body);
   if (g.steps.length < least || g.steps.length > most) add(`guide.md: ${g.steps.length} steps before “${CHECK}”. It takes ${least} to ${most}`);
@@ -176,6 +197,18 @@ export function checkGuide(g, { config, stage, films }) {
   if (films && fs.existsSync(film(".vtt"))) texts.push([`${g.id}.vtt`, fs.readFileSync(film(".vtt"), "utf8")]);
   if (g.messages && there(g.messages, "the messages file")) texts.push([g.messages, fs.readFileSync(at(g.messages), "utf8")]);
 
+  // ---- the working example: one page and its credits. It arrives beside the guide's folder, and the site keeps it inside
+  const shelf = path.join(g.folder, stage === "delivery" ? "../example" : "example"), examples = fs.existsSync(shelf) ? fs.readdirSync(shelf).filter((f) => (stage === "delivery" ? f.endsWith(".html") : f !== "credits.txt")) : [];
+  if (examples.length > 1 || (examples.length && stage === "site" && examples[0] !== "index.html")) add(`example/: it holds ${examples.join(", ")}. A working example is one page`);
+  else if (examples.length) {
+    const html = fs.readFileSync(path.join(shelf, examples[0]), "utf8"), credits = path.join(shelf, "credits.txt");
+    size(path.join(shelf, examples[0]), limits.megabytes.example, `example/${examples[0]}`);
+    for (const p of exampleProblems(html)) add(`example/${examples[0]}: ${p}`);
+    if (!fs.existsSync(credits)) add("example/credits.txt: missing (who made what the example shows)"); else texts.push(["example/credits.txt", fs.readFileSync(credits, "utf8")]);
+    texts.push([`example/${examples[0]}`, html]);
+    if (stage === "site" && g.example !== ours) add(`guide.md: “example” is ${ours}, since the site serves example/ itself`);
+  } else if (g.example === ours) add("example/index.html: missing (the working example)");
+
   // ---- what must never go out
   for (const [name, text] of texts) if (KEY.test(text)) add(`${name}: it holds something that looks like a password or key`);
   const list = path.join(g.folder, "../permissions/private-names.txt");
@@ -183,7 +216,7 @@ export function checkGuide(g, { config, stage, films }) {
     const name = line.trim().replace(/\s+/g, " ").toLowerCase();
     if (name.length > 1) for (const where of new Set(texts.filter(([, t]) => ` ${t.toLowerCase().replace(/[^\p{L}\p{N}@.'’-]+/gu, " ")} `.includes(` ${name} `)).map(([w]) => w))) add(`${where}: it holds the private name on line ${i + 1} of permissions/private-names.txt`);
   });
-  const known = new Set(["guide.md", "film.json", g.pdf, g.starter, g.messages, g.answer, ...g.agents.map((a) => `agents/${a}`)]), mine = stage === "site" ? /^pictures\// : /^(film|screens)\//;
+  const known = new Set(["guide.md", "film.json", g.pdf, g.starter, g.messages, g.answer, ...g.agents.map((a) => `agents/${a}`)]), mine = stage === "site" ? /^(pictures\/|example\/)/ : /^(film|screens)\//;
   for (const e of fs.readdirSync(g.folder, { recursive: true, withFileTypes: true })) {
     const name = path.relative(g.folder, path.join(e.parentPath, e.name)).split(path.sep).join("/");
     if (!e.isDirectory() && !known.has(name) && !mine.test(name)) add(`${name}: guide.md doesn't mention this file. Name it there or take it out`);

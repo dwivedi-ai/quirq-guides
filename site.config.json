@@ -11,10 +11,11 @@
   "limits": {
     "characters": { "title": 44, "card": 115, "row": 75, "promise 1": 115, "promise 2": 115, "step name": 24, "caption line": 44 },
     "steps": [3, 6],
-    "megabytes": { "film": 50, "pdf": 5, "starter": 20, "poster": 0.4, "picture": 0.4 },
+    "megabytes": { "film": 50, "pdf": 5, "starter": 20, "example": 2, "poster": 0.4, "picture": 0.4 },
     "captionLines": 2
   },
   "ownFiles": { "on": true, "terms": "Made by Quirq. Free to use, change and share." },
+  "recordedRuns": ["S14", "S16"],
   "madeInTheRun": { "S05": ["submission.zip"] },
   "mustSay": { "S04": ["made up"], "S06": ["limit"], "S17": ["made up"] },
   "pictures": { "screen": [3200, 1800], "full": 2200, "card": [1504, 904], "thumb": [480, 272], "step": [1296, 400, 800], "check": [988, 420, 480] },

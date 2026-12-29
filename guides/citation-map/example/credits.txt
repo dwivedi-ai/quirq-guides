@@ -1,0 +1,27 @@
+Credits for the citation map
+
+The map shows cropped and marked pictures of pages from these papers, and quotes short passages from them.
+
+Quantifying the Impact of Land Cover Composition on Intra-Urban Air Temperature Variations at a Mid-Latitude City
+Yan H, Fan S, Guo C, Hu J, Dong L (2014), PLOS ONE
+https://doi.org/10.1371/journal.pone.0102124
+CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+
+Cooling effect of urban forests on the urban heat island in Seoul, South Korea
+Hwang B, Sou H-D, Oh J-H, Park C-R (2023), PLOS ONE
+https://doi.org/10.1371/journal.pone.0288774
+CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+
+The tree cover and temperature disparity in US urbanized areas: Quantifying the association with income across 5,723 communities
+McDonald RI, Biswas T, Sachar C, Housman I, Boucher TM, Balk D, Nowak D, Spotswood E, Stanley CK, Leyk S (2021), PLOS ONE
+https://doi.org/10.1371/journal.pone.0249715
+CC0, https://creativecommons.org/publicdomain/zero/1.0/
+
+Integrated effects of land cover, topography, urban morphology, and PM2.5 on land surface temperature
+Ma S, Xu H, Xin R, Huang L, Hou Y, Wang J, Yang X (2026), PLOS One
+https://doi.org/10.1371/journal.pone.0344297
+CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+
+The authors and PLOS did not make, check or recommend this map.
+
+Font: Geist. Copyright 2024 The Geist Project Authors, https://github.com/vercel/geist-font, SIL Open Font License 1.1. The licence is printed inside citation-map.html.

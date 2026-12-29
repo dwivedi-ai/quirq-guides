@@ -75,7 +75,7 @@ promise 1: ${lines[number]}
 promise 2: This is a stand-in, made to test the page.
 search: ${id.replaceAll("-", " ")}
 card picture: A borrowed picture.
-simulated: ${k % 3 ? "nothing" : "The side-by-side window was made for the video. Both clicks happened at once and the app picked the winner."}${(config.mustSay[number] ?? []).map((k) => `\n${k}: This line stands in for the real one.`).join("")}
+simulated: ${config.recordedRuns.includes(number) ? "no" : `${k % 3 ? "" : "The side-by-side window was made for the video. "}The chat shown in this guide is a written example, and your own agents will word things differently.`}${(config.mustSay[number] ?? []).map((k) => `\n${k}: This line stands in for the real one.`).join("")}
 example: ${linked ? "https://example.com/" : ""}
 answer key: ${key ? `${id}-answer-key.csv` : ""}
 agents: planner.txt, builder.txt, breaker.txt

@@ -293,6 +293,7 @@ for (const g of guides) {
   if (!g.ready) continue;
   put(`guides/${g.id}/index.html`, guide(g));
   for (const f of [g.pdf, g.starter, g.messages, g.answer].filter(Boolean)) download(g, f, (to) => published.has(f) ? put(to, published.get(f)) : copy(path.join(g.folder, f), to));
+  if (!g.example.startsWith("https:") && g.example) for (const f of ["index.html", "credits.txt"]) copy(path.join(g.folder, "example", f), `examples/${g.id}/${f}`);
   for (const a of g.agents) if (a.file) download(g, a.file, (to) => copy(path.join(g.folder, "agents", a.file), to));
 }
 console.log(`${path.relative(root, dist)}/ built, ${guides.filter((g) => g.ready).length} of ${guides.length} guides ready, films at ${films}/`);

@@ -8,7 +8,7 @@ promise 1: A map showing which sources your papers share, what to read first and
 promise 2: An updated map after adding a new paper, showing what changed and what to read first, checked against the PDFs.
 search: citation map bibliography references shared sources research papers PDF verification reading order literature review
 simulated: no
-example:
+example: /examples/citation-map/
 answer key: citation-map-answer-key.csv
 agents: mapper.txt, checker.txt
 status: ready

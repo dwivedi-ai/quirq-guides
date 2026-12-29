@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Placement job board</title>
+<style>
+  :root {
+    --bg: #F7F7F5; --panel: #FFFFFF; --ink: #1A1A1A; --quiet: #5F5F5F;
+    --line: #E3E3E0; --green: #3F7D0F;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 15px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    overflow-wrap: anywhere;
+  }
+  h1, h2, h3, p, ul, dl, dd { margin: 0; padding: 0; }
+  ul { list-style: none; }
+  button, input, select { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0;
+    overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+  .page { max-width: 1240px; margin: 0 auto; padding: 14px 16px 20px; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+
+  /* Filters */
+  .filters { padding: 9px 14px; margin-bottom: 12px; }
+  .fields { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
+  .field { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .field label { font-weight: 600; white-space: nowrap; }
+  .field input, .field select {
+    height: 40px; min-width: 0; padding: 0 10px; background: var(--panel);
+    border: 1px solid #8A8A86; border-radius: 6px;
+  }
+  .field select { width: 236px; }
+  .field input { width: 76px; }
+  .field [aria-invalid="true"] { border: 2px solid var(--ink); }
+  .clear {
+    height: 40px; padding: 0 16px; margin-left: auto; cursor: pointer;
+    background: var(--panel); border: 1px solid #8A8A86; border-radius: 6px;
+  }
+  .clear:hover { background: var(--bg); }
+  .problem { margin-top: 6px; font-weight: 600; }
+
+  /* Board */
+  .board { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 12px; align-items: start; }
+  .list { overflow: hidden; }
+  .group-title {
+    padding: 7px 14px; font-size: 15px; font-weight: 600; color: var(--quiet);
+    background: var(--bg); border-bottom: 1px solid var(--line);
+  }
+  .group + .group .group-title { border-top: 1px solid var(--line); }
+  .group li + li { border-top: 1px solid var(--line); }
+  .job {
+    display: block; width: 100%; padding: 8px 12px 8px 10px; text-align: left; cursor: pointer;
+    background: var(--panel); border: 0; border-left: 4px solid transparent; overflow-wrap: anywhere;
+  }
+  .job:hover { background: var(--bg); }
+  .job:focus-visible { outline-offset: -3px; }
+  .job[aria-current="true"] { border-left-color: var(--green); background: var(--bg); }
+  .job span { display: block; }
+  .job .role { font-weight: 600; }
+  .job[aria-current="true"] .role { color: var(--green); }
+  .job .quiet, .quiet { color: var(--quiet); }
+  .job .verdict { font-weight: 600; }
+
+  /* Detail */
+  .detail { padding: 14px 18px; }
+  .detail h2 { font-size: 20px; line-height: 1.25; }
+  .detail h2:focus { outline: none; }
+  .back {
+    display: none; min-height: 40px; margin-bottom: 10px; padding: 0 14px; cursor: pointer;
+    background: var(--panel); border: 1px solid #8A8A86; border-radius: 6px;
+  }
+  .facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px 20px; margin-top: 8px; }
+  .facts div { display: flex; gap: 8px; min-width: 0; }
+  .facts dt { flex: 0 0 76px; color: var(--quiet); }
+  .facts dd { min-width: 0; }
+  .outcome { margin-top: 10px; padding: 7px 12px; font-weight: 600; background: var(--bg); border-left: 4px solid var(--quiet); }
+  .good { color: var(--green); }
+  .outcome.good { border-left-color: var(--green); }
+  .detail h3 { margin-top: 12px; padding-bottom: 4px; font-size: 15px; border-bottom: 1px solid var(--line); }
+  .clause {
+    display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: 0 14px;
+    padding: 6px 0; border-bottom: 1px solid var(--line);
+  }
+  .clause:last-child { border-bottom: 0; padding-bottom: 0; }
+  .clause .name { font-weight: 600; }
+  .clause .result { font-weight: 600; }
+
+  @media (max-width: 1000px) {
+    .board { grid-template-columns: 290px minmax(0, 1fr); }
+    .fields { gap: 10px 14px; }
+  }
+  @media (max-width: 849.98px) {
+    .board { grid-template-columns: minmax(0, 1fr); }
+    .back { display: inline-block; }
+  }
+  @media (max-width: 849.98px) {
+    .fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; align-items: end; gap: 10px 12px; }
+    .field { flex-direction: column; align-items: stretch; gap: 3px; }
+    .field label { white-space: normal; }
+    .field.wide { grid-column: 1 / -1; }
+    .field input, .field select { width: 100%; font-size: 16px; }
+    .clear { margin-left: 0; }
+  }
+  @media (max-width: 480px) {
+    .page { padding: 10px 10px 16px; }
+    .detail { padding: 12px 14px; }
+    .facts { grid-template-columns: minmax(0, 1fr); }
+    .clause { grid-template-columns: minmax(0, 1fr); }
+    .clause .label { display: flex; flex-wrap: wrap; gap: 0 10px; }
+  }
+</style>
+</head>
+<body>
+<main class="page">
+  <h1 class="sr-only">Placement job board</h1>
+
+  <form class="panel filters" id="filters" autocomplete="off" aria-label="Filter jobs">
+    <div class="fields">
+      <div class="field wide">
+        <label for="f-branch">Branch</label>
+        <select id="f-branch" autocomplete="off"><option value="">Any</option></select>
+      </div>
+      <div class="field">
+        <label for="f-year">Graduation year</label>
+        <input id="f-year" type="text" inputmode="numeric" maxlength="4" autocomplete="off" aria-describedby="problem">
+      </div>
+      <div class="field">
+        <label for="f-gpa">GPA</label>
+        <input id="f-gpa" type="text" inputmode="decimal" autocomplete="off" aria-describedby="problem">
+      </div>
+      <button class="clear" id="clear" type="button">Clear</button>
+    </div>
+    <p class="problem" id="problem" role="status" hidden></p>
+  </form>
+
+  <div class="board">
+    <nav class="panel list" id="list" aria-label="Jobs"></nav>
+    <section class="panel detail" id="detail" aria-labelledby="detail-title"></section>
+  </div>
+  <p class="sr-only" id="announce" role="status"></p>
+</main>
+
+<script type="application/json" id="placements-data">
+{
+  "student": {
+    "branch": "Civil Engineering",
+    "graduation_year": 2028,
+    "gpa": 3.20
+  },
+  "jobs": [
+    {
+      "reference": "HRB-1407",
+      "employer": "Halden Reach Bridges",
+      "role": "Bridge Inspection Intern",
+      "place": "Springfield, Illinois",
+      "source": "notice-1.pdf",
+      "pay": "$24 an hour",
+      "conditions": {
+        "branch": {
+          "allowed": ["Civil Engineering"],
+          "quote": "Branch of study: Civil Engineering only.",
+          "line": 9
+        },
+        "graduation_year": {
+          "allowed": [2027, 2028],
+          "quote": "Graduation year: 2027 or 2028.",
+          "line": 10
+        },
+        "gpa": {
+          "rule": "at least",
+          "value": 3.20,
+          "quote": "GPA: 3.20 or higher, on a 4.0 scale.",
+          "line": 11
+        }
+      },
+      "deadline": {
+        "date": "2027-03-19",
+        "time": "17:00",
+        "time_zone": "Central Time",
+        "source": "correction.pdf",
+        "quote": "New deadline: Friday 19 March 2027, 5:00 p.m., Central Time, which is one week earlier.",
+        "line": 5
+      },
+      "earlier_deadlines": [
+        {
+          "date": "2027-03-26",
+          "source": "notice-1.pdf",
+          "quote": "Application deadline: Friday 26 March 2027, 5:00 p.m., Central Time.",
+          "line": 12
+        }
+      ],
+      "qualifies": true,
+      "ruled_out_by": []
+    },
+    {
+      "reference": "CW-1182",
+      "employer": "Corvane Water",
+      "role": "Field Data Intern",
+      "place": "Peoria, Illinois and Dayton, Ohio",
+      "source": "notice-2.pdf",
+      "pay": "$22 an hour",
+      "conditions": {
+        "branch": {
+          "allowed": ["Civil Engineering", "Environmental Engineering", "Chemical Engineering"],
+          "quote": "Applicants must be in the Civil Engineering, Environmental Engineering or Chemical Engineering branch.",
+          "line": 6
+        },
+        "graduation_year": {
+          "allowed": [2028, 2029],
+          "quote": "Applicants must be graduating in 2028 or 2029.",
+          "line": 7
+        },
+        "gpa": {
+          "rule": "at least",
+          "value": 3.00,
+          "quote": "Applicants must hold a GPA of 3.00 or higher, on a 4.0 scale.",
+          "line": 8
+        }
+      },
+      "deadline": {
+        "date": "2027-03-29",
+        "time": "23:59",
+        "time_zone": null,
+        "source": "notice-2.pdf",
+        "quote": "Applications close on Monday 29 March 2027, 11:59 p.m.",
+        "line": 10
+      },
+      "earlier_deadlines": [],
+      "qualifies": true,
+      "ruled_out_by": []
+    },
+    {
+      "reference": "PS-0290",
+      "employer": "Pellworth Structures",
+      "role": "Graduate Structural Engineer",
+      "place": "Denver, Colorado",
+      "source": "notice-3.pdf",
+      "pay": "$71,000 a year",
+      "conditions": {
+        "branch": {
+          "allowed": ["Civil Engineering"],
+          "quote": "Required branch: Civil Engineering only.",
+          "line": 6
+        },
+        "graduation_year": {
+          "allowed": [2027],
+          "quote": "Required graduation year: 2027 only.",
+          "line": 7
+        },
+        "gpa": {
+          "rule": "at least",
+          "value": 3.00,
+          "quote": "Required GPA: 3.00 or higher, on a 4.0 scale.",
+          "line": 8
+        }
+      },
+      "deadline": {
+        "date": "2027-04-09",
+        "time": "17:00",
+        "time_zone": "Mountain Time",
+        "source": "notice-3.pdf",
+        "quote": "The application deadline is Friday 9 April 2027, 5:00 p.m., Mountain Time.",
+        "line": 10
+      },
+      "earlier_deadlines": [],
+      "qualifies": false,
+      "ruled_out_by": ["graduation_year"]
+    },
+    {
+      "reference": "LE-0316",
+      "employer": "Lumenfold Energy",
+      "role": "Substation Design Intern",
+      "place": "Columbus, Ohio",
+      "source": "notice-4.pdf",
+      "pay": null,
+      "conditions": {
+        "branch": {
+          "allowed": ["Electrical Engineering", "Mechanical Engineering"],
+          "quote": "Applicants must be in the Electrical Engineering or Mechanical Engineering branch.",
+          "line": 7
+        },
+        "graduation_year": {
+          "allowed": [2028],
+          "quote": "Applicants must be graduating in 2028 only.",
+          "line": 8
+        },
+        "gpa": {
+          "rule": "at least",
+          "value": 2.75,
+          "quote": "Applicants must have a GPA of 2.75 or higher, on a 4.0 scale.",
+          "line": 9
+        }
+      },
+      "deadline": {
+        "date": "2027-04-14",
+        "time": "12:00",
+        "time_zone": "Eastern Time",
+        "source": "notice-4.pdf",
+        "quote": "The deadline for applications is Wednesday 14 April 2027, 12:00 noon, Eastern Time.",
+        "line": 11
+      },
+      "earlier_deadlines": [],
+      "qualifies": false,
+      "ruled_out_by": ["branch"]
+    },
+    {
+      "reference": "BT-0921",
+      "employer": "Brackwell Transit",
+      "role": "Transport Planning Trainee",
+      "place": "Chicago, Illinois",
+      "source": "notice-5.pdf",
+      "pay": "$25 an hour",
+      "conditions": {
+        "branch": {
+          "allowed": ["Civil Engineering", "Electrical Engineering", "Environmental Engineering"],
+          "quote": "Eligible branch: Civil Engineering, Electrical Engineering or Environmental Engineering.",
+          "line": 8
+        },
+        "graduation_year": {
+          "allowed": [2028],
+          "quote": "Graduation year: 2028 only.",
+          "line": 9
+        },
+        "gpa": {
+          "rule": "above",
+          "value": 3.20,
+          "quote": "GPA: above 3.20, on a 4.0 scale.",
+          "line": 10
+        }
+      },
+      "deadline": {
+        "date": "2027-04-30",
+        "time": "23:59",
+        "time_zone": "Central Time",
+        "source": "notice-5.pdf",
+        "quote": "The deadline for applications is Friday 30 April 2027, 11:59 p.m., Central Time.",
+        "line": 12
+      },
+      "earlier_deadlines": [],
+      "qualifies": false,
+      "ruled_out_by": ["gpa"]
+    }
+  ]
+}
+</script>
+
+<!-- Calculation only: no page elements are read or changed in this block. -->
+<script id="eligibility-logic">
+"use strict";
+var CONDITION_KEYS = ["branch", "graduation_year", "gpa"];
+
+// Reads a plain decimal ("3.20", 3.2, "3.") as whole-number digits plus a count of
+// decimal places. Returns null when it is not a plain, non-negative decimal.
+function parseDecimal(value) {
+  if (value === null || value === undefined) return null;
+  var m = /^(\d*)(?:\.(\d*))?$/.exec(String(value).trim());
+  if (!m) return null;
+  var whole = m[1], part = m[2] || "";
+  if (whole === "" && part === "") return null;
+  return { units: BigInt(whole + part), places: part.length };
+}
+
+// Exact comparison of two parsed decimals: -1, 0 or 1.
+function compareDecimals(a, b) {
+  var places = Math.max(a.places, b.places);
+  var x = a.units * 10n ** BigInt(places - a.places);
+  var y = b.units * 10n ** BigInt(places - b.places);
+  return x < y ? -1 : x > y ? 1 : 0;
+}
+
+function parseYear(value) {
+  if (value === null || value === undefined) return null;
+  var text = String(value).trim();
+  return /^\d{4}$/.test(text) ? Number(text) : null;
+}
+
+function meetsBranch(branch, condition) {
+  return condition.allowed.indexOf(branch) !== -1;
+}
+
+function meetsYear(year, condition) {
+  return condition.allowed.indexOf(year) !== -1;
+}
+
+function meetsGpa(gpa, condition) {
+  var order = compareDecimals(gpa, parseDecimal(condition.value));
+  if (condition.rule === "at least") return order >= 0;
+  if (condition.rule === "above") return order > 0;
+  throw new Error("Unknown GPA rule: " + condition.rule);
+}
+
+// person: { branch, graduation_year, gpa }. A blank or unreadable value is not checked.
+// qualifies: true when all three conditions are met, false when any one is not met,
+// null when nothing rules the job out but some values are still missing.
+function evaluateJob(person, conditions) {
+  var branch = person.branch ? String(person.branch).trim() : "";
+  var year = parseYear(person.graduation_year);
+  var gpa = parseDecimal(person.gpa);
+  var checks = {
+    branch: branch === "" ? null : meetsBranch(branch, conditions.branch),
+    graduation_year: year === null ? null : meetsYear(year, conditions.graduation_year),
+    gpa: gpa === null ? null : meetsGpa(gpa, conditions.gpa)
+  };
+  var ruledOutBy = CONDITION_KEYS.filter(function (k) { return checks[k] === false; });
+  var notChecked = CONDITION_KEYS.filter(function (k) { return checks[k] === null; });
+  return {
+    qualifies: ruledOutBy.length ? false : notChecked.length ? null : true,
+    ruled_out_by: ruledOutBy,
+    not_checked: notChecked,
+    checks: checks
+  };
+}
+</script>
+
+<script id="page-code">
+"use strict";
+(function () {
+  var data = JSON.parse(document.getElementById("placements-data").textContent);
+  var jobs = data.jobs;
+  var LABELS = { branch: "Branch", graduation_year: "Graduation year", gpa: "GPA" };
+  var WORDS = { branch: "branch", graduation_year: "graduation year", gpa: "GPA" };
+  var MONTHS = ["January", "February", "March", "April", "May", "June", "July",
+    "August", "September", "October", "November", "December"];
+
+  var form = document.getElementById("filters");
+  var branchEl = document.getElementById("f-branch");
+  var yearEl = document.getElementById("f-year");
+  var gpaEl = document.getElementById("f-gpa");
+  var problemEl = document.getElementById("problem");
+  var listEl = document.getElementById("list");
+  var detailEl = document.getElementById("detail");
+  var announceEl = document.getElementById("announce");
+  var selected = 0;
+  var yearLeft = false, pointerDown = false;
+
+  function el(tag, className, text) {
+    var node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+  function joinWords(keys) {
+    var words = keys.map(function (k) { return WORDS[k]; });
+    if (words.length < 2) return words.join("");
+    return words.slice(0, -1).join(", ") + " and " + words[words.length - 1];
+  }
+  function showDate(iso) {
+    var p = iso.split("-");
+    return Number(p[2]) + " " + MONTHS[Number(p[1]) - 1] + " " + p[0];
+  }
+  function showPlace(line) {
+    return typeof line === "number" ? "line " + line : String(line);
+  }
+
+  // Branch choices come from the notices and the student record in the data.
+  function fillBranches() {
+    var names = [data.student.branch];
+    jobs.forEach(function (job) { names = names.concat(job.conditions.branch.allowed); });
+    names.filter(function (n, i) { return names.indexOf(n) === i; }).sort().forEach(function (n) {
+      var option = el("option", "", n);
+      option.value = n;
+      branchEl.appendChild(option);
+    });
+    var other = el("option", "", "Another branch");
+    other.value = "Another branch";
+    branchEl.appendChild(other);
+  }
+
+  function gpaIsUsable(text) {
+    var gpa = parseDecimal(text);
+    return gpa !== null && compareDecimals(gpa, parseDecimal("4.0")) <= 0;
+  }
+  function readPerson() {
+    return {
+      branch: branchEl.value,
+      graduation_year: yearEl.value,
+      gpa: gpaIsUsable(gpaEl.value) ? gpaEl.value : ""
+    };
+  }
+
+  // A year still being typed is left alone until the reader leaves the field.
+  function showProblems() {
+    var yearText = yearEl.value.trim(), gpaText = gpaEl.value.trim();
+    var yearBad = yearText !== "" && parseYear(yearText) === null &&
+      (yearLeft || /\D/.test(yearText));
+    var gpaBad = gpaText !== "" && gpaText !== "." && !gpaIsUsable(gpaText);
+    var messages = [];
+    if (yearBad) messages.push("Graduation year needs four digits, so it is not being checked.");
+    if (gpaBad) messages.push("GPA needs to be a number from 0 to 4.0, so it is not being checked.");
+    yearEl.setAttribute("aria-invalid", String(yearBad));
+    gpaEl.setAttribute("aria-invalid", String(gpaBad));
+    var text = messages.join(" ");
+    if (problemEl.textContent !== text) problemEl.textContent = text;
+    problemEl.hidden = !messages.length;
+  }
+
+  function jobButton(job, index, result) {
+    var button = el("button", "job");
+    button.type = "button";
+    button.setAttribute("data-index", index);
+    button.setAttribute("aria-current", String(index === selected));
+    button.appendChild(el("span", "role", job.role));
+    button.appendChild(el("span", "", job.employer));
+    button.appendChild(el("span", "quiet", "Deadline " + showDate(job.deadline.date)));
+    if (result.ruled_out_by.length) {
+      button.appendChild(el("span", "verdict", "Ruled out by " + joinWords(result.ruled_out_by)));
+    }
+    button.addEventListener("click", function () { choose(index); });
+    return button;
+  }
+
+  function renderList(results) {
+    var anyChecked = results.some(function (r) { return r.not_checked.length < 3; });
+    var complete = results.every(function (r) { return r.not_checked.length === 0; });
+    var fits = [], out = [];
+    results.forEach(function (r, i) { (r.ruled_out_by.length ? out : fits).push(i); });
+    var groups = anyChecked
+      ? [[complete ? "Qualifies" : "Fits so far", fits, true], ["Ruled out", out, false]]
+      : [["All jobs", fits, false]];
+    listEl.textContent = "";
+    groups.forEach(function (g) {
+      if (!g[1].length && !g[2]) return;
+      var group = el("div", "group");
+      group.appendChild(el("h2", "group-title" + (g[2] ? " good" : ""), g[0]));
+      if (!g[1].length) {
+        var none = el("p", "quiet", "No job fits these details.");
+        none.style.padding = "8px 14px";
+        group.appendChild(none);
+      }
+      var ul = el("ul");
+      g[1].forEach(function (i) {
+        var li = el("li");
+        li.appendChild(jobButton(jobs[i], i, results[i]));
+        ul.appendChild(li);
+      });
+      if (g[1].length) group.appendChild(ul);
+      listEl.appendChild(group);
+    });
+    return anyChecked ? fits.length + " of " + jobs.length + " jobs fit, " + out.length + " ruled out." : "Showing all jobs.";
+  }
+
+  function fact(name, value) {
+    var row = el("div");
+    row.appendChild(el("dt", "", name));
+    row.appendChild(el("dd", "", value === null ? "Not stated" : value));
+    return row;
+  }
+  function clause(name, result, good, quote, line, source, extra) {
+    var row = el("div", "clause");
+    var label = el("div", "label");
+    label.appendChild(el("div", "name", name));
+    if (result) label.appendChild(el("div", good === null ? "quiet" : "result" + (good ? " good" : ""), result));
+    row.appendChild(label);
+    var body = el("div");
+    body.appendChild(el("div", "", "“" + quote + "”"));
+    if (extra) body.appendChild(el("div", "", extra));
+    body.appendChild(el("div", "quiet", source + ", " + showPlace(line)));
+    row.appendChild(body);
+    return row;
+  }
+
+  function outcomeText(result) {
+    if (result.ruled_out_by.length) return "Ruled out by " + joinWords(result.ruled_out_by);
+    if (result.qualifies) return "Qualifies: all three conditions are met";
+    if (result.not_checked.length === 3) return "Enter branch, graduation year and GPA above to check this job";
+    return "Fits so far. Still to enter: " + joinWords(result.not_checked);
+  }
+
+  function renderDetail(result) {
+    var job = jobs[selected];
+    detailEl.textContent = "";
+
+    var back = el("button", "back", "Back to the job list");
+    back.type = "button";
+    back.addEventListener("click", function () {
+      var current = listEl.querySelector('[aria-current="true"]');
+      scrollToTopOf(listEl);
+      if (current) current.focus({ preventScroll: true });
+    });
+    detailEl.appendChild(back);
+
+    var title = el("h2", "", job.role);
+    title.id = "detail-title";
+    title.tabIndex = -1;
+    detailEl.appendChild(title);
+
+    var facts = el("dl", "facts");
+    facts.appendChild(fact("Employer", job.employer));
+    facts.appendChild(fact("Pay", job.pay));
+    facts.appendChild(fact("Place", job.place));
+    facts.appendChild(fact("Reference", job.reference));
+    facts.appendChild(fact("Notice", job.source));
+    detailEl.appendChild(facts);
+
+    var good = !result.ruled_out_by.length && result.not_checked.length < 3;
+    detailEl.appendChild(el("p", "outcome" + (good ? " good" : ""), outcomeText(result)));
+
+    detailEl.appendChild(el("h3", "", "Conditions"));
+    var conditions = el("div");
+    CONDITION_KEYS.forEach(function (key) {
+      var c = job.conditions[key], check = result.checks[key];
+      conditions.appendChild(clause(LABELS[key],
+        check === null ? "Not checked" : check ? "Met" : "Not met",
+        check, c.quote, c.line, job.source));
+    });
+    detailEl.appendChild(conditions);
+
+    detailEl.appendChild(el("h3", "", job.earlier_deadlines.length ? "Deadlines" : "Deadline"));
+    var deadlines = el("div");
+    var d = job.deadline;
+    deadlines.appendChild(clause(showDate(d.date), job.earlier_deadlines.length ? "Current" : "", true,
+      d.quote, d.line, d.source, "Time zone: " + (d.time_zone === null ? "not stated" : d.time_zone)));
+    job.earlier_deadlines.forEach(function (e) {
+      deadlines.appendChild(clause(showDate(e.date), "Replaced", null, e.quote, e.line, e.source));
+    });
+    detailEl.appendChild(deadlines);
+  }
+
+  function evaluateAll() {
+    var person = readPerson();
+    return jobs.map(function (job) { return evaluateJob(person, job.conditions); });
+  }
+  function refresh() {
+    var results = evaluateAll();
+    var summary = renderList(results);
+    renderDetail(results[selected]);
+    return summary;
+  }
+
+  function scrollToTopOf(node) {
+    window.scrollTo(0, node.getBoundingClientRect().top + window.pageYOffset - 8);
+  }
+  function choose(index) {
+    selected = index;
+    Array.prototype.forEach.call(listEl.querySelectorAll(".job"), function (b) {
+      b.setAttribute("aria-current", String(Number(b.getAttribute("data-index")) === selected));
+    });
+    renderDetail(evaluateAll()[selected]);
+    // When the panels are stacked the open job sits below the list, so go to it.
+    if (window.matchMedia("(max-width: 849.98px)").matches) {
+      scrollToTopOf(detailEl);
+      document.getElementById("detail-title").focus({ preventScroll: true });
+    }
+  }
+
+  function onFilter() {
+    showProblems();
+    announceEl.textContent = refresh();
+  }
+  function clearFilters() {
+    branchEl.value = "";
+    yearEl.value = "";
+    gpaEl.value = "";
+  }
+
+  fillBranches();
+  clearFilters();
+  branchEl.addEventListener("change", onFilter);
+  yearEl.addEventListener("input", function () { yearLeft = false; onFilter(); });
+  gpaEl.addEventListener("input", onFilter);
+  // Leaving the year by pressing a job must not move that job mid-press, so the
+  // message waits until the press is over.
+  window.addEventListener("pointerdown", function () { pointerDown = true; }, true);
+  ["pointerup", "pointercancel"].forEach(function (name) {
+    window.addEventListener(name, function () {
+      pointerDown = false;
+      setTimeout(showProblems, 50);
+    }, true);
+  });
+  yearEl.addEventListener("blur", function () {
+    yearLeft = true;
+    if (!pointerDown) showProblems();
+  });
+  form.addEventListener("submit", function (event) { event.preventDefault(); });
+  document.getElementById("clear").addEventListener("click", function () {
+    clearFilters();
+    onFilter();
+    branchEl.focus();
+  });
+  refresh();
+})();
+</script>
+</body>
+</html>

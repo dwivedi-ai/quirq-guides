@@ -4,7 +4,7 @@ import { execFile, execFileSync, spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { promisify } from "node:util";
-import { checkGuide } from "../src/check-guide.mjs";
+import { checkGuide, exampleProblems } from "../src/check-guide.mjs";
 import { readGuide } from "../src/read-guide.mjs";
 import { film as reel, png, zip } from "./stand-ins.mjs";
 
@@ -53,6 +53,7 @@ passed("made-up data, limits and credited sources are on the page");
 
 const gone = (where) => ({ folder, film }) => fs.rmSync(where(folder, film)), map = "citation-map", s05 = "submission-checker";
 const pack = (t) => t.replace(/^Result: .*$/m, "Result: The builder packs `submission.zip`."), typed = `A student's "first" try in \`it's.py\`, the '90s, **"why"** and ("so").`;
+const own = (t) => t.replace(/^example: .*$/m, "example: /examples/citation-map/"), example = (html = "<!doctype html><title>A stand-in</title><script>document.title = 1</script>") => ({ folder }) => { fs.mkdirSync(path.join(folder, "example"), { recursive: true }); fs.writeFileSync(path.join(folder, "example/index.html"), html); fs.writeFileSync(path.join(folder, "example/credits.txt"), "Made by Quirq.\n"); };
 const tests = [
   ["a ready guide missing its film, captions, PDF, a picture, a promise or its made-up line stops the build and leaves the last site as it was", [
     () => refuses(/citation-map-1080p\.mp4: missing/, map, null, gone((_, film) => path.join(film, `${map}-1080p.mp4`))),
@@ -75,6 +76,23 @@ const tests = [
   ]],
   ["a picture's description is read out without bold or code marks", [
     async () => assert.ok((await builds(map, (t) => t.replace(/^Picture: .*$/m, "Picture: The **Map** tab beside `papers.csv`."))).page.includes('alt="The Map tab beside papers.csv."')),
+  ]],
+  ["the site serves a guide's working example itself, and refuses one that is missing, unnamed, needs another file or uses what the browser blocks there", [
+    async () => { const r = await builds(map, own, example()); assert.equal((r.page.match(/href="\/examples\/citation-map\/" target="_blank" rel="noopener"/g) ?? []).length, 2); assert.ok(r.has("examples/citation-map/index.html") && r.has("examples/citation-map/credits.txt") && !r.has("examples/coding-agent")); },
+    () => refuses(/example\/index\.html: missing/, map, own),
+    () => refuses(/“example” is \/examples\/citation-map\/, since the site serves example\/ itself/, map, null, example()),
+    () => refuses(/“example” is an https link or \/examples\/citation-map\//, map, (t) => t.replace(/^example: .*$/m, "example: /examples/newsroom/")),
+    () => refuses(/example\/credits\.txt: missing/, map, own, ({ folder }) => { example()({ folder }); fs.rmSync(path.join(folder, "example/credits.txt")); }),
+    () => refuses(/A working example is one page/, map, own, ({ folder }) => { example()({ folder }); fs.writeFileSync(path.join(folder, "example/server.py"), ""); }),
+    () => {
+      const refused = { "it isn't self-contained": ['<link rel="stylesheet" href="x.css">', '<img src="https://example.com/a.png">', "<img src=a.png>", '<script src="a.js"></script>', '<form action="/x">', '<style>@import "a.css";</style>', "<style>a{background:url(a.png)}</style>", '<script>fetch("/x")</script>', "<script>new XMLHttpRequest()</script>"], "it links to a file that won't be there": ['<a href="other.html">x</a>'], "it can't save anything in the browser there": ["<script>localStorage.x = 1</script>"], "the rules for examples block this": ['<a href="https://example.com/" target="_blank">x</a>', '<a href="#" download>x</a>', '<script>window.open("x")</script>', '<script>navigator.clipboard.writeText("x")</script>', '<script>a.download = "b.csv"</script>'] };
+      for (const [says, pages] of Object.entries(refused)) for (const p of pages) { const found = exampleProblems(p); assert.equal(found.length, 1, p); assert.ok(found[0].startsWith(says), `${p} ${found}`); }
+      assert.deepEqual(exampleProblems('<!-- <link href="a"> --><img src="data:image/png;base64,xx"><a href="#top">x</a><a href="credits.txt">x</a><a href="https://example.com/">x</a><style>a{fill:url(#g);background:url(data:x)}</style><script type="application/json">{"a":"fetch(1)"}</script><script>img.src = use.src; confirmed(1); important(2)</script><form id="f"></form>'), []);
+    },
+  ]],
+  ["only a guide with a real run may leave out that its chat is written", [
+    () => refuses(/guide\.md line \d+: “simulated” has to say that the chat is an example we wrote\. Only S14 and S16 show a real run/, s05, (t) => t.replace(/^simulated: .*$/m, "simulated: no")),
+    async () => assert.ok((await builds(s05, (t) => t.replace(/^simulated: .*$/m, "simulated: The chat in the film is an example we wrote, while the app is real."))).page.includes("<dt>Simulated</dt><dd>The chat in the film is an example we wrote, while the app is real.</dd>")),
   ]],
   ["a long caption, check or step gets the rules made for it, and a guide of ordinary length doesn't", [async () => {
     const marked = /<(section|figcaption|li) class="([a-z]+ )?long"/, words = (n) => "word ".repeat(n / 5).trim() + ".";
@@ -111,7 +129,10 @@ const delivered = async () => {
   send(sent, ""); take(sent);
   await tried("check.mjs", 0, "Everything is here and matches.");
   fs.writeFileSync(path.join(given, "screens/step-2.png"), png(2880, 1620)); await tried("check.mjs", 1, "screens/step-2.png: 2880×1620. An uncropped screenshot at double size is 3200×1800", "this isn't the file that was delivered", "2 to fix"); take(sent);
+  fs.mkdirSync(path.join(box, "example")); for (const [f, t] of [["graph.html", "<!doctype html><title>A stand-in</title><img src=a.png>"], ["credits.txt", "Made by Quirq.\n"], ["server.py", "# not for the site"]]) fs.writeFileSync(path.join(box, "example", f), t);
+  await tried("check.mjs", 1, "example/graph.html: it isn't self-contained", "1 to fix"); fs.writeFileSync(path.join(box, "example/graph.html"), "<!doctype html><title>A stand-in</title>");
   await tried("tools/take-in.mjs", 0, "status: draft", "step-3-full");
+  assert.deepEqual(fs.readdirSync(path.join(local.GUIDES_DIR, id, "example")).sort(), ["credits.txt", "index.html"]); assert.match(fs.readFileSync(path.join(local.GUIDES_DIR, id, "guide.md"), "utf8"), /^example: \/examples\/graph-to-spreadsheet\/$/m);
   assert.deepEqual(fs.readdirSync(path.join(local.MEDIA_DIR, id)).sort(), [".vtt", "-1080p.mp4", "-poster.jpg"].map((e) => id + e).sort());
   assert.ok(!fs.existsSync(path.join(local.GUIDES_DIR, id, "screens")));
   passed("a delivery with 3200×1800 screenshots is taken in, and one of another size is refused");
@@ -151,8 +172,9 @@ assert.ok(page("research-lab").includes("still beat neural networks?\n\nAn autom
 passed("a message with several paragraphs keeps them on the page");
 
 const port = 4398;
-fs.writeFileSync(words("agent-gym"), fs.readFileSync(words("agent-gym"), "utf8").replace("status: ready", "status: draft"));
+for (const [id, was, now] of [["agent-gym", "status: ready", "status: draft"], [map, "", ""]]) { example()({ folder: path.join(guides, id) }); fs.writeFileSync(words(id), fs.readFileSync(words(id), "utf8").replace(was, now).replace(/^example: .*$/m, `example: /examples/${id}/`)); }
 { const r = await node("build.mjs", [], env); assert.equal(r.status, 0, r.stderr); }
+assert.deepEqual(fs.readdirSync(path.join(site, "examples")), [map]);
 assert.ok(!fs.existsSync(path.join(site, "guides/agent-gym")) && !["index.html", "guides/index.html"].some((f) => /agent-gym|Agent gym/.test(read(f))) && !fs.readdirSync(path.join(site, "downloads")).some((f) => f.startsWith("agent-gym")) && !fs.readdirSync(path.join(site, "assets/art")).some((f) => f.startsWith("agent-gym")));
 const server = spawn("node", [path.join(root, "serve.mjs"), String(port)], { env, stdio: ["ignore", "pipe", "inherit"] });
 try {
@@ -165,6 +187,11 @@ try {
   const links = new Set(["index.html", "guides/index.html", ...fs.readdirSync(path.join(site, "guides")).filter((d) => !d.includes(".")).map((d) => `guides/${d}/index.html`)].flatMap((f) => [...read(f).matchAll(/(?:href|src|data-zoom|poster)="(\/[^"#]*)"/g)].map((m) => m[1].replaceAll("&amp;", "&"))));
   const left = [...links];
   await Promise.all(Array.from({ length: 8 }, async () => { for (let l; (l = left.pop()); ) { const r = await ask(l, { range: "bytes=0-0" }); await r.arrayBuffer(); assert.ok(r.status < 400, `${l} gives ${r.status}`); } }));
-  passed(`a draft is nowhere on the site, and its film can't be reached. All ${links.size} addresses on the other pages open`);
+  const rules = async (p) => { const r = await ask(p); await r.arrayBuffer(); return [r.status, r.headers.get("content-security-policy")]; }, [status, strictly] = await rules(`/examples/${map}/`);
+  assert.equal(status, 200); assert.match(strictly, /^default-src 'none'; .*; sandbox allow-scripts$/); assert.doesNotMatch(strictly, /https?:|allow-same-origin/);
+  assert.deepEqual([await rules(`/examples/${map}/credits.txt`), await rules(`//examples/./${map}/index.html`)], [[200, strictly], [200, strictly]]);
+  assert.deepEqual([await rules(`/guides/${map}/`), await rules("/examples/agent-gym/")], [[200, null], [404, null]]);
+  passed("a working example is shut off from the network and from the site, and the site's own pages keep their usual headers");
+  passed(`a draft is nowhere on the site, and its film or example can't be reached. All ${links.size} addresses on the other pages open`);
 } finally { server.kill(); }
 fs.rmSync(path.join(out, "trials"), { recursive: true });

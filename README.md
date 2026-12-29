@@ -9,6 +9,7 @@ The guides site, built from the owner's vanGogh design (`guidespage.vangogh`): a
 | | |
 |---|---|
 | `guides/<id>/` | one guide: `guide.md` for its words, `film.json` for its chapters, its PDF, ZIP, agents and answer key, and `pictures/` |
+| `guides/<id>/example/` | its working example, if it has one: `index.html` and `credits.txt`, served at `/examples/<id>/` |
 | `media/<id>/` | its web film, poster and captions |
 | `docs/what-a-guide-needs.md` | what each guide must arrive with, and how to write `guide.md`. `docs/example-guide` is filled in |
 | `site.config.json` | the featured guide, topics, size limits, and the differences we accept in the first two guides |
@@ -17,7 +18,7 @@ The guides site, built from the owner's vanGogh design (`guidespage.vangogh`): a
 | `src/icons.mjs` | icons taken from the design by `tools/export-design.mjs`, which also exports the coding agent's pictures and the four card pictures (three of them with their own words or numbers, in the copy it renders) |
 | `tools/make-card.mjs` | draws a new guide's card pictures from its `card.html`. `tools/vector.mjs` reads the design's shapes for it and for `tools/export-design.mjs` |
 | `build.mjs` | writes the site to `dist/` |
-| `serve.mjs` | serves `dist/`, and the films of its guides at `/media/` |
+| `serve.mjs` | serves `dist/`, and the films of its guides at `/media/`. Working examples get strict rules of their own, so they can't reach the network or the site |
 
 ## Films
 

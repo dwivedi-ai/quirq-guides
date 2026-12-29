@@ -38,7 +38,9 @@ Scorsese delivers to `/home/coder/Quirq-videos/series20/S01/`, and Marketing cop
 
 Guides makes the rest: the card pictures, the step pictures (cropped and marked from your screenshots), and a text file of all the messages, which the site writes from `guide.md`.
 
-The working example stays in `/home/coder/marketing/series20/S01/example/`: one self-contained HTML page that opens the reader's files on their own computer and needs no other server. Its Launchpad files sit beside it, with no secrets. It isn't part of the page's folder.
+**The working example** is in `/home/coder/marketing/series20/S01/example/`, beside the guide's folder: one self-contained HTML page and `credits.txt`, which says who made what it shows. The site serves it itself at `/examples/<id>/`, once its guide is ready, so nothing has to be deployed for it. The full check reads both files. Anything else in that folder stays there.
+
+The browser gives the page nothing but what is inside its file. It can use its own buttons, open a file from the reader's computer, and link to other sites in the same tab. It can't load anything, save anything in the browser, copy with a button, start a download or open a new tab, and the check refuses a page that tries. If a guide tells the reader to do one of the last three, tell Guides.
 
 ## guide.md
 
@@ -52,7 +54,7 @@ row:
 promise 1: 
 promise 2: 
 search: 
-simulated: no
+simulated: The chat in the film is an example we wrote.
 example: 
 answer key: 
 agents: 
@@ -95,10 +97,10 @@ Picture: What the last screenshot shows.
 | `row` | One sentence for the library, up to 75 characters |
 | `promise 1`, `promise 2` | The two lines under the title, each a field of its own on its own line. One or two sentences each, up to 115 characters |
 | `search` | Other words a student might type to find this guide |
-| `simulated` | `no`, or a sentence saying exactly what is simulated. The page shows that sentence beside the film |
+| `simulated` | What is simulated, in a sentence or two. The page shows it beside the film. Unless the film shows a real run (S14 and S16 do, listed as `recordedRuns` in `site.config.json`), it must say that the chat is an example we wrote. With a real run and nothing else simulated, `no` |
 | `made up` | A sentence saying what is invented, such as the student, the past papers or the course catalogue. Leave the line out if nothing is |
 | `limit` | A sentence saying what couldn't be done in Cowork and what we did instead. Leave the line out if there is nothing |
-| `example` | The working example's https link. Leave it empty until it exists; the page then shows no button and no gap |
+| `example` | Leave it empty. The site fills in `/examples/<id>/` when the guide has a working example, and shows no button and no gap when it hasn't. An https link works too |
 | `answer key` | The answer file's name, if there is one |
 | `agents` | The agent files' names, separated by commas, if there are any |
 
