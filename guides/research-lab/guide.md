@@ -1,6 +1,6 @@
 ---
 status: ready
-published: 2026-12-28
+published: 2026-12-29
 topic: Research
 title: Build an AI research lab
 card: Set up six agents to test tree-based models against neural networks on small tables and write a report.
