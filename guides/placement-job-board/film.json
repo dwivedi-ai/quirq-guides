@@ -1,0 +1,29 @@
+{
+  "duration": 315.517,
+  "chapters": [
+    {
+      "at": 16.5,
+      "title": "Make the agents"
+    },
+    {
+      "at": 71.17,
+      "title": "Build the job board"
+    },
+    {
+      "at": 115.69,
+      "title": "Open and try the board"
+    },
+    {
+      "at": 170.44,
+      "title": "Add the correction"
+    },
+    {
+      "at": 244.92,
+      "title": "Check the result yourself"
+    }
+  ],
+  "messages": [
+    "Save all attached files in the project under their own names, without changing them.\nBuild a placement job board in placement-board.html from the student record and five notices.\nHave the builder make the board and save the data, and only after the builder has finished, have the checker check every detail against the notices.\nLeave each agent's model and thinking as I set them.\nOnce the checker is satisfied, give me the page to try.",
+    "Save the attached file in the project as correction.pdf, without changing it.\nUpdate placement-board.html with the attached correction.\nHave the builder update the board and data, and only after the builder has finished, have the checker check every detail against all files.\nOnce the checker is satisfied, give me the updated page to try and ask for my approval before calling it finished."
+  ]
+}
