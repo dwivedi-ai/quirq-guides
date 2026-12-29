@@ -68,3 +68,4 @@ The site runs on XO Launchpad at the address in `deploy.json`. **A push of `main
 ## Fonts
 
 Geist, Geist Mono and Libre Caslon Text, all under the SIL Open Font License, served from `src/fonts`.
+Their licences and copyright lines are beside them, in `OFL-Geist.txt` (Geist and Geist Mono) and `OFL-Libre-Caslon-Text.txt`.
