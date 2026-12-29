@@ -96,8 +96,8 @@ const tests = [
   ]],
   ["a long caption, check or step gets the rules made for it, and a guide of ordinary length doesn't", [async () => {
     const marked = /<(section|figcaption|li) class="([a-z]+ )?long"/, words = (n) => "word ".repeat(n / 5).trim() + ".";
-    assert.doesNotMatch(page("coding-agent"), marked); assert.doesNotMatch(s14, marked); assert.ok(s14.includes('<body class="guide new"') && page("coding-agent").includes('<body class="guide"'));
-    const { page: p } = await builds(map, (t) => t.replace(/^Result: .*$/m, `${words(3000)}\n\nResult: ${words(230)}`).replace(/(## Check the result yourself[\s\S]*?\n- ).*/, `$1${words(200)}`));
+    assert.doesNotMatch(page("coding-agent"), marked); assert.doesNotMatch(s14.replace(/<figcaption class="long">/g, ""), marked); assert.ok(s14.includes('<body class="guide new"') && page("coding-agent").includes('<body class="guide"'));
+    const { page: p } = await builds(map, (t) => t.replace(/^Result: .*$/m, `${words(3000)}\n\nResult: ${words(140)}`).replace(/(## Check the result yourself[\s\S]*?\n- ).*/, `$1${words(200)}`));
     assert.ok(p.includes('<figcaption class="long">') && p.includes('<li class="long">') && p.includes('<section class="step long" id="step-1"') && p.includes('<section class="step" id="step-2"'));
   }]],
   ["a source without a link shows what a reader may do with it, and looks as before when that isn't given", [async () => {

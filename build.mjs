@@ -204,7 +204,7 @@ function guide(g) {
 <div class="do"><div class="step-head${g.chapters[i].title.length > 17 ? " wide" : ""}"><span class="num">${two(i)}</span><h2 id="h-${i + 1}">${esc(g.chapters[i].title)}</h2>${chip(g.chapters[i].at)}</div>
 ${s.body.map(part).join("\n")}</div>
 <figure class="fig-${g.id}-${i + 1}"><div class="shot">${image(g, `step-${i + 1}`, ...picture(g, `step-${i + 1}`).size.map((n) => n / 2), s.picture, LAZY)}<button type="button" class="enlarge" data-zoom="${picture(g, `step-${i + 1}-full`).url}" data-w="${picture(g, `step-${i + 1}-full`).size[0]}" data-h="${picture(g, `step-${i + 1}-full`).size[1]}" aria-label="Enlarge screenshot">${icon("magnify")}</button></div>
-<figcaption${long("", s.result, 200)}>${icon("caption")}<span>${rich(s.result)}</span></figcaption></figure>
+<figcaption${long("", s.result, 128)}>${icon("caption")}<span>${rich(s.result)}</span></figcaption></figure>
 </section>`;
   return page({
     title: `${g.title} · Quirq Guides`, description: g.promise.join(" "), cls: g.number ? "guide new" : "guide", script: "guide.js", header: masthead,
