@@ -1,0 +1,24 @@
+response,line,original,decision,result,reason
+R005,6,1 hours,convert,60 min,Hours times 60
+R010,11,0.5 hours,convert,30 min,Hours times 60
+R016,17,0.75 hours,convert,45 min,Hours times 60
+R018,19,1.25 hours,convert,75 min,Hours times 60
+R020,21,50 min,remove,,"Every answer matches R019, sent less than a minute earlier"
+R024,25,1.5 hours,convert,90 min,Hours times 60
+R026,27,40,fill unit,40 min,"No unit. 40 hours one way is impossible, 40 minutes is normal. Leaving it alone is also allowed; it is then not in the average"
+R027,28,0.5 hours,convert,30 min,Hours times 60
+R038,39,1.25 hours,convert,75 min,Hours times 60
+R041,42,10 min,leave alone,10 min,Days per week was skipped. The commute is fine
+R053,54,1.5,leave alone,1.5,No unit. Nothing in the file settles it
+R066,67,0.75 hours,convert,45 min,Hours times 60
+R069,70,1 hours,convert,60 min,Hours times 60
+R081,82,40,fill unit,40 min,"No unit. 40 hours one way is impossible, 40 minutes is normal. Leaving it alone is also allowed; it is then not in the average"
+R084,85,1 hours,convert,60 min,Hours times 60
+R086,87,1 hours,convert,60 min,Hours times 60
+R087,88,1 hours,remove,,"Every answer matches R086, sent less than a minute earlier"
+R088,89,40 min,keep,40 min,"Every answer matches R061, sent two days earlier. Could be two people"
+R096,97,1 hours,convert,60 min,Hours times 60
+Average before,,,,25.18 from 96 answers,"The number column as it stands, minutes and hours mixed"
+"Average after, both 40s filled in",,,,32.72 from 93 answers,In minutes. R026 and R081 filled in with min. R053 not counted
+"Average after, both 40s left alone",,,,32.56 from 91 answers,"In minutes. R026, R081 and R053 not counted"
+"Average after, only one of the 40s filled in",,,,32.64 from 92 answers,"In minutes, whichever one it is. The other one and R053 not counted"

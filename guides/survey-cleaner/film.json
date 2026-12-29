@@ -1,0 +1,29 @@
+{
+  "duration": 167.083,
+  "chapters": [
+    {
+      "at": 9.72,
+      "title": "Save the two agents"
+    },
+    {
+      "at": 27.29,
+      "title": "Make the review page"
+    },
+    {
+      "at": 47.19,
+      "title": "Review the changes"
+    },
+    {
+      "at": 103.3,
+      "title": "Save the clean copy"
+    },
+    {
+      "at": 118.74,
+      "title": "Check the result yourself"
+    }
+  ],
+  "messages": [
+    "Save the attached file in the project as commute-survey.csv, unchanged. Have the builder look through commute-survey.csv for mixed units and possible repeats, list each doubtful row with its reason, and build survey-cleaner.html without changing commute-survey.csv. Have the checker check the list against commute-survey.csv. Have the builder fix anything the checker finds in the page without changing commute-survey.csv, and the checker check again. Once the checker is satisfied, give me the page to try. Leave each agent's model and thinking as I set them.",
+    "Have the builder save the pasted text as commute-survey-clean.csv, exactly as pasted, without changing commute-survey.csv. Have the checker compare commute-survey-clean.csv with commute-survey.csv, check that each difference is a change the page offers for a doubtful row, save the table of differences with both averages and their counts as comparison.md, and ask for my approval."
+  ]
+}

@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Commute survey: doubtful rows</title>
+<style>
+:root{--bg:#F7F7F5;--panel:#FFFFFF;--ink:#1A1A1A;--quiet:#5F5F5F;--line:#E3E3E0;--green:#3F7D0F}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+[hidden]{display:none!important}
+.page{max-width:1240px;margin:0 auto;padding:16px}
+h1{font-size:20px;line-height:28px;margin:0 0 12px;font-weight:650}
+h2{font-size:16px;line-height:24px;margin:0;font-weight:650}
+p{margin:0}
+.quiet{color:var(--quiet)}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:15px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;min-width:0}
+.layout{display:grid;gap:14px;grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:auto 1fr;grid-template-areas:"review averages" "review csv";min-height:600px}
+.review{grid-area:review;height:600px;align-self:start;display:flex;flex-direction:column;overflow:hidden}
+.averages{grid-area:averages;padding:14px}
+.csv{grid-area:csv;padding:14px;display:flex;flex-direction:column;gap:8px;min-height:230px}
+
+button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 12px;min-height:36px;cursor:pointer;max-width:100%}
+button:hover{border-color:var(--quiet)}
+button:focus-visible,textarea:focus-visible,.list:focus-visible{outline:2px solid var(--green);outline-offset:-2px}
+button:disabled{color:var(--quiet);cursor:default;border-color:var(--line)}
+button[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#FFFFFF}
+
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--line);flex:none}
+.tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;padding:8px 6px 6px;line-height:20px}
+.tabs button[aria-selected="true"]{border-bottom-color:var(--green);font-weight:650}
+.tabs span{display:block;color:var(--quiet);font-weight:400}
+.group{display:flex;flex-direction:column;min-height:0;flex:1}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:8px 14px;border-bottom:1px solid var(--line);flex:none}
+.bar p{flex:1 1 220px}
+.list{overflow-y:auto;flex:1;min-height:0;padding:0 14px}
+.item{padding:12px 0;border-bottom:1px solid var(--line);display:grid;gap:5px}
+.item:last-child{border-bottom:0}
+.item p,.typed{overflow-wrap:anywhere}
+.choices{display:flex;flex-wrap:wrap;gap:8px;margin-top:3px}
+
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.pair>div+div{border-left:1px solid var(--line);padding-left:14px}
+.number{font-size:28px;line-height:36px;font-weight:650;font-variant-numeric:tabular-nums}
+.left-out{margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}
+.note{margin-top:6px}
+
+.csv-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+textarea{width:100%;flex:1;min-height:110px;resize:none;border:1px solid var(--line);border-radius:6px;padding:8px;background:var(--bg);color:var(--ink);line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere;overflow-x:hidden}
+
+@media (max-width:999px){.layout{grid-template-columns:minmax(0,1fr) 330px}}
+@media (max-width:819px){
+  .page{padding:12px}
+  .layout{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-template-areas:"averages" "review" "csv";gap:12px;min-height:0}
+  .review{height:480px}
+  .csv{min-height:300px}
+}
+@media (max-width:419px){.list,.bar{padding-left:12px;padding-right:12px}.averages,.csv{padding:12px}}
+</style>
+</head>
+<body>
+<div class="page">
+<h1>Commute survey: doubtful rows</h1>
+<main class="layout">
+  <section class="panel averages" aria-label="Average one-way commute">
+    <div class="pair">
+      <div><h2>Before</h2><div class="number" id="before"></div><p class="quiet" id="before-n"></p></div>
+      <div aria-live="polite"><h2>After</h2><div class="number" id="after"></div><p class="quiet" id="after-n"></p></div>
+    </div>
+    <p class="left-out" id="left-out"></p>
+    <p class="quiet note">There are no names, so matching answers cannot prove a repeat. The clean average counts each included person once, across answers with a clear unit in minutes.</p>
+  </section>
+
+  <section class="panel review" aria-label="Doubtful rows">
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <div id="groups" style="display:contents"></div>
+  </section>
+
+  <section class="panel csv" aria-label="Clean CSV">
+    <div class="csv-head"><h2>Clean CSV</h2><button type="button" id="copy">Copy</button></div>
+    <textarea id="clean" class="mono" readonly spellcheck="false" aria-label="Clean CSV text"></textarea>
+    <p class="quiet" id="csv-note" role="status"></p>
+  </section>
+</main>
+</div>
+
+<script type="text/plain" id="survey-data">response,submitted,year,area,travel_mode,days_per_week,one_way_commute,unit
+R001,2026-11-09 09:13:46,1st year,Station Road,Walk,6,20,min
+R002,2026-11-09 11:01:02,4th year,North Campus,Walk,5,6,min
+R003,2026-11-09 11:37:05,3rd year,North Campus,Walk,5,4,min
+R004,2026-11-09 14:49:52,2nd year,Station Road,Cycle,5,10,min
+R005,2026-11-09 15:05:36,3rd year,Lake View,Bus,3,1,hours
+R006,2026-11-09 20:45:49,1st year,Riverside,Cycle,5,20,min
+R007,2026-11-09 22:59:36,1st year,Old Town,Metro,5,40,min
+R008,2026-11-10 07:34:43,1st year,North Campus,Walk,4,10,min
+R009,2026-11-10 09:51:45,2nd year,Riverside,Cycle,5,10,min
+R010,2026-11-10 10:04:18,4th year,Riverside,Bus,4,0.5,hours
+R011,2026-11-10 12:42:39,3rd year,North Campus,Cycle,5,7,min
+R012,2026-11-10 15:33:49,2nd year,North Campus,Cycle,5,7,min
+R013,2026-11-10 15:55:11,4th year,Lake View,Bus,4,55,min
+R014,2026-11-10 17:47:43,1st year,Station Road,Cycle,3,10,min
+R015,2026-11-10 18:41:59,3rd year,Riverside,Auto,5,18,min
+R016,2026-11-10 20:16:00,1st year,Station Road,Bus,5,0.75,hours
+R017,2026-11-10 22:29:33,4th year,Riverside,Walk,5,18,min
+R018,2026-11-11 07:51:29,3rd year,Airport Road,Metro,3,1.25,hours
+R019,2026-11-11 08:26:13,3rd year,Lake View,Metro,3,50,min
+R020,2026-11-11 08:26:27,3rd year,Lake View,Metro,3,50,min
+R021,2026-11-11 12:41:05,4th year,Station Road,Cycle,4,11,min
+R022,2026-11-11 14:31:59,Postgraduate,Station Road,Bus,4,35,min
+R023,2026-11-11 15:44:24,2nd year,Old Town,Bus,5,39,min
+R024,2026-11-11 16:08:30,3rd year,Airport Road,Metro,3,1.5,hours
+R025,2026-11-11 18:44:51,1st year,Riverside,Bus,5,36,min
+R026,2026-11-11 22:45:20,Postgraduate,Station Road,Bus,3,40,
+R027,2026-11-12 07:25:18,3rd year,Riverside,Auto,4,0.5,hours
+R028,2026-11-12 07:31:26,3rd year,Station Road,Bus,5,33,min
+R029,2026-11-12 09:04:34,4th year,North Campus,Walk,5,13,min
+R030,2026-11-12 11:39:28,4th year,Old Town,Scooter,5,30,min
+R031,2026-11-12 18:43:01,2nd year,Riverside,Auto,5,30,min
+R032,2026-11-12 19:10:34,Postgraduate,Lake View,Scooter,5,35,min
+R033,2026-11-12 19:49:05,2nd year,North Campus,Walk,5,8,min
+R034,2026-11-12 22:45:43,Postgraduate,Lake View,Metro,2,40,min
+R035,2026-11-13 07:23:29,3rd year,North Campus,Walk,5,15,min
+R036,2026-11-13 08:21:42,1st year,Old Town,Metro,5,38,min
+R037,2026-11-13 08:34:17,4th year,North Campus,Cycle,4,5,min
+R038,2026-11-13 11:43:56,1st year,Airport Road,Metro,3,1.25,hours
+R039,2026-11-13 12:56:58,4th year,Riverside,Auto,5,15,min
+R040,2026-11-13 14:51:41,1st year,Lake View,Bus,6,50,min
+R041,2026-11-13 15:56:08,2nd year,Station Road,Cycle,,10,min
+R042,2026-11-13 17:05:05,3rd year,Station Road,Walk,4,21,min
+R043,2026-11-13 17:46:51,Postgraduate,Station Road,Walk,5,10,min
+R044,2026-11-13 20:20:21,1st year,Riverside,Bus,5,30,min
+R045,2026-11-13 20:59:55,1st year,Airport Road,Car,3,45,min
+R046,2026-11-13 21:41:57,1st year,Riverside,Bus,6,25,min
+R047,2026-11-13 21:51:50,1st year,Airport Road,Car,6,50,min
+R048,2026-11-13 22:32:25,3rd year,Airport Road,Bus,6,75,min
+R049,2026-11-14 07:27:46,Postgraduate,Riverside,Walk,2,25,min
+R050,2026-11-14 10:52:55,4th year,Airport Road,Metro,5,80,min
+R051,2026-11-14 11:08:52,4th year,Lake View,Bus,5,50,min
+R052,2026-11-14 12:20:12,2nd year,Riverside,Auto,6,30,min
+R053,2026-11-14 14:15:03,Postgraduate,Riverside,Cycle,4,1.5,
+R054,2026-11-14 16:50:18,1st year,North Campus,Walk,5,5,min
+R055,2026-11-14 17:21:16,4th year,Airport Road,Car,5,45,min
+R056,2026-11-14 18:15:09,1st year,Lake View,Metro,5,50,min
+R057,2026-11-14 18:34:42,1st year,Lake View,Scooter,3,30,min
+R058,2026-11-14 20:35:30,4th year,Riverside,Walk,5,25,min
+R059,2026-11-14 21:01:45,1st year,Riverside,Bus,6,30,min
+R060,2026-11-14 22:47:13,2nd year,Riverside,Cycle,5,20,min
+R061,2026-11-15 07:54:12,2nd year,Riverside,Bus,4,40,min
+R062,2026-11-15 08:06:45,1st year,Station Road,Bus,6,35,min
+R063,2026-11-15 10:32:39,1st year,Riverside,Cycle,4,20,min
+R064,2026-11-15 11:27:35,3rd year,Old Town,Bus,5,47,min
+R065,2026-11-15 13:35:51,Postgraduate,North Campus,Walk,5,15,min
+R066,2026-11-15 14:29:16,Postgraduate,Airport Road,Car,3,0.75,hours
+R067,2026-11-15 15:00:58,1st year,Riverside,Auto,6,20,min
+R068,2026-11-15 16:19:14,2nd year,Station Road,Cycle,4,16,min
+R069,2026-11-15 17:19:43,4th year,Old Town,Bus,5,1,hours
+R070,2026-11-15 18:58:44,1st year,Old Town,Metro,5,25,min
+R071,2026-11-15 19:27:12,2nd year,Riverside,Auto,5,20,min
+R072,2026-11-16 07:32:04,Postgraduate,Airport Road,Metro,6,74,min
+R073,2026-11-16 08:02:39,Postgraduate,Lake View,Scooter,4,35,min
+R074,2026-11-16 11:06:23,3rd year,Old Town,Scooter,6,35,min
+R075,2026-11-16 12:31:18,2nd year,Station Road,Metro,3,20,min
+R076,2026-11-16 12:54:17,Postgraduate,Lake View,Scooter,5,38,min
+R077,2026-11-16 13:00:11,1st year,Lake View,Scooter,3,40,min
+R078,2026-11-16 14:56:02,2nd year,Station Road,Walk,2,17,min
+R079,2026-11-16 15:57:58,1st year,Lake View,Scooter,4,37,min
+R080,2026-11-16 18:48:04,4th year,Station Road,Cycle,4,10,min
+R081,2026-11-16 22:21:56,1st year,Riverside,Bus,5,40,
+R082,2026-11-17 07:50:43,2nd year,Station Road,Cycle,3,10,min
+R083,2026-11-17 07:51:25,1st year,Airport Road,Metro,4,75,min
+R084,2026-11-17 08:14:17,3rd year,Lake View,Bus,5,1,hours
+R085,2026-11-17 08:34:11,2nd year,Station Road,Metro,5,20,min
+R086,2026-11-17 08:46:14,3rd year,Airport Road,Bus,4,1,hours
+R087,2026-11-17 08:46:55,3rd year,Airport Road,Bus,4,1,hours
+R088,2026-11-17 11:12:59,2nd year,Riverside,Bus,4,40,min
+R089,2026-11-17 11:19:15,1st year,Riverside,Bus,3,35,min
+R090,2026-11-17 11:29:08,1st year,Old Town,Scooter,5,33,min
+R091,2026-11-17 11:42:43,3rd year,Station Road,Bus,5,41,min
+R092,2026-11-17 13:28:28,2nd year,Airport Road,Car,6,40,min
+R093,2026-11-17 15:17:20,3rd year,Riverside,Bus,3,25,min
+R094,2026-11-17 15:25:35,3rd year,Riverside,Auto,2,21,min
+R095,2026-11-17 15:56:29,3rd year,Riverside,Cycle,4,15,min
+R096,2026-11-17 21:02:39,4th year,Airport Road,Car,5,1,hours
+</script>
+
+<script id="survey-core">
+/* Data, doubtful-row rules, averages and clean CSV. Nothing here touches the page. */
+var SurveyCore = (function () {
+  "use strict";
+  var ANSWERS = ["year", "area", "travel_mode", "days_per_week", "one_way_commute", "unit"];
+  var CLOSE_SECONDS = 600;      // matching rows sent within 10 minutes: removal is proposed
+  var LONGEST_HOURS = 3;        // a number with no unit is offered as hours only up to this
+
+  function parse(text) {
+    var newline = text.indexOf("\r\n") >= 0 ? "\r\n" : "\n";
+    var lines = text.split(newline);
+    var endsWithNewline = lines[lines.length - 1] === "";
+    if (endsWithNewline) lines.pop();
+    if (text.indexOf('"') >= 0) throw new Error("Quoted fields are not supported");
+    var header = lines[0].split(",");
+    var rows = lines.slice(1).map(function (line) {
+      var cells = line.split(","), row = { line: line };
+      if (cells.length !== header.length) throw new Error("Unexpected number of columns: " + line);
+      header.forEach(function (name, i) { row[name] = cells[i]; });
+      return row;
+    });
+    return { headerLine: lines[0], header: header, rows: rows, newline: newline, endsWithNewline: endsWithNewline };
+  }
+
+  function hundredths(typed) { return Math.round(Number(typed) * 100); }
+  function hoursToMinutes(typed) { return String(hundredths(typed) * 60 / 100); }
+
+  function seconds(row) {
+    var p = row.submitted.split(/[- :]/).map(Number);
+    return Date.UTC(p[0], p[1] - 1, p[2], p[3], p[4], p[5]) / 1000;
+  }
+  function gapText(total) {
+    var parts = [[Math.floor(total / 86400), "day"], [Math.floor(total / 3600) % 24, "hour"],
+                 [Math.floor(total / 60) % 60, "minute"], [total % 60, "second"]];
+    return parts.filter(function (p) { return p[0]; })
+      .map(function (p) { return p[0] + " " + p[1] + (p[0] === 1 ? "" : "s"); }).join(" ");
+  }
+
+  function similarRange(survey, row) {
+    var values = survey.rows.filter(function (r) {
+      return r !== row && r.unit === "min" && r.area === row.area && r.travel_mode === row.travel_mode;
+    }).map(function (r) { return Number(r.one_way_commute); });
+    if (!values.length) return null;
+    return { low: Math.min.apply(null, values), high: Math.max.apply(null, values), count: values.length };
+  }
+
+  /* Every item: id, rows, proposed, reason, choices [{id, label}]. The first choice always leaves it alone. */
+  function findDoubtful(survey) {
+    var conversions = [], repeats = [], unsettled = [];
+
+    survey.rows.forEach(function (row) {
+      var typed = row.one_way_commute;
+      if (row.unit === "hours") {
+        var minutes = hoursToMinutes(typed);
+        conversions.push({
+          id: row.response, rows: [row],
+          proposed: "Proposed: " + typed + ",hours becomes " + minutes + ",min",
+          reason: "Typed in hours, while most answers are in min. " + typed + " × 60 = " + minutes + ".",
+          choices: [{ id: "leave", label: "Leave as typed" }, { id: "hours", label: "Convert to " + minutes + " min" }]
+        });
+      } else if (row.unit !== "min") {
+        var range = similarRange(survey, row), hoursPossible = Number(typed) <= LONGEST_HOURS;
+        var others = range ? "The " + range.count + " other " + row.area + " " + row.travel_mode +
+          " answers in min run from " + range.low + " to " + range.high + "." : "";
+        var choices = [{ id: "leave", label: "Leave as typed" }, { id: "min", label: "Read as " + typed + " min" }];
+        if (hoursPossible) choices.push({ id: "hours", label: "Read as " + typed + " hours, " + hoursToMinutes(typed) + " min" });
+        unsettled.push({
+          id: row.response, rows: [row],
+          proposed: "Proposed: nothing, until you decide. It could be " + typed + ",min" +
+            (hoursPossible ? " or " + hoursToMinutes(typed) + ",min" : "") + ".",
+          reason: "The unit is blank. " + others + (hoursPossible
+            ? " Neither " + typed + " min nor " + hoursToMinutes(typed) + " min falls in that range, so the file cannot say which was meant."
+            : " " + typed + " min would be in line with that and " + typed + " hours is not a likely commute, but the row does not say."),
+          choices: choices
+        });
+      }
+    });
+
+    survey.rows.forEach(function (row, i) {
+      for (var j = i + 1; j < survey.rows.length; j++) {
+        var later = survey.rows[j];
+        var same = ANSWERS.every(function (name) { return row[name] === later[name]; });
+        if (!same) continue;
+        var gap = seconds(later) - seconds(row), close = gap <= CLOSE_SECONDS;
+        repeats.push({
+          id: row.response + "+" + later.response, rows: [row, later], gap: gapText(gap),
+          proposed: close ? "Proposed: remove " + later.response + ", the later one"
+                          : "Proposed: keep both. Remove " + later.response + " only if you know it is a repeat",
+          reason: "All six answers match, sent " + gapText(gap) + " apart. " + (close
+            ? "It may be one person sending twice, or two people with the same commute."
+            : "The gap is long, so it may well be two people with the same commute. The file cannot tell."),
+          choices: [{ id: "leave", label: "Leave both" }, { id: "remove", label: "Remove " + later.response, removes: later.response }]
+        });
+        break;
+      }
+    });
+
+    return { conversions: conversions, repeats: repeats, unsettled: unsettled };
+  }
+
+  /* choices: { itemId: choiceId }. A missing choice has the same effect as "leave". */
+  function apply(survey, doubtful, choices) {
+    var removed = {}, reading = {};
+    doubtful.repeats.forEach(function (item) {
+      if (choices[item.id] === "remove") removed[item.rows[1].response] = true;
+    });
+    doubtful.conversions.concat(doubtful.unsettled).forEach(function (item) {
+      var choice = choices[item.id];
+      if (choice === "min" || choice === "hours") reading[item.id] = choice;
+    });
+    return survey.rows.map(function (row) {
+      var value = row.one_way_commute, unit = row.unit, how = reading[row.response];
+      if (how) { value = how === "hours" ? hoursToMinutes(value) : value; unit = "min"; }
+      return { row: row, removed: !!removed[row.response], changed: !!how, value: value, unit: unit };
+    });
+  }
+
+  /* Rounds halves up on whole numbers, so 0.125 never slips to 0.12. */
+  function average(values) {
+    if (!values.length) return null;
+    var sum = values.reduce(function (total, v) { return total + hundredths(v); }, 0), n = values.length;
+    var cents = Math.floor((2 * sum + n) / (2 * n));
+    return Math.floor(cents / 100) + "." + String(cents % 100).padStart(2, "0");
+  }
+
+  function summary(survey, doubtful, choices) {
+    var result = apply(survey, doubtful, choices);
+    var kept = result.filter(function (r) { return !r.removed; });
+    var used = kept.filter(function (r) { return r.unit === "min"; });
+    var raw = survey.rows.map(function (r) { return r.one_way_commute; });
+    return {
+      before: average(raw), beforeCount: raw.length,
+      after: average(used.map(function (r) { return r.value; })), afterCount: used.length,
+      leftOut: survey.rows.length - used.length,
+      leftOutRemoved: result.length - kept.length,
+      leftOutHours: kept.filter(function (r) { return r.unit === "hours"; }).length,
+      leftOutNoUnit: kept.filter(function (r) { return r.unit !== "min" && r.unit !== "hours"; }).length
+    };
+  }
+
+  function cleanCsv(survey, doubtful, choices) {
+    var lines = [survey.headerLine];
+    apply(survey, doubtful, choices).forEach(function (r) {
+      if (r.removed) return;
+      lines.push(!r.changed ? r.row.line : survey.header.map(function (name) {
+        return name === "one_way_commute" ? r.value : name === "unit" ? r.unit : r.row[name];
+      }).join(","));
+    });
+    return lines.join(survey.newline) + (survey.endsWithNewline ? survey.newline : "");
+  }
+
+  return { parse: parse, findDoubtful: findDoubtful, summary: summary, cleanCsv: cleanCsv };
+})();
+if (typeof module !== "undefined" && module.exports) module.exports = SurveyCore;
+</script>
+
+<script id="survey-page">
+(function () {
+  "use strict";
+  var survey = SurveyCore.parse(document.getElementById("survey-data").textContent);
+  var doubtful = SurveyCore.findDoubtful(survey);
+  var choices = {};
+  var groups = [
+    { key: "conversions", title: "Clear conversions", help: "Answers typed in hours." },
+    { key: "repeats", title: "Possible repeats", help: "Two rows with the same answers." },
+    { key: "unsettled", title: "Not settled", help: "The file cannot settle these on its own. Left alone, they stay out of After." }
+  ];
+  function $(id) { return document.getElementById(id); }
+  function make(tag, className, text) {
+    var el = document.createElement(tag);
+    if (className) el.className = className;
+    if (text !== undefined) el.textContent = text;
+    return el;
+  }
+  function typedLine(row) {
+    var el = make("div", "typed mono"), end = row.one_way_commute + "," + row.unit;
+    el.append(row.line.slice(0, row.line.length - end.length), make("strong", "", end));
+    return el;
+  }
+  function waiting(group) {
+    return doubtful[group.key].filter(function (item) { return !choices[item.id]; });
+  }
+
+  groups.forEach(function (group, index) {
+    var tab = make("button", "", group.title);
+    tab.type = "button"; tab.id = "tab-" + group.key;
+    tab.setAttribute("role", "tab"); tab.setAttribute("aria-controls", "group-" + group.key);
+    group.count = make("span"); tab.append(group.count);
+    tab.addEventListener("click", function () { show(index); });
+    tab.addEventListener("keydown", function (event) {
+      var step = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
+      if (!step) return;
+      var next = (index + step + groups.length) % groups.length;
+      show(next); groups[next].tab.focus();
+    });
+    group.tab = tab; $("tabs").append(tab);
+
+    var panel = make("div", "group");
+    panel.id = "group-" + group.key;
+    panel.setAttribute("role", "tabpanel"); panel.setAttribute("aria-labelledby", tab.id);
+    var bar = make("div", "bar"); bar.append(make("p", "quiet", group.help));
+    if (group.key === "conversions") {
+      group.rest = make("button"); group.rest.type = "button";
+      group.rest.addEventListener("click", function () {
+        waiting(group).forEach(function (item) { choices[item.id] = "hours"; });
+        update();
+      });
+      bar.append(group.rest);
+    }
+    var list = make("div", "list"); list.tabIndex = 0; list.setAttribute("role", "group"); list.setAttribute("aria-label", group.title);
+    doubtful[group.key].forEach(function (item) {
+      var box = make("article", "item");
+      item.rows.forEach(function (row) { box.append(typedLine(row)); });
+      if (item.gap) box.append(make("p", "", "Time between them: " + item.gap));
+      box.append(make("p", "", item.proposed), make("p", "quiet", item.reason));
+      item.removedNote = make("p", "", item.id + " is set to be removed under Possible repeats, so this choice has no effect.");
+      box.append(item.removedNote);
+      var row = make("div", "choices");
+      row.setAttribute("role", "group"); row.setAttribute("aria-label", "Choice for " + item.id.replace("+", " and "));
+      item.buttons = item.choices.map(function (choice) {
+        var button = make("button", "", choice.label); button.type = "button";
+        button.addEventListener("click", function () { choices[item.id] = choice.id; update(); });
+        row.append(button);
+        return { id: choice.id, el: button };
+      });
+      box.append(row); list.append(box);
+    });
+    panel.append(bar, list);
+    if (group.key === "unsettled") {
+      survey.rows.filter(function (r) { return r.days_per_week === ""; }).forEach(function (r) {
+        var note = make("p", "quiet item", r.response + " also leaves days_per_week blank. Its commute has a clear unit (" +
+          r.one_way_commute + " " + r.unit + "), so there is nothing to choose. It stays as typed and counts in After.");
+        list.append(note);
+      });
+    }
+    group.panel = panel; $("groups").append(panel);
+  });
+
+  function show(index) {
+    groups.forEach(function (group, i) {
+      group.panel.hidden = i !== index;
+      group.tab.setAttribute("aria-selected", String(i === index));
+      group.tab.tabIndex = i === index ? 0 : -1;
+    });
+  }
+
+  function csvNote() {
+    var left = groups.reduce(function (n, g) { return n + waiting(g).length; }, 0);
+    return left ? left + (left === 1 ? " choice is" : " choices are") + " still waiting. Those rows are here as typed."
+                : "Every choice is made.";
+  }
+
+  function update() {
+    var removed = {};
+    doubtful.repeats.forEach(function (item) {
+      if (choices[item.id] === "remove") removed[item.rows[1].response] = true;
+    });
+    groups.forEach(function (group) {
+      var left = waiting(group).length;
+      group.count.textContent = left ? left + " waiting" : "All chosen";
+      if (group.rest) { group.rest.textContent = left ? "Convert the " + left + " waiting" : "None waiting"; group.rest.disabled = !left; }
+      doubtful[group.key].forEach(function (item) {
+        item.removedNote.hidden = !removed[item.id];
+        item.buttons.forEach(function (b) { b.el.setAttribute("aria-pressed", String(choices[item.id] === b.id)); });
+      });
+    });
+    var s = SurveyCore.summary(survey, doubtful, choices);
+    $("before").textContent = s.before;
+    $("before-n").textContent = s.beforeCount + " answers, units mixed";
+    $("after").textContent = s.after === null ? "None" : s.after;
+    $("after-n").textContent = s.afterCount + " answers, all in minutes";
+    $("left-out").textContent = "After leaves out " + s.leftOut + (s.leftOut === 1 ? " answer: " : " answers: ") +
+      s.leftOutHours + " still in hours, " + s.leftOutNoUnit + " with no unit, " + s.leftOutRemoved + " removed as repeats.";
+    $("clean").value = SurveyCore.cleanCsv(survey, doubtful, choices);
+    $("csv-note").textContent = csvNote();
+  }
+
+  $("copy").addEventListener("click", function () {
+    var box = $("clean"), ok = false;
+    box.focus(); box.select(); box.setSelectionRange(0, box.value.length);
+    try { ok = document.execCommand("copy"); } catch (error) { ok = false; }
+    $("csv-note").textContent = (ok ? "Copied. " : "Copying was blocked. The text is selected: press Ctrl+C or Cmd+C. ") + csvNote();
+  });
+
+  show(0);
+  update();
+})();
+</script>
+</body>
+</html>
