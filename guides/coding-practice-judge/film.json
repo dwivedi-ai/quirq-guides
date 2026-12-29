@@ -1,0 +1,33 @@
+{
+  "duration": 163.467,
+  "chapters": [
+    {
+      "at": 22.79,
+      "title": "Save the two agents"
+    },
+    {
+      "at": 59.84,
+      "title": "Run the five examples"
+    },
+    {
+      "at": 73.55,
+      "title": "Build the judge page"
+    },
+    {
+      "at": 86.7,
+      "title": "Shrink a failing list"
+    },
+    {
+      "at": 116.09,
+      "title": "Check the result yourself"
+    }
+  ],
+  "messages": [
+    "Save all attached files in the project under their own names, without changing them. Then run node run-examples.js and show me its output. That is all for now, so please do not review longest-run.js, try other lists on it, or mention any mistake or fix here or in a thread. Pass that request on to any thread you start. If there is a mistake, I want to find it myself.",
+    "Have the solver write slow-solution.js from exercise.md only, without opening longest-run.js. Once the solver has finished, have the builder compare longest-run.js with slow-solution.js on many small lists and build coding-judge.html. Leave each agent's model and thinking as I set them.\n\nIf there is a list where the two answers disagree, show me only one longer failing list. Until I ask, no one in this chat or in any thread should say what any mistake is, why the answers differ, or how to fix it. Pass that request on to any thread you start. Do not change longest-run.js yet.",
+    {
+      "text": "My short failing list is -166, -166. Have the builder explain why longest-run.js gave the wrong answer, fix longest-run.js, and rebuild coding-judge.html with the fixed file. When both are done, ask for my approval.",
+      "not for the reader": "It has this film's short list, -166, -166. The guide's message has a blank for yours."
+    }
+  ]
+}

@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Longest run judge</title>
+<style>
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    padding: 16px;
+    background: #F7F7F5;
+    color: #1A1A1A;
+    font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  .page { max-width: 1160px; margin: 0 auto; }
+  h1 { font-size: 20px; line-height: 1.3; margin: 0 0 12px; }
+  h2 { font-size: 17px; line-height: 1.3; margin: 0 0 8px; }
+  p { margin: 0; }
+  .columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+  .panel { min-width: 0; background: #FFFFFF; border: 1px solid #E3E3E0; border-radius: 8px; padding: 16px; }
+  label { display: block; margin-bottom: 6px; }
+  textarea {
+    display: block;
+    width: 100%;
+    height: 88px;
+    margin: 0;
+    padding: 8px 10px;
+    resize: none;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overflow-wrap: anywhere;
+    background: #FFFFFF;
+    color: #1A1A1A;
+    border: 1px solid #8A8A86;
+    border-radius: 6px;
+    font: 16px/1.45 ui-monospace, Menlo, Consolas, "Liberation Mono", monospace;
+  }
+  textarea[readonly] { background: #F7F7F5; border-color: #E3E3E0; }
+  textarea[aria-invalid="true"] { border: 2px solid #1A1A1A; padding: 7px 9px; }
+  button {
+    min-height: 40px;
+    padding: 8px 14px;
+    background: #FFFFFF;
+    color: #1A1A1A;
+    border: 1px solid #8A8A86;
+    border-radius: 6px;
+    font: inherit;
+    cursor: pointer;
+  }
+  button.main { background: #3F7D0F; border-color: #3F7D0F; color: #FFFFFF; }
+  button[aria-disabled="true"] { background: #F7F7F5; border-color: #E3E3E0; color: #5F5F5F; cursor: default; }
+  button:focus-visible, textarea:focus-visible { outline: 3px solid #3F7D0F; outline-offset: 2px; }
+  .buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .quiet { color: #5F5F5F; }
+  .message { min-height: 44px; margin-top: 6px; color: #5F5F5F; overflow-wrap: anywhere; }
+  .message.problem { color: #1A1A1A; font-weight: 600; }
+  .answers { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; margin-top: 14px; }
+  .answer { min-width: 0; border: 1px solid #E3E3E0; border-radius: 6px; padding: 8px 12px; }
+  .answer h3 { margin: 0; font-size: 15px; font-weight: 400; color: #5F5F5F; overflow-wrap: anywhere; }
+  .answer p { font-size: 28px; line-height: 1.25; font-weight: 600; }
+  .verdict { margin-top: 10px; padding: 9px 12px; border: 1px solid #E3E3E0; border-radius: 6px; font-weight: 600; }
+  .verdict.disagree { background: #1A1A1A; border-color: #1A1A1A; color: #FFFFFF; }
+  .status { min-height: 66px; margin-bottom: 10px; overflow-wrap: anywhere; }
+  .notes { margin-top: 14px; color: #5F5F5F; }
+  @media (max-width: 819px) {
+    .columns { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 480px) {
+    body { padding: 12px; }
+    .panel { padding: 12px; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Longest run judge</h1>
+  <main class="columns">
+    <section class="panel" aria-labelledby="list-title">
+      <h2 id="list-title">Compare both answers</h2>
+      <label for="list-input">Your list, separated by spaces or commas</label>
+      <textarea id="list-input" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="list-message"></textarea>
+      <p id="list-message" class="message" role="status"></p>
+      <div class="buttons">
+        <button type="button" id="load-button">Load the long failing list</button>
+      </div>
+      <div class="answers">
+        <div class="answer"><h3>longest-run.js</h3><p id="answer-longest">–</p></div>
+        <div class="answer"><h3>slow-solution.js</h3><p id="answer-slow">–</p></div>
+      </div>
+      <p id="verdict" class="verdict" role="status"></p>
+    </section>
+
+    <section class="panel" aria-labelledby="shorten-title">
+      <h2 id="shorten-title">Shorten a failing list</h2>
+      <p id="shorten-status" class="status" role="status"></p>
+      <label for="short-list" id="short-label">Current list</label>
+      <textarea id="short-list" readonly autocomplete="off" spellcheck="false"></textarea>
+      <p id="short-answers" class="message"></p>
+      <div class="buttons">
+        <button type="button" id="step-button" class="main">Remove one number</button>
+        <button type="button" id="all-button">Keep removing to the end</button>
+        <button type="button" id="restart-button">Start over</button>
+        <button type="button" id="copy-button">Copy</button>
+      </div>
+      <p id="copy-message" class="message" role="status"></p>
+    </section>
+  </main>
+  <p class="notes">This page runs JavaScript only and does not submit to a contest site. Code with an endless loop would freeze the page, though this exercise has none. The page starts fresh each time it is opened, so copy any list you want to keep.</p>
+</div>
+
+<script id="judge-core">
+// Calculation, comparison and list shortening. Nothing here touches the page,
+// so this whole script can also be run in Node.
+const Judge = (function () {
+  // Each file sits word for word in its own function, so neither longestRun
+  // can replace the other. Each gets its own "module" for its last line.
+  const longestRunFile = (function (module) {
+/* BEGIN longest-run.js */
+function longestRun(numbers) {
+  let count = 1;
+  let longest = 1;
+
+  for (let i = 1; i < numbers.length; i++) {
+    if (numbers[i] === numbers[i - 1]) {
+      count++;
+    } else {
+      longest = Math.max(longest, count);
+      count = 1;
+    }
+  }
+
+  return longest;
+}
+
+if (typeof module !== "undefined") module.exports = { longestRun };
+/* END longest-run.js */
+    return longestRun;
+  })({ exports: {} });
+
+  const slowSolutionFile = (function (module) {
+/* BEGIN slow-solution.js */
+// Slow, simple reference solution, written from exercise.md alone.
+// It looks at every stretch of neighbouring numbers, keeps the stretches
+// where all the numbers are equal, and returns the longest length found.
+
+function allEqual(stretch) {
+  return stretch.every((number) => number === stretch[0]);
+}
+
+function longestRun(numbers) {
+  let longest = 0;
+
+  for (let start = 0; start < numbers.length; start++) {
+    for (let end = start; end < numbers.length; end++) {
+      const stretch = numbers.slice(start, end + 1);
+      if (allEqual(stretch) && stretch.length > longest) {
+        longest = stretch.length;
+      }
+    }
+  }
+
+  return longest;
+}
+
+module.exports = { longestRun };
+/* END slow-solution.js */
+    return longestRun;
+  })({ exports: {} });
+
+  const MAX_COUNT = 100;
+  const MIN_VALUE = -1000;
+  const MAX_VALUE = 1000;
+
+  function problem(message) {
+    return { ok: false, numbers: [], message };
+  }
+
+  // Turns typed text into a list, following the rules in exercise.md.
+  function parseList(text) {
+    const cleaned = text.trim().replace(/^\[/, "").replace(/\]$/, "").trim()
+      .replace(/\u2212/g, "-").replace(/\s*,$/, "");
+    if (cleaned === "") return problem("The list is empty. Type at least one number.");
+    const parts = cleaned.split(/\s*,\s*|\s+/);
+    const numbers = [];
+    for (let i = 0; i < parts.length; i++) {
+      const part = parts[i];
+      const shown = part.length > 20 ? part.slice(0, 20) + "…" : part;
+      if (part === "") return problem("A number is missing beside a comma.");
+      if (!/^[+-]?\d+$/.test(part)) return problem(`“${shown}” is not a whole number.`);
+      const value = Number(part) + 0;
+      if (value < MIN_VALUE || value > MAX_VALUE) {
+        return problem(`${shown} is out of range. Use numbers from -1000 to 1000.`);
+      }
+      numbers.push(value);
+    }
+    if (numbers.length > MAX_COUNT) {
+      return problem(`This list has ${numbers.length} numbers. The most allowed is 100.`);
+    }
+    return { ok: true, numbers, message: "" };
+  }
+
+  // Each solution gets its own copy of the list.
+  function compare(numbers) {
+    const longest = longestRunFile(numbers.slice());
+    const slow = slowSolutionFile(numbers.slice());
+    return { longest, slow, agree: longest === slow };
+  }
+
+  // Tries each number from left to right and removes the first one that can go
+  // while the answers still disagree. Returns null if no number can go.
+  function removeOne(numbers) {
+    if (numbers.length <= 1 || compare(numbers).agree) return null;
+    for (let i = 0; i < numbers.length; i++) {
+      const rest = numbers.slice(0, i).concat(numbers.slice(i + 1));
+      if (!compare(rest).agree) return { numbers: rest, removed: numbers[i], position: i + 1 };
+    }
+    return null;
+  }
+
+  // Repeats removeOne until no number can go.
+  function removeAll(numbers) {
+    let current = numbers.slice();
+    let steps = 0;
+    for (let next = removeOne(current); next; next = removeOne(current)) {
+      current = next.numbers;
+      steps++;
+    }
+    return { numbers: current, steps };
+  }
+
+  return { longestRunFile, slowSolutionFile, parseList, compare, removeOne, removeAll };
+})();
+</script>
+
+<script id="judge-page">
+// Buttons and boxes only. All answers come from Judge above.
+(function () {
+  const LONG_FAILING_LIST = "-169, -169, -168, -166, -166, -167, -168, -166, -168, -166, -166, -166";
+  const HINT = "1 to 100 whole numbers, each from -1000 to 1000.";
+  const byId = (id) => document.getElementById(id);
+  const input = byId("list-input");
+  const shortList = byId("short-list");
+
+  let started = [];   // the failing list as typed or loaded
+  let current = [];   // the same list after any removals
+  let canStep = false;
+
+  const count = (n) => `${n} ${n === 1 ? "number" : "numbers"}`;
+
+  function setEnabled(id, on) {
+    byId(id).setAttribute("aria-disabled", on ? "false" : "true");
+  }
+  const isEnabled = (id) => byId(id).getAttribute("aria-disabled") !== "true";
+
+  function showShortening(lastAction) {
+    const active = current.length > 0;
+    const removed = started.length - current.length;
+    canStep = active && Judge.removeOne(current) !== null;
+    let status = "Enter a list where the two answers disagree, then remove one number at a time.";
+    let answers = "";
+    if (active) {
+      const result = Judge.compare(current);
+      answers = `On this list, longest-run.js gives ${result.longest} and slow-solution.js gives ${result.slow}.`;
+      if (canStep) {
+        status = `${lastAction} The answers disagree, and at least one more number can be removed.`;
+      } else if (current.length === 1) {
+        status = `${lastAction} Finished: no more numbers can be removed, because a list cannot be empty.`;
+      } else {
+        status = `${lastAction} Finished: no more numbers can be removed. Without any one of these, the answers match.`;
+      }
+    }
+    byId("shorten-status").textContent = status;
+    byId("short-label").textContent = active
+      ? `Current list: ${count(current.length)}, ${removed} removed`
+      : "Current list";
+    shortList.value = current.join(", ");
+    byId("short-answers").textContent = answers;
+    byId("copy-message").textContent = "";
+    setEnabled("step-button", canStep);
+    setEnabled("all-button", canStep);
+    setEnabled("restart-button", removed > 0);
+    setEnabled("copy-button", active);
+  }
+
+  function showTypedList(untouched) {
+    const parsed = Judge.parseList(input.value);
+    const message = byId("list-message");
+    const isProblem = !parsed.ok && !untouched;
+    const verdict = byId("verdict");
+    let failing = [];
+    message.textContent = isProblem ? parsed.message : parsed.ok ? `${count(parsed.numbers.length)}. This list follows the rules.` : HINT;
+    message.className = isProblem ? "message problem" : "message";
+    input.setAttribute("aria-invalid", isProblem ? "true" : "false");
+    if (parsed.ok) {
+      const result = Judge.compare(parsed.numbers);
+      byId("answer-longest").textContent = String(result.longest);
+      byId("answer-slow").textContent = String(result.slow);
+      verdict.textContent = result.agree ? "The answers match on this list." : "The answers disagree on this list.";
+      verdict.className = result.agree ? "verdict" : "verdict disagree";
+      if (!result.agree) failing = parsed.numbers;
+    } else {
+      byId("answer-longest").textContent = "–";
+      byId("answer-slow").textContent = "–";
+      verdict.textContent = isProblem ? "Correct the list to compare the answers." : "Type a list to compare the answers.";
+      verdict.className = "verdict";
+    }
+    // Extra spaces or commas do not undo removals; a different list does.
+    if (untouched || failing.join() !== started.join()) {
+      started = failing;
+      current = failing.slice();
+      showShortening("Ready to shorten.");
+    }
+  }
+
+  input.addEventListener("input", () => showTypedList(false));
+
+  byId("load-button").addEventListener("click", () => {
+    input.value = LONG_FAILING_LIST;
+    showTypedList(false);
+  });
+
+  byId("step-button").addEventListener("click", () => {
+    if (!isEnabled("step-button")) return;
+    const next = Judge.removeOne(current);
+    if (!next) return;
+    current = next.numbers;
+    showShortening(`Removed ${next.removed}, which was number ${next.position} in the list.`);
+  });
+
+  byId("all-button").addEventListener("click", () => {
+    if (!isEnabled("all-button")) return;
+    const result = Judge.removeAll(current);
+    current = result.numbers;
+    showShortening(`Removed ${count(result.steps)}, one at a time.`);
+  });
+
+  byId("restart-button").addEventListener("click", () => {
+    if (!isEnabled("restart-button")) return;
+    current = started.slice();
+    showShortening("Back to the full list.");
+  });
+
+  byId("copy-button").addEventListener("click", () => {
+    if (!isEnabled("copy-button")) return;
+    shortList.focus();
+    shortList.select();
+    let copied = false;
+    try {
+      copied = document.execCommand("copy");
+    } catch (error) {
+      copied = false;
+    }
+    byId("copy-message").textContent = copied
+      ? "Copied the current list."
+      : "The list is selected. Press Ctrl+C or Cmd+C to copy it.";
+  });
+
+  showTypedList(true);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,121 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:04.324
+You end up with a solution
+checked against a simpler one,
+
+00:00:04.324 --> 00:00:09.978
+plus an offline page for this
+exercise that shortens a failing list.
+
+00:00:10.783 --> 00:00:15.155
+Find the longest run of equal
+numbers next to each other.
+
+00:00:15.155 --> 00:00:18.160
+Compare with a slow, simple solution.
+
+00:00:18.160 --> 00:00:21.650
+If answers differ, at least one is wrong.
+
+00:00:21.650 --> 00:00:23.816
+Create the project first.
+
+00:00:23.816 --> 00:00:28.195
+The agent form only lists
+projects that already exist.
+
+00:00:29.850 --> 00:00:34.218
+The builder compares both
+solutions and builds the page.
+
+00:00:34.218 --> 00:00:38.143
+It only changes the
+starter solution if asked.
+
+00:00:38.533 --> 00:00:42.435
+For both agents, set Thinking
+to high, May to “Read,
+
+00:00:42.435 --> 00:00:47.509
+change files and run commands,”
+and Kept for to this project.
+
+00:00:49.217 --> 00:00:54.085
+The solver reads the sheet, told
+not to open the starter solution.
+
+00:00:54.085 --> 00:00:57.403
+Cowork doesn’t stop it from doing that.
+
+00:01:05.883 --> 00:01:09.393
+Attach the 4 files and run the examples.
+
+00:01:09.393 --> 00:01:12.704
+The starter solution passes all 5.
+
+00:01:12.817 --> 00:01:16.829
+The solver writes first,
+then the builder compares.
+
+00:01:16.829 --> 00:01:22.545
+The message asks for one longer failing
+list, if any, and no reason yet.
+
+00:01:25.967 --> 00:01:29.732
+The agents built it without
+opening it, so you try it.
+
+00:01:29.732 --> 00:01:32.019
+Start with a passing list.
+
+00:01:32.333 --> 00:01:34.735
+Type that list of 12 numbers.
+
+00:01:34.735 --> 00:01:37.137
+The starter solution gives 2.
+
+00:01:37.137 --> 00:01:39.255
+The slow one gives 3.
+
+00:01:39.767 --> 00:01:42.617
+Click Remove one number 10 times.
+
+00:01:42.617 --> 00:01:48.353
+A number goes only if the shorter
+list still fails. 12 becomes 2.
+
+00:01:48.533 --> 00:01:51.840
+That leaves -166, -166.
+
+00:01:51.840 --> 00:01:55.396
+Copy and write it down.
+
+00:02:02.433 --> 00:02:06.038
+The starter solution counted
+a run only when another
+
+00:02:06.038 --> 00:02:09.850
+number followed, so a run
+at the end was missed.
+
+00:02:09.850 --> 00:02:11.694
+1 line fixes it.
+
+00:02:11.900 --> 00:02:14.816
+Reopen the page and type that list.
+
+00:02:14.816 --> 00:02:18.328
+Both answers are 2, the same as by hand.
+
+00:02:26.733 --> 00:02:32.331
+Now, after your own check, press Approve
+on the card above the message box.
+
+00:02:35.617 --> 00:02:39.004
+You keep the offline
+judge and that short list.
+
+00:02:39.004 --> 00:02:43.205
+Passing many lists still
+doesn’t prove a solution right.
