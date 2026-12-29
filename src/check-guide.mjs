@@ -26,7 +26,9 @@ export function exampleProblems(html, downloads = false) {
     .replace(/(<script\b[^>]*>)([\s\S]*?)<\/script>/gi, (_, tag, inside) => { if (!/type\s*=\s*["']?application\/json/i.test(tag)) code.push(inside); return tag; })
     .replace(/<style\b[^>]*>([\s\S]*?)<\/style>/gi, (_, inside) => { css.push(inside); return ""; });
   const no = (text, pattern, what) => { const m = pattern.exec(text); if (m) found.push(`${what}: ${short(m[0].trim())}`); };
-  no(page, /<(?:link|base|iframe|frame|object|embed)\b[^>]*>|<meta\b[^>]*http-equiv[^>]*>/i, "it isn't self-contained");
+  // An icon written into the page itself brings in nothing, and a page's own Content-Security-Policy can only make the rules stricter.
+  const harmless = /<link\b(?=[^>]*\srel\s*=\s*["']?icon\b)(?=[^>]*\shref\s*=\s*["']?data:)[^>]*>|<meta\b(?=[^>]*\shttp-equiv\s*=\s*["']?content-security-policy\b)[^>]*>/gi;
+  no(page.replace(harmless, ""), /<(?:link|base|iframe|frame|object|embed)\b[^>]*>|<meta\b[^>]*http-equiv[^>]*>/i, "it isn't self-contained");
   no(page, /<[^>]*\s(?:src|srcset|poster|action|formaction|xlink:href)\s*=\s*(?!["']?(?:data:|#)|""|''|[\s>])[^\s>]+/i, "it isn't self-contained");
   no(page, /<a\b[^>]*\shref\s*=\s*(?!["']?(?:https?:|mailto:|#|credits\.txt["'\s>]))[^\s>]+/i, "it links to a file that won't be there");
   no(`${css.join("\n")}\n${page}`, /@import\b[^;]*|url\(\s*(?!["']?(?:data:|#))[^)]*\)/i, "it isn't self-contained");
