@@ -25,7 +25,7 @@ In **Automations → Agents**, choose **Create agent** for each of the two agent
 
 [agents]
 
-For each agent, set **Thinking** to **high**. Change **May** from **Only read the project** to **Read, change files and run commands**, and change **Kept for** from **Every project** to the project by its name. Leave **Runs on** and **Model** at **Default**, then save.
+For each agent, set **Thinking** to **high**. If the form has no **Thinking**, reload the browser page and open the form again. Change **May** from **Only read the project** to **Read, change files and run commands**, and change **Kept for** from **Every project** to the project by its name. Leave **Runs on** and **Model** at **Default**, then save.
 
 Leave `notebook-to-web-app-answer-key.csv` outside your Cowork project. It never has to go into the project, because you open it outside Cowork in “Check the result yourself” after running `notebook-answer.py` for your own new pair. Do not attach it in the chat, even without sending it, because Cowork stores an attached file in the project straight away.
 

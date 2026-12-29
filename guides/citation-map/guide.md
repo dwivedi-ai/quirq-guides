@@ -26,7 +26,7 @@ In **Automations → Agents**, choose **Create agent** for each of the two agent
 
 [agents]
 
-For each agent, set **Thinking** to **high**. Change **May** from **Only read the project** to **Read, change files and run commands**, and change **Kept for** from **Every project** to your project. For the project we named “Citation map”, Cowork shows it as `citation-map`, so the setting reads **citation-map only**. Leave **Runs on** and **Model** at **Default**, then save each agent.
+For each agent, set **Thinking** to **high**. If the form has no **Thinking**, reload the browser page and open the form again. Change **May** from **Only read the project** to **Read, change files and run commands**, and change **Kept for** from **Every project** to your project. For the project we named “Citation map”, Cowork shows it as `citation-map`, so the setting reads **citation-map only**. Leave **Runs on** and **Model** at **Default**, then save each agent.
 
 Result: Two saved agents showing **citation-map only** under **Kept for**. The mapper builds the page, and the checker checks it against the printed pages without changing the map.
 Picture: The checker’s settings showing Runs on **Default**, Model **Default**, Thinking **high**, May **Read, change files and run commands**, and Kept for **citation-map only**.

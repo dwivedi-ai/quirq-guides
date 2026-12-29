@@ -25,7 +25,7 @@ In **Automations → Agents**, choose **Create agent** for each of the two agent
 
 [agents]
 
-For each agent, set **Thinking** to **high**. Change **May** from **Only read the project** to **Read, change files and run commands**, and change **Kept for** from **Every project** to the project by its name. Leave **Runs on** and **Model** at **Default**, then save.
+For each agent, set **Thinking** to **high**. If the form has no **Thinking**, reload the browser page and open the form again. Change **May** from **Only read the project** to **Read, change files and run commands**, and change **Kept for** from **Every project** to the project by its name. Leave **Runs on** and **Model** at **Default**, then save.
 
 Leave `scholarship-desk-answer-key.csv` outside your Cowork project and open it only in “Check the result yourself”, after your update is saved. Do not attach it, even without sending it, because Cowork stores an attached file in the project straight away.
 

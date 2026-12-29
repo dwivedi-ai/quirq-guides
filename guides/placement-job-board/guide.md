@@ -27,7 +27,7 @@ In **Automations → Agents**, choose **Create agent** for each of the two agent
 
 [agents]
 
-For each agent, set **Thinking** to **high**. Change **May** from **Only read the project** to **Read, change files and run commands**, and change **Kept for** from **Every project** to your project. In our run, Cowork showed the project we named “Placement job board” as `placement-job-board`, so the setting read **placement-job-board only**. Leave **Runs on** and **Model** at **Default**, then save each agent.
+For each agent, set **Thinking** to **high**. If the form has no **Thinking**, reload the browser page and open the form again. Change **May** from **Only read the project** to **Read, change files and run commands**, and change **Kept for** from **Every project** to your project. In our run, Cowork showed the project we named “Placement job board” as `placement-job-board`, so the setting read **placement-job-board only**. Leave **Runs on** and **Model** at **Default**, then save each agent.
 
 Result: Two saved agents showing **placement-job-board only** under **Kept for**. The builder creates and updates the board, and the checker verifies every field, line number and decision against the notices.
 Picture: The checker’s settings, showing **Runs on** at **Default**, **Model** at **Default**, **Thinking** at **high**, **May** at **Read, change files and run commands**, and **Kept for** at **placement-job-board only**.

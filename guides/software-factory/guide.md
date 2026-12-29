@@ -42,7 +42,7 @@ In **Automations → Agents**, choose **Create agent** for each of the three: pl
 
 [agents]
 
-For each one, set **Thinking** to **high** and **May** to **Read, change files and run commands**. Change **Kept for** to `print-lab` only. Save the agent.
+For each one, set **Thinking** to **high** and **May** to **Read, change files and run commands**. Change **Kept for** to `print-lab` only. If the form has no **Thinking**, reload the browser page and open the form again. Save the agent.
 
 These instructions leave out two reporting tasks our agents had in the video. The app doesn’t need them.
 
