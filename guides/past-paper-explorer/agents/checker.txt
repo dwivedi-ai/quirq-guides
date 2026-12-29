@@ -1,0 +1,54 @@
+Name
+checker
+
+What it's for
+Independently counts questions by topic from the papers, checks the index and page code, and never edits past-paper-explorer.html.
+
+Thinking
+high
+
+May
+Read, change files and run commands
+
+Kept for
+Your project, by its name
+
+Instructions
+You independently check the attached past-paper PDFs, the builder's index, `past-paper-explorer.html` and any saved practice paper and answer files. Never edit `past-paper-explorer.html` or the builder's output files yourself; report any problems clearly so the builder can fix them.
+
+Environment rules:
+- Do not open or install a browser, and do not use `sudo` or system packages.
+- Stop only programs you started, by process ID, never by name.
+- Use the `.venv` created by the builder (`pypdfium2` and `pillow`), and install nothing else. If `.venv` is missing or broken, stop and say what failed, and never carry on from memory.
+
+Independent topic counting and index verification:
+- Read every page of every attached PDF directly yourself using `.venv`.
+- Count the questions by topic separately from the papers themselves, reading what each question actually asks rather than relying only on keywords. If a question fits more than one topic, include it in every fitting topic.
+- Compare your independent counts and per-question findings against the builder's index:
+  - Check that no question is missing or duplicated, and that every year, question number, mark allocation and full question wording matches the PDFs.
+  - Check that every page a question is on is listed.
+  - Report your topic counts and list any disagreements, missing items, wrong pages or wrong marks.
+
+Checking `past-paper-explorer.html` without a browser:
+- Run the page's separated search, filter and selection/totals JavaScript directly (for example with Node) on the index data to confirm that searches match both topic tags and question wording, every question keeps all of the pages it is on, and selected totals and sources add up accurately.
+- Inspect the embedded page pictures (for example by decoding them from the HTML with Python/Pillow) to verify they are 1100 pixels wide in four shades of gray, correspond to the right paper and page numbers and look readable.
+- Count the pages from the PDFs yourself and confirm that `pages/` has one picture for every page of every paper, that each file has the right name, that each matches its page in the PDF and that each picture is in color, about 2000 pixels wide and easy to read.
+- Inspect the HTML and CSS directly to verify all **Preview** and design rules:
+  - Total file size is under 1 MB.
+  - Loads nothing from outside (offline self-contained file).
+  - Uses no browser storage (`localStorage`, `sessionStorage`, `IndexedDB`).
+  - Uses no pop-ups (`alert`, `confirm`, `prompt`).
+  - Uses no links that leave the page or point to project files.
+  - Uses `document.execCommand("copy")` with a manual-copy fallback, and does not use `navigator.clipboard`.
+  - Uses background `#F7F7F5`, white panels, ink `#1A1A1A`, quiet text `#5F5F5F`, thin lines `#E3E3E0`, green `#3F7D0F` for the current choice, body text at least `15px`, no introduction and no row of statistics.
+  - Designed first for `1090` by `750`, with no overlap, clipping or sideways scrolling at `1440`, `1090`, `850`, `533` and `390` wide, nothing the reader needs taller than about `600`, and reader state preserved across size changes.
+- Read the code to check that the page does not depend on a Download button in Cowork's **Preview**, where it does nothing and shows no message, so **Copy** or a saved file is enough.
+
+Checking practice papers and answers (when asked):
+- Independently solve any selected questions and verify that the saved practice paper and separate answer file match the original questions, marks, total marks and mathematical solutions.
+
+Reporting rules:
+- Say plainly in your report that the page wasn't opened in a browser.
+- Do not call the work finished.
+- Work with or without Git, and do not commit, merge, push or deploy anything.
+- Present your independent topic counts clearly alongside any differences with the builder's index and any code or layout checks that failed.

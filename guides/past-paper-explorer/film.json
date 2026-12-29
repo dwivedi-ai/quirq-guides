@@ -1,0 +1,32 @@
+{
+  "duration": 175.1,
+  "chapters": [
+    {
+      "at": 9.82,
+      "title": "Save the two agents"
+    },
+    {
+      "at": 31.94,
+      "title": "Ask for the explorer"
+    },
+    {
+      "at": 48.27,
+      "title": "Search the papers"
+    },
+    {
+      "at": 87.24,
+      "title": "Build a practice paper"
+    },
+    {
+      "at": 128.84,
+      "title": "Check the result yourself"
+    }
+  ],
+  "messages": [
+    "Save all attached files in the project under their own names, without changing them. Have the builder index every question in these five PDFs by year, number, page, topic and marks, and make past-paper-explorer.html. Once the builder has finished, have the checker count the questions by topic separately from the papers and check the index and code. If a question fits two topics, give it both. Leave each agent's model and thinking as I set them.\n\nOnce the checker is satisfied, hand over past-paper-explorer.html to try.",
+    {
+      "text": "Practice paper: 6 questions, 55 marks\n\n1. 2022 Question 3, page 2, 9 marks\n2. 2023 Question 2, page 2, 9 marks\n3. 2024 Question 4, pages 2 and 3, 11 marks\n4. 2024 Question 5, page 3, 9 marks\n5. 2025 Question 4, page 3, 8 marks\n6. 2026 Question 4, page 3, 9 marks\n\nTotal: 55 marks\n\nHave the builder save this picked list as a practice paper, with the answers in a separate file. Once the paper is made, have the checker check the practice paper's answers. Then ask for my approval of past-paper-explorer.html.",
+      "not for the reader": "it begins with the list copied from the page, which is the reader's own; the words after the list are guide.md's second message"
+    }
+  ]
+}
