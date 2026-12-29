@@ -1,0 +1,875 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Degree planner</title>
+<style>
+:root{color-scheme:light;--bg:#F7F7F5;--panel:#FFFFFF;--ink:#1A1A1A;--quiet:#5F5F5F;--line:#E3E3E0;--green:#3F7D0F}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+main{max-width:1240px;margin:0 auto;padding:14px 20px 28px}
+h1,h2,h3,p,ul{margin:0}
+h1{font-size:21px;line-height:1.25}
+h2{font-size:18px;line-height:1.3}
+h3{font-size:15px;line-height:1.4}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border:1px solid #8A8A86;border-radius:8px;background:var(--panel);padding:7px 12px}
+button:hover{border-color:var(--ink)}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+button:disabled{color:var(--quiet);border-color:var(--line);cursor:default}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;min-width:0}
+.quiet{color:var(--quiet)}
+
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-bottom:10px}
+.picker{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.picker button{text-align:left;padding:7px 10px;line-height:1.3;overflow-wrap:break-word}
+.picker b{display:block}
+.picker button[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#FFFFFF}
+.status{margin:10px 0;min-height:21px}
+
+.routes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.route-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 14px}
+.finish{font-size:18px;font-weight:600}
+.limit{margin-top:4px}
+.limit.own{border-left:3px dashed var(--quiet);padding-left:9px}
+.limit.cat{border-left:3px solid var(--ink);padding-left:9px}
+.hint{margin-top:6px}
+.term{display:grid;grid-template-columns:92px minmax(0,1fr);gap:4px 10px;border-top:1px solid var(--line);margin-top:8px;padding-top:8px}
+.term-name{padding-top:5px}
+.term-name b,.term-name span{display:block}
+.courses{display:grid;gap:5px;min-width:0}
+.course{display:flex;justify-content:space-between;gap:10px;padding:5px 10px;border:1px solid var(--line);border-radius:8px;min-width:0}
+.course .name{min-width:0}
+.course .cr{flex:none;color:var(--quiet);white-space:nowrap}
+.none{padding:5px 0}
+button.course{display:block;width:100%;text-align:left;border:1px solid var(--ink);padding:5px 10px;background:#F1F1EE}
+button.course .line{display:flex;justify-content:space-between;gap:10px}
+button.course .mark{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 10px;font-weight:600}
+button.course .why{font-weight:400;text-decoration:underline;text-underline-offset:3px}
+button.course[aria-expanded="true"]{border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green);background:var(--panel)}
+button.course[aria-expanded="true"] .mark{color:var(--green)}
+.detail{border-left:3px solid var(--green);padding:4px 0 6px 12px;margin:2px 0 6px}
+.terms-moved{display:flex;flex-wrap:wrap;gap:2px 24px;margin-bottom:6px}
+.detail ul{list-style:none;padding:0;display:grid;gap:8px}
+.src{display:block;font-weight:600}
+.warn{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+
+.below{margin-top:16px}
+.copy{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:12px 16px;margin-top:10px;align-items:start}
+textarea{display:block;width:100%;height:330px;resize:vertical;border:1px solid #8A8A86;border-radius:8px;padding:10px;background:var(--bg);color:var(--ink);font:15px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:break-word}
+.copy button{width:100%;background:var(--green);border-color:var(--green);color:#FFFFFF;font-weight:600}
+.copy button:hover{border-color:var(--ink)}
+.copy-msg{margin-top:8px;min-height:42px}
+.notes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.notes ul{padding-left:20px;margin-top:6px}
+.notes li+li{margin-top:5px}
+.notes .panel>*+h2{margin-top:14px}
+
+@media (max-width:999px) and (min-width:760px){
+  .picker{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .picker b{display:inline}
+  .term{grid-template-columns:minmax(0,1fr)}
+  .term-name{display:flex;justify-content:space-between;gap:10px;padding-top:0}
+}
+@media (max-width:759px){
+  main{padding:12px 14px 24px}
+  .picker{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .picker button{padding:6px 8px}
+  .status{min-height:42px}
+  .routes,.notes{grid-template-columns:minmax(0,1fr);gap:12px}
+  .below{margin-top:12px}
+  .copy{grid-template-columns:minmax(0,1fr) 130px}
+}
+@media (max-width:479px){
+  main{padding:10px 10px 20px}
+  .panel{padding:12px}
+  .status{min-height:63px}
+  .picker{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .term{grid-template-columns:minmax(0,1fr)}
+  .term-name{display:flex;justify-content:space-between;gap:10px;padding-top:0}
+  .copy{grid-template-columns:minmax(0,1fr)}
+  .copy>div{order:-1}
+  .copy-msg{min-height:0}
+}
+</style>
+</head>
+<body>
+<main>
+  <section aria-labelledby="title">
+    <div class="top">
+      <h1 id="title">Take a course out of the plan</h1>
+      <button type="button" id="restore" disabled>Restore original plan</button>
+    </div>
+    <div class="picker" id="picker" role="group" aria-label="Remaining courses"></div>
+    <p class="status" id="status" role="status"></p>
+  </section>
+
+  <div class="routes" id="routes">
+    <section class="panel" id="route-faster" aria-label="Faster route"></section>
+    <section class="panel" id="route-lighter" aria-label="Lighter route"></section>
+  </div>
+
+  <section class="panel below" aria-labelledby="copy-title">
+    <h2 id="copy-title">Copy this plan for plan.json</h2>
+    <div class="copy">
+      <textarea id="plan-json" readonly spellcheck="false" aria-label="Both routes as JSON"></textarea>
+      <div>
+        <button type="button" id="copy">Copy</button>
+        <p class="copy-msg" id="copy-msg" role="status"></p>
+      </div>
+    </div>
+  </section>
+
+  <div class="notes below">
+    <section class="panel">
+      <h2>Catalogue rules, both routes</h2>
+      <ul id="rules"></ul>
+    </section>
+    <section class="panel">
+      <h2>Rhea’s own limit, lighter route only</h2>
+      <p id="own-limit"></p>
+      <h2>What this planner can’t tell you</h2>
+      <ul>
+        <li>It uses only the saved catalogue. It has no live timetable and doesn’t know which classes have free places.</li>
+        <li>It covers only the major’s courses, so “finishes” means the major, not graduation.</li>
+        <li>A college adviser has the last word.</li>
+      </ul>
+    </section>
+  </div>
+</main>
+
+<script id="planner-data">
+/* Facts only. RULES is the content of rules.json; HISTORY comes from course-history.md. */
+var RULES = {
+  "catalogue": {
+    "source": "catalogue.md",
+    "college": "Quillmere College",
+    "major": "Civil Engineering",
+    "years": "2026 to 2029",
+    "dated": "3 August 2026",
+    "page": 1,
+    "terms_in_year": [
+      "Spring",
+      "Fall"
+    ],
+    "summer_courses": false,
+    "course_count": 15,
+    "total_credits": 47,
+    "covers_only": "The courses of the Civil Engineering major. Other courses in the degree are not in it."
+  },
+  "catalogue_rules": [
+    {
+      "rule": 1,
+      "name": "Pass all 15 courses, each once",
+      "page": 1,
+      "text": "To complete the major, a student passes all 15 courses. Each is taken once.",
+      "constraint": {
+        "all_courses_required": true,
+        "courses": 15,
+        "each_taken_once": true
+      }
+    },
+    {
+      "rule": 2,
+      "name": "Courses needed first",
+      "page": 1,
+      "text": "Every course listed under \"Needs first\" must be passed with a C or better in an earlier term. When two courses are listed, both are required, and each must be passed with a C or better in an earlier term. The same term does not count.",
+      "constraint": {
+        "minimum_grade": "C",
+        "prerequisite_in_earlier_term": true,
+        "same_term_counts": false,
+        "all_listed_required": true
+      }
+    },
+    {
+      "rule": 3,
+      "name": "Terms offered",
+      "page": 1,
+      "text": "Every course runs every year, and only in the terms shown under \"Offered\".",
+      "constraint": {
+        "runs_every_year": true,
+        "only_in_offered_terms": true
+      }
+    },
+    {
+      "rule": 4,
+      "name": "Credits in one term",
+      "page": 1,
+      "text": "A student may take at most 9 credits of these courses in one term, and exactly 9 is allowed. There is no minimum, and a term may have none.",
+      "constraint": {
+        "max_credits_per_term": 9,
+        "exactly_max_allowed": true,
+        "min_credits_per_term": 0,
+        "empty_term_allowed": true
+      }
+    },
+    {
+      "rule": 5,
+      "name": "Order of grades",
+      "page": 1,
+      "text": "Grades from the highest are A, A-, B+, B, B-, C+, C, C-, D, F. C- and below do not meet Rule 2.",
+      "constraint": {
+        "grades_high_to_low": [
+          "A",
+          "A-",
+          "B+",
+          "B",
+          "B-",
+          "C+",
+          "C",
+          "C-",
+          "D",
+          "F"
+        ],
+        "lowest_grade_that_meets_rule_2": "C"
+      }
+    }
+  ],
+  "courses": [
+    {
+      "code": "MATH 101",
+      "name": "Algebra and Trigonometry",
+      "credits": 3,
+      "offered": [
+        "Fall",
+        "Spring"
+      ],
+      "needs_first": [],
+      "page": 2
+    },
+    {
+      "code": "MATH 151",
+      "name": "Calculus for Engineers",
+      "credits": 4,
+      "offered": [
+        "Fall",
+        "Spring"
+      ],
+      "needs_first": [
+        {
+          "course": "MATH 101",
+          "minimum_grade": "C"
+        }
+      ],
+      "page": 2
+    },
+    {
+      "code": "PHYS 120",
+      "name": "Mechanics",
+      "credits": 4,
+      "offered": [
+        "Spring"
+      ],
+      "needs_first": [
+        {
+          "course": "MATH 101",
+          "minimum_grade": "C"
+        }
+      ],
+      "page": 2
+    },
+    {
+      "code": "CIVL 110",
+      "name": "Surveying and Engineering Drawing",
+      "credits": 3,
+      "offered": [
+        "Fall"
+      ],
+      "needs_first": [],
+      "page": 2
+    },
+    {
+      "code": "STAT 210",
+      "name": "Statistics for Engineers",
+      "credits": 3,
+      "offered": [
+        "Fall",
+        "Spring"
+      ],
+      "needs_first": [
+        {
+          "course": "MATH 101",
+          "minimum_grade": "C"
+        }
+      ],
+      "page": 2
+    },
+    {
+      "code": "CIVL 201",
+      "name": "Statics",
+      "credits": 3,
+      "offered": [
+        "Fall"
+      ],
+      "needs_first": [
+        {
+          "course": "MATH 151",
+          "minimum_grade": "C"
+        },
+        {
+          "course": "PHYS 120",
+          "minimum_grade": "C"
+        }
+      ],
+      "page": 2
+    },
+    {
+      "code": "CIVL 202",
+      "name": "Mechanics of Materials",
+      "credits": 3,
+      "offered": [
+        "Spring"
+      ],
+      "needs_first": [
+        {
+          "course": "CIVL 201",
+          "minimum_grade": "C"
+        }
+      ],
+      "page": 2
+    },
+    {
+      "code": "CIVL 215",
+      "name": "Dynamics and Vibration Laboratory",
+      "credits": 2,
+      "offered": [
+        "Fall"
+      ],
+      "needs_first": [
+        {
+          "course": "PHYS 120",
+          "minimum_grade": "C"
+        }
+      ],
+      "page": 2
+    },
+    {
+      "code": "CIVL 230",
+      "name": "Environmental Field Methods",
+      "credits": 3,
+      "offered": [
+        "Fall"
+      ],
+      "needs_first": [
+        {
+          "course": "STAT 210",
+          "minimum_grade": "C"
+        }
+      ],
+      "page": 2
+    },
+    {
+      "code": "CIVL 310",
+      "name": "Fluid Mechanics",
+      "credits": 3,
+      "offered": [
+        "Spring"
+      ],
+      "needs_first": [
+        {
+          "course": "CIVL 201",
+          "minimum_grade": "C"
+        }
+      ],
+      "page": 3
+    },
+    {
+      "code": "CIVL 320",
+      "name": "Soil Mechanics",
+      "credits": 3,
+      "offered": [
+        "Spring"
+      ],
+      "needs_first": [
+        {
+          "course": "CIVL 202",
+          "minimum_grade": "C"
+        }
+      ],
+      "page": 3
+    },
+    {
+      "code": "CIVL 330",
+      "name": "Structural Analysis",
+      "credits": 3,
+      "offered": [
+        "Fall"
+      ],
+      "needs_first": [
+        {
+          "course": "CIVL 202",
+          "minimum_grade": "C"
+        }
+      ],
+      "page": 3
+    },
+    {
+      "code": "CIVL 410",
+      "name": "Hydrology and Water Resources",
+      "credits": 3,
+      "offered": [
+        "Fall"
+      ],
+      "needs_first": [
+        {
+          "course": "CIVL 310",
+          "minimum_grade": "C"
+        },
+        {
+          "course": "STAT 210",
+          "minimum_grade": "C"
+        }
+      ],
+      "page": 3
+    },
+    {
+      "code": "CIVL 420",
+      "name": "Foundation Design",
+      "credits": 3,
+      "offered": [
+        "Fall"
+      ],
+      "needs_first": [
+        {
+          "course": "CIVL 320",
+          "minimum_grade": "C"
+        }
+      ],
+      "page": 3
+    },
+    {
+      "code": "CIVL 490",
+      "name": "Capstone Design Project",
+      "credits": 4,
+      "offered": [
+        "Spring"
+      ],
+      "needs_first": [
+        {
+          "course": "CIVL 330",
+          "minimum_grade": "C"
+        },
+        {
+          "course": "CIVL 410",
+          "minimum_grade": "C"
+        }
+      ],
+      "page": 3
+    }
+  ],
+  "student_own_limits": [
+    {
+      "route": "lighter",
+      "max_credits_per_term": 6,
+      "exactly_max_allowed": true,
+      "source": "course-history.md",
+      "is_catalogue_rule": false,
+      "note": "Rhea's own choice for the lighter route. It is not a catalogue rule. The catalogue's Rule 4 still applies."
+    }
+  ]
+};
+var HISTORY = {
+  source: "course-history.md",
+  student: "Rhea",
+  next_term: { season: "Spring", year: 2027 },
+  passed: {
+    "MATH 101": "B-", "CIVL 110": "A-", "MATH 151": "B", "PHYS 120": "B+", "CIVL 201": "B+",
+    "STAT 210": "A-", "CIVL 202": "C", "CIVL 215": "A", "CIVL 230": "A"
+  },
+  routes: ["faster", "lighter"]
+};
+</script>
+
+<script id="planner-core">
+/* Planning and explaining. Uses no page elements, so it also runs in Node after planner-data. */
+var Planner = (function (rules, history) {
+  "use strict";
+  var MAX_TERMS = 24;
+  var byCode = {};
+  rules.courses.forEach(function (c) { byCode[c.code] = c; });
+  function rule(n) { return rules.catalogue_rules.filter(function (r) { return r.rule === n; })[0]; }
+  function number(code) { return Number(code.replace(/\D/g, "")); }
+  function byNumber(a, b) { return number(a) - number(b) || (a < b ? -1 : a > b ? 1 : 0); }
+
+  var grades = rule(5).constraint.grades_high_to_low;
+  var catalogueLimit = rule(4).constraint.max_credits_per_term;
+  var remaining = rules.courses.map(function (c) { return c.code; })
+    .filter(function (code) { return !history.passed[code]; }).sort(byNumber);
+
+  function ownLimit(route) {
+    var own = rules.student_own_limits.filter(function (l) { return l.route === route; })[0];
+    return own ? own.max_credits_per_term : null;
+  }
+  function limitFor(route) {
+    var own = ownLimit(route);
+    return own === null ? catalogueLimit : Math.min(own, catalogueLimit);
+  }
+
+  /* Term 0 is the first upcoming term. */
+  function term(i) {
+    var k = i + (history.next_term.season === "Fall" ? 1 : 0);
+    return { season: k % 2 ? "Fall" : "Spring", year: history.next_term.year + Math.floor(k / 2) };
+  }
+  function label(i) { var t = term(i); return t.season + " " + t.year; }
+  function offeredIn(code, i) { return byCode[code].offered.indexOf(term(i).season) >= 0; }
+
+  function meetsGrade(need) {
+    var got = history.passed[need.course];
+    return !!got && grades.indexOf(got) <= grades.indexOf(need.minimum_grade);
+  }
+  /* Courses still to be passed before this one. */
+  function openNeeds(code) {
+    return byCode[code].needs_first.filter(function (n) { return !history.passed[n.course]; })
+      .map(function (n) { return n.course; });
+  }
+  function blockedByGrade(code) {
+    return byCode[code].needs_first.some(function (n) { return history.passed[n.course] && !meetsGrade(n); });
+  }
+
+  /* Looks at every valid plan for each finishing term in turn, so the first
+     finishing term with a plan is the earliest. Among those: smallest sum of
+     term positions, then lower-numbered courses earlier. Courses are placed in
+     number order and terms tried from the earliest, so the first plan found
+     with a given sum is the one the last tie-break wants.
+     options.after = {code: term}: must be later than that term.
+     options.at = {code: term}: must be in that term. */
+  function solve(limit, options) {
+    var after = (options && options.after) || {}, at = (options && options.at) || {};
+    if (remaining.some(blockedByGrade)) { return null; }
+    var needs = {};
+    remaining.forEach(function (c) { needs[c] = openNeeds(c); });
+
+    for (var last = 0; last < MAX_TERMS; last++) {
+      var best = null, bestSum = Infinity, place = {}, load = [];
+      for (var i = 0; i <= last; i++) { load.push(0); }
+      var fits = function (code, t) {
+        if (!offeredIn(code, t)) { return false; }
+        if (code in after && t <= after[code]) { return false; }
+        if (code in at && t !== at[code]) { return false; }
+        if (load[t] + byCode[code].credits > limit) { return false; }
+        for (var other in place) {
+          if (needs[code].indexOf(other) >= 0 && place[other] >= t) { return false; }
+          if (needs[other].indexOf(code) >= 0 && t >= place[other]) { return false; }
+        }
+        return true;
+      };
+      var search = function (n, sum) {
+        if (sum >= bestSum) { return; }
+        if (n === remaining.length) { best = Object.assign({}, place); bestSum = sum; return; }
+        var code = remaining[n];
+        for (var t = 0; t <= last; t++) {
+          if (!fits(code, t)) { continue; }
+          place[code] = t; load[t] += byCode[code].credits;
+          search(n + 1, sum + t);
+          delete place[code]; load[t] -= byCode[code].credits;
+        }
+      };
+      search(0, 0);
+      if (best) { return { place: best, finish: last, sum: bestSum }; }
+    }
+    return null;
+  }
+
+  function coursesIn(plan, t) {
+    return remaining.filter(function (c) { return plan.place[c] === t; });
+  }
+  function credits(codes) {
+    return codes.reduce(function (sum, c) { return sum + byCode[c].credits; }, 0);
+  }
+  function termsOf(plan) {
+    var out = [];
+    for (var t = 0; t <= plan.finish; t++) {
+      var list = coursesIn(plan, t);
+      out.push({ index: t, label: label(t), courses: list, credits: credits(list) });
+    }
+    return out;
+  }
+
+  /* takenOut is a course code or null. */
+  function planRoute(route, takenOut) {
+    var original = solve(limitFor(route));
+    var plan = original;
+    if (original && takenOut) {
+      var after = {};
+      after[takenOut] = original.place[takenOut];
+      plan = solve(limitFor(route), { after: after });
+    }
+    var moved = [];
+    if (original && plan) {
+      moved = remaining.filter(function (c) { return plan.place[c] !== original.place[c]; });
+    }
+    return { route: route, takenOut: takenOut || null, original: original, plan: plan, moved: moved };
+  }
+
+  function words(list) {
+    return list.length < 2 ? list.join("") : list.slice(0, -1).join(", ") + " and " + list[list.length - 1];
+  }
+  function ruleSource(n, code) {
+    return "Catalogue Rule " + n + ", page " + rule(n).page + (code ? "; " + code + " is on page " + byCode[code].page : "");
+  }
+  function creditReason(route, code, t, others, wasThere) {
+    var have = credits(others), total = have + byCode[code].credits, own = ownLimit(route);
+    var overCatalogue = total > catalogueLimit;
+    var text = label(t) + (wasThere ? " already had " : " now has ") + words(others) + ", " + have + " credits. " +
+      code + (wasThere ? " would have made " : " would make ") + total + ", over " +
+      (overCatalogue ? "the catalogue’s limit of " + catalogueLimit : history.student + "’s own limit of " + own + ". The catalogue alone would allow it") + ".";
+    return overCatalogue
+      ? { kind: "catalogue", rule: 4, page: rule(4).page, source: ruleSource(4), text: text }
+      : { kind: "own", source: history.student + "’s own limit, not a catalogue rule", text: text };
+  }
+  function plannerReason(text) { return { kind: "order", source: "How the planner chooses", text: text }; }
+
+  /* What holding the course in term t would have cost, worked out by planning again. */
+  function costOfStaying(result, code, t) {
+    var options = { after: {}, at: {} };
+    if (result.takenOut) { options.after[result.takenOut] = result.original.place[result.takenOut]; }
+    options.at[code] = t;
+    var other = solve(limitFor(result.route), options);
+    var start = "With " + code + " in " + label(t) + ", ";
+    if (!other) { return start + "no valid plan is left."; }
+    if (other.finish > result.plan.finish) {
+      return start + "the route would finish in " + label(other.finish) + " instead of " + label(result.plan.finish) + ".";
+    }
+    if (other.sum > result.plan.sum) {
+      return start + "the route would finish no sooner, and its courses would come later overall.";
+    }
+    return start + "the plan would be just as quick, so the lower-numbered course goes first.";
+  }
+
+  function whyNotIn(result, code, t) {
+    var plan = result.plan, course = byCode[code];
+    if (code === result.takenOut && t === result.original.place[code]) {
+      return [{ kind: "taken", source: "Your change", text: "You took " + code + " out of " + label(t) + "." }];
+    }
+    if (!offeredIn(code, t)) {
+      return [{ kind: "catalogue", rule: 3, page: rule(3).page, source: ruleSource(3, code),
+        text: code + " isn’t offered in " + label(t) + ". It runs in " + course.offered.join(" and ") + " only." }];
+    }
+    var out = [];
+    var late = openNeeds(code).filter(function (c) { return plan.place[c] >= t; });
+    if (late.length) {
+      out.push({ kind: "catalogue", rule: 2, page: rule(2).page, source: ruleSource(2, code),
+        text: code + " needs " + words(late) + " passed with a C or better in an earlier term, and " +
+          words(late.map(function (c) { return c + " is now in " + label(plan.place[c]); })) + "." });
+      return out;
+    }
+    var others = coursesIn(plan, t);
+    if (credits(others) + course.credits > limitFor(result.route)) {
+      out.push(creditReason(result.route, code, t, others, false));
+    }
+    out.push(plannerReason(costOfStaying(result, code, t)));
+    return out;
+  }
+
+  function whyEarlier(result, code) {
+    var original = result.original, plan = result.plan, t = plan.place[code], out = [];
+    var before = coursesIn(original, t);
+    var late = openNeeds(code).filter(function (c) { return original.place[c] >= t; });
+    if (late.length) {
+      out.push({ kind: "catalogue", rule: 2, page: rule(2).page, source: ruleSource(2, code),
+        text: code + " needs " + words(late) + " in an earlier term. That is now the case, because " +
+          words(late.map(function (c) { return c + " moved to " + label(plan.place[c]); })) + "." });
+    }
+    if (credits(before) + byCode[code].credits > limitFor(result.route)) {
+      var reason = creditReason(result.route, code, t, before, true);
+      var left = before.filter(function (c) { return plan.place[c] !== t; });
+      reason.text += " " + words(left) + (left.length > 1 ? " have" : " has") + " now left " + label(t) + ", so there is room.";
+      out.push(reason);
+    }
+    out.push(plannerReason("Each course goes in as early as the rules and the limit allow."));
+    return out;
+  }
+
+  function explain(result, code) {
+    var from = result.original.place[code], to = result.plan.place[code], reasons = [];
+    if (to < from) {
+      reasons = whyEarlier(result, code);
+    } else {
+      for (var t = from; t < to; t++) { reasons = reasons.concat(whyNotIn(result, code, t)); }
+    }
+    return { course: code, oldTerm: label(from), newTerm: label(to), direction: to < from ? "earlier" : "later", reasons: reasons };
+  }
+
+  /* The catalogue is for 2026 to 2029; a new one may apply from Fall of its last year. */
+  function pastCatalogue(i) {
+    var end = Number(rules.catalogue.years.slice(-4)), t = term(i);
+    return t.year > end || (t.year === end && t.season === "Fall");
+  }
+
+  function planFile(results) {
+    var out = { routes: {}, taken_out: null };
+    results.forEach(function (r) {
+      var terms = {};
+      termsOf(r.plan).forEach(function (t) { if (t.courses.length) { terms[t.label] = t.courses; } });
+      out.routes[r.route] = { finishes: label(r.plan.finish), terms: terms };
+      if (r.takenOut) {
+        out.taken_out = out.taken_out || { course: r.takenOut, term: {} };
+        out.taken_out.term[r.route] = label(r.original.place[r.takenOut]);
+      }
+    });
+    return out;
+  }
+  function planText(results) {
+    return JSON.stringify(planFile(results), null, 2).replace(/\[\s+([^\]]*?)\s+\]/g, function (all, inner) {
+      return "[" + inner.replace(/\s*\n\s*/g, " ") + "]";
+    });
+  }
+
+  return {
+    remaining: remaining, routes: history.routes, course: function (code) { return byCode[code]; },
+    rules: rules.catalogue_rules, catalogueLimit: catalogueLimit, ownLimit: ownLimit, limitFor: limitFor,
+    label: label, solve: solve, planRoute: planRoute, termsOf: termsOf, explain: explain,
+    pastCatalogue: pastCatalogue, planFile: planFile, planText: planText, words: words
+  };
+})(RULES, HISTORY);
+if (typeof module !== "undefined" && module.exports) { module.exports = Planner; }
+</script>
+
+<script id="planner-ui">
+/* Buttons and boxes only. Every plan and reason comes from Planner. */
+(function () {
+  "use strict";
+  var state = { takenOut: null, open: { faster: null, lighter: null } };
+  var results = [];
+  var NAMES = { faster: "Faster", lighter: "Lighter" };
+  function $(id) { return document.getElementById(id); }
+  function el(tag, cls, content) {
+    var node = document.createElement(tag);
+    if (cls) { node.className = cls; }
+    (Array.isArray(content) ? content : content === undefined ? [] : [content]).forEach(function (c) {
+      node.appendChild(typeof c === "string" ? document.createTextNode(c) : c);
+    });
+    return node;
+  }
+  function count(n) { return n + (n === 1 ? " credit" : " credits"); }
+  function idOf(route, code) { return "move-" + route + "-" + code.replace(" ", "-"); }
+
+  function courseName(code) {
+    return el("span", "name", [el("b", "", code), " " + Planner.course(code).name]);
+  }
+  function detailBox(result, code) {
+    var why = Planner.explain(result, code);
+    var box = el("div", "detail", [
+      el("div", "terms-moved", [
+        el("span", "", [el("span", "quiet", "Old term: "), el("b", "", why.oldTerm)]),
+        el("span", "", [el("span", "quiet", "New term: "), el("b", "", why.newTerm)])
+      ]),
+      el("ul", "", why.reasons.map(function (r) {
+        return el("li", "", [el("span", "src", r.source), r.text]);
+      }))
+    ]);
+    box.id = idOf(result.route, code) + "-why";
+    return box;
+  }
+  function courseRow(result, code) {
+    var cr = el("span", "cr", count(Planner.course(code).credits));
+    if (result.moved.indexOf(code) < 0) { return [el("div", "course", [courseName(code), cr])]; }
+    var from = result.original.place[code], later = result.plan.place[code] > from;
+    var open = state.open[result.route] === code;
+    var button = el("button", "course", [
+      el("span", "line", [courseName(code), cr]),
+      el("span", "mark", [
+        el("span", "", (later ? "↓ Moved later, was " : "↑ Moved earlier, was ") + Planner.label(from)),
+        el("span", "why", open ? "Hide why" : "See why")
+      ])
+    ]);
+    button.type = "button";
+    button.id = idOf(result.route, code);
+    button.setAttribute("aria-expanded", open ? "true" : "false");
+    button.addEventListener("click", function () {
+      state.open[result.route] = open ? null : code;
+      drawRoute(result);
+      $(idOf(result.route, code)).focus({ preventScroll: true });
+    });
+    return open ? [button, detailBox(result, code)] : [button];
+  }
+
+  function drawRoute(result) {
+    var box = $("route-" + result.route), own = Planner.ownLimit(result.route);
+    box.textContent = "";
+    if (!result.plan) {
+      box.appendChild(el("h2", "", NAMES[result.route]));
+      box.appendChild(el("p", "", "No valid plan was found."));
+      return;
+    }
+    var finish = Planner.label(result.plan.finish), was = Planner.label(result.original.finish);
+    box.appendChild(el("div", "route-head", [
+      el("h2", "", NAMES[result.route]),
+      el("p", "", [el("span", "finish", "Finishes " + finish)].concat(
+        !result.takenOut ? [] : [el("span", "quiet", finish === was ? " (no change)" : " (was " + was + ")")]))
+    ]));
+    box.appendChild(own === null
+      ? el("p", "limit cat", "Catalogue limit: " + Planner.catalogueLimit + " credits a term (Rule 4, page " + Planner.rules[3].page + ")")
+      : el("p", "limit own", "Rhea’s own limit: " + own + " credits a term (not a catalogue rule)"));
+    Planner.termsOf(result.plan).forEach(function (t) {
+      var rows = [];
+      t.courses.forEach(function (code) { rows = rows.concat(courseRow(result, code)); });
+      if (!rows.length) { rows.push(el("p", "none quiet", "No courses of the major")); }
+      box.appendChild(el("div", "term", [
+        el("div", "term-name", [el("b", "", t.label), el("span", "quiet", count(t.credits))]),
+        el("div", "courses", rows)
+      ]));
+    });
+    if (Planner.pastCatalogue(result.plan.finish)) {
+      box.appendChild(el("p", "warn", "This catalogue is for " + RULES.catalogue.years + ". " + finish +
+        " may come under the next one, so check it with an adviser."));
+    }
+  }
+
+  function drawStatus() {
+    var text = "Original plan. Nothing is taken out.";
+    if (state.takenOut) {
+      var from = results.map(function (r) { return Planner.label(r.original.place[state.takenOut]); });
+      text = state.takenOut + " is out of " + (from[0] === from[1] ? from[0] + " in both routes."
+        : from[0] + " in Faster and " + from[1] + " in Lighter.") + " Pick a moved course to see why it moved.";
+    }
+    $("status").textContent = text;
+  }
+
+  function draw() {
+    results = Planner.routes.map(function (route) { return Planner.planRoute(route, state.takenOut); });
+    Array.prototype.forEach.call($("picker").children, function (b) {
+      b.setAttribute("aria-pressed", b.getAttribute("data-course") === state.takenOut ? "true" : "false");
+    });
+    $("restore").disabled = !state.takenOut;
+    drawStatus();
+    results.forEach(drawRoute);
+    $("plan-json").value = results.every(function (r) { return r.plan; }) ? Planner.planText(results) : "";
+    $("copy-msg").textContent = "";
+  }
+  function takeOut(code) {
+    state.takenOut = code;
+    state.open = { faster: null, lighter: null };
+    draw();
+  }
+
+  Planner.remaining.forEach(function (code) {
+    var b = el("button", "", [el("b", "", code), " " + Planner.course(code).name]);
+    b.type = "button";
+    b.setAttribute("data-course", code);
+    b.addEventListener("click", function () { takeOut(state.takenOut === code ? null : code); });
+    $("picker").appendChild(b);
+  });
+  $("restore").addEventListener("click", function () { takeOut(null); });
+
+  $("copy").addEventListener("click", function () {
+    var box = $("plan-json"), ok = false;
+    box.focus({ preventScroll: true });
+    box.select();
+    box.setSelectionRange(0, box.value.length);
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    $("copy-msg").textContent = ok ? "Copied. Paste it into the chat to have it saved as plan.json."
+      : "Copying didn’t work. The text is selected: press Ctrl+C or Cmd+C.";
+  });
+
+  Planner.rules.forEach(function (r) {
+    $("rules").appendChild(el("li", "", [el("b", "", "Rule " + r.rule + ", page " + r.page + ". "), r.text]));
+  });
+  $("own-limit").textContent = "No more than " + Planner.ownLimit("lighter") +
+    " credits of the major in one term. This is Rhea’s choice, from course-history.md. It is not a catalogue rule.";
+  draw();
+})();
+</script>
+</body>
+</html>

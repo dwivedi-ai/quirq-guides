@@ -1,0 +1,36 @@
+{
+  "duration": 174,
+  "chapters": [
+    {
+      "at": 10.02,
+      "title": "Save the two agents"
+    },
+    {
+      "at": 33.57,
+      "title": "Ask for the planner"
+    },
+    {
+      "at": 52.14,
+      "title": "Compare both routes"
+    },
+    {
+      "at": 78.65,
+      "title": "Drop one course"
+    },
+    {
+      "at": 109.6,
+      "title": "Save the plan"
+    },
+    {
+      "at": 125.09,
+      "title": "Check the result yourself"
+    }
+  ],
+  "messages": [
+    "Save both attached files in the project under their own names, without changing them. Have the builder save the catalogue's rules and courses with their pages in rules.json, work out the two routes Rhea wants, and build degree-planner.html. Only after the builder has finished, have the checker test both plans against every rule from catalogue.md itself. Leave each agent's model and thinking as I set them.\n\nOnce the checker is satisfied, hand over the page for me to try.",
+    {
+      "text": "{\n  \"routes\": {\n    \"faster\": {\n      \"finishes\": \"Fall 2028\",\n      \"terms\": {\n        \"Spring 2027\": [\"CIVL 310\"],\n        \"Fall 2027\": [\"CIVL 330\", \"CIVL 410\"],\n        \"Spring 2028\": [\"CIVL 320\", \"CIVL 490\"],\n        \"Fall 2028\": [\"CIVL 420\"]\n      }\n    },\n    \"lighter\": {\n      \"finishes\": \"Spring 2029\",\n      \"terms\": {\n        \"Spring 2027\": [\"CIVL 310\"],\n        \"Fall 2027\": [\"CIVL 330\", \"CIVL 410\"],\n        \"Spring 2028\": [\"CIVL 320\"],\n        \"Fall 2028\": [\"CIVL 420\"],\n        \"Spring 2029\": [\"CIVL 490\"]\n      }\n    }\n  },\n  \"taken_out\": {\n    \"course\": \"CIVL 320\",\n    \"term\": {\n      \"faster\": \"Spring 2027\",\n      \"lighter\": \"Spring 2027\"\n    }\n  }\n}\n\nSave this plan as plan.json exactly as pasted. Then have the checker test plan.json against every rule in catalogue.md. Then ask for my approval of degree-planner.html.",
+      "not for the reader": "The plan at the top is what the page's own Copy button gives. The guide has the sentences after it."
+    }
+  ]
+}

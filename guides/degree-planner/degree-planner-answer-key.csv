@@ -1,0 +1,15 @@
+route,course_taken_out,finishes,CIVL 310,CIVL 320,CIVL 330,CIVL 410,CIVL 420,CIVL 490
+faster,none,Spring 2028,Spring 2027,Spring 2027,Fall 2027,Fall 2027,Fall 2027,Spring 2028
+faster,CIVL 310,Spring 2029,Spring 2028,Spring 2027,Fall 2027,Fall 2028,Fall 2027,Spring 2029
+faster,CIVL 320,Fall 2028,Spring 2027,Spring 2028,Fall 2027,Fall 2027,Fall 2028,Spring 2028
+faster,CIVL 330,Spring 2029,Spring 2027,Spring 2027,Fall 2028,Fall 2027,Fall 2027,Spring 2029
+faster,CIVL 410,Spring 2029,Spring 2027,Spring 2027,Fall 2027,Fall 2028,Fall 2027,Spring 2029
+faster,CIVL 420,Fall 2028,Spring 2027,Spring 2027,Fall 2027,Fall 2027,Fall 2028,Spring 2028
+faster,CIVL 490,Spring 2029,Spring 2027,Spring 2027,Fall 2027,Fall 2027,Fall 2027,Spring 2029
+lighter,none,Fall 2028,Spring 2027,Spring 2027,Fall 2027,Fall 2027,Fall 2028,Spring 2028
+lighter,CIVL 310,Spring 2029,Spring 2028,Spring 2027,Fall 2027,Fall 2028,Fall 2027,Spring 2029
+lighter,CIVL 320,Spring 2029,Spring 2027,Spring 2028,Fall 2027,Fall 2027,Fall 2028,Spring 2029
+lighter,CIVL 330,Spring 2029,Spring 2027,Spring 2027,Fall 2028,Fall 2027,Fall 2027,Spring 2029
+lighter,CIVL 410,Spring 2029,Spring 2027,Spring 2027,Fall 2027,Fall 2028,Fall 2027,Spring 2029
+lighter,CIVL 420,Fall 2029,Spring 2027,Spring 2027,Fall 2027,Fall 2027,Fall 2029,Spring 2028
+lighter,CIVL 490,Spring 2029,Spring 2027,Spring 2027,Fall 2027,Fall 2027,Fall 2028,Spring 2029
