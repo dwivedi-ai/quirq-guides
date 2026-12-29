@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Application desk</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#F7F7F5;color:#1A1A1A;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;overflow-wrap:anywhere}
+main{max-width:1120px;margin:0 auto;padding:12px 20px 20px}
+h1{font-size:21px;line-height:1.3;margin:0 0 8px;font-weight:650}
+h3{font-size:16px;line-height:1.4;margin:0;font-weight:650}
+h4{font-size:15px;margin:0 0 2px;font-weight:400;color:#5F5F5F}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer;margin:0}
+button:focus-visible,textarea:focus-visible{outline:2px solid #3F7D0F;outline-offset:2px}
+.quiet,.where{color:#5F5F5F}
+.awards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.award{display:flex;flex-direction:column;min-width:0;text-align:left;background:#FFF;border:1px solid #E3E3E0;border-radius:10px;padding:9px 14px;box-shadow:inset 0 0 0 1px transparent}
+.award:hover{border-color:#5F5F5F}
+.award[aria-pressed=true]{border-color:#3F7D0F;box-shadow:inset 0 0 0 1px #3F7D0F}
+.top{display:flex;flex-wrap:wrap;gap:4px 10px;justify-content:space-between;align-items:center;margin-bottom:2px}
+.name{font-size:17px;font-weight:650}
+.chip{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;border:1px solid #E3E3E0;border-radius:99px;padding:0 10px 0 8px;line-height:24px;background:#FFF;color:#1A1A1A;font-weight:400}
+.chip b{font-weight:700}
+.c-ruled-out,.c-not-met{background:#1A1A1A;border-color:#1A1A1A;color:#FFF}
+.c-to-confirm,.c-unknown{border:1px dashed #1A1A1A}
+.tabs{display:flex;margin-top:10px;border-bottom:1px solid #E3E3E0}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:9px 16px 7px;margin-bottom:-1px;color:#5F5F5F;white-space:nowrap}
+.tabs button:hover{color:#1A1A1A}
+.tabs button[aria-selected=true]{color:#3F7D0F;border-bottom-color:#3F7D0F;font-weight:650}
+.panel{background:#FFF;border:1px solid #E3E3E0;border-top:0;border-radius:0 0 10px 10px;padding:10px 18px 12px}
+.verdict{padding-bottom:8px}
+.cond{display:grid;grid-template-columns:150px minmax(0,1fr) minmax(0,1fr);gap:0 20px;border-top:1px solid #E3E3E0;padding:7px 0}
+.cond.head{padding:4px 0;color:#5F5F5F}
+.cond h4{display:none}
+.side{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.fold{display:none}
+.settle{background:#F7F7F5;border:1px solid #E3E3E0;border-radius:8px;padding:7px 12px}
+.cond .settle{grid-column:2/-1;margin-top:6px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 28px;padding:8px 0 12px}
+.kind{font-size:17px}
+.date{font-size:27px;line-height:1.25;font-weight:650}
+.time{font-size:17px;margin-bottom:8px}
+.gap{margin-top:14px}
+.bar{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;min-height:36px;padding-bottom:6px}
+.btn{background:#FFF;border:1px solid #5F5F5F;border-radius:8px;padding:8px 16px;min-height:40px}
+.btn:hover{border-color:#1A1A1A;background:#F7F7F5}
+.btn.small{padding:2px 12px;min-height:30px}
+.btn.main{background:#1A1A1A;border-color:#1A1A1A;color:#FFF;font-weight:650}
+.btn.main:hover{background:#333}
+.paper{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:8px 24px;align-items:center;border-top:1px solid #E3E3E0;padding:10px 0}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid #E3E3E0;border-radius:8px;overflow:hidden}
+.seg button{background:#FFF;border:0;border-left:1px solid #E3E3E0;padding:9px 4px;white-space:nowrap}
+.seg button:first-child{border-left:0}
+.seg button:hover{background:#F7F7F5}
+.seg button:focus-visible{outline-offset:-3px}
+.seg button[aria-pressed=true]{background:#3F7D0F;color:#FFF;font-weight:650}
+.seg button[aria-pressed=true]:focus-visible{outline-color:#FFF}
+.updates{display:grid;grid-template-columns:minmax(0,1fr) 270px;grid-template-areas:"list list" "box act";gap:10px 20px}
+.list{grid-area:list}
+ul{margin:0;padding:0;list-style:none}
+#box{grid-area:box;display:block;width:100%;height:340px;resize:none;border:1px solid #E3E3E0;border-radius:8px;background:#F7F7F5;color:#1A1A1A;padding:10px 12px;font:15px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;white-space:pre-wrap}
+.act{grid-area:act;display:flex;flex-direction:column;gap:8px}
+#said{min-height:66px}
+@media (max-width:759px){
+  main{padding:10px 14px 16px}
+  .awards{gap:8px}
+  .award{padding:8px 11px}
+  .tabs button{flex:1 1 auto;padding-left:6px;padding-right:6px}
+  .panel{padding:10px 14px 12px}
+  .cond{display:block;padding:0}
+  .cond.head,.side{display:none}
+  .cond h4{display:block}
+  .fold{display:flex;align-items:center;gap:10px;width:100%;min-height:42px;padding:6px 0;background:none;border:0;text-align:left}
+  .flabel{flex:1;font-size:16px;font-weight:650}
+  .fold:focus-visible{outline-offset:-2px}
+  .chev{width:9px;height:9px;margin:0 5px 0 2px;border:solid #5F5F5F;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
+  .open .chev{transform:translateY(2px) rotate(225deg)}
+  .says,.rec,.cond .settle{display:none}
+  .open .says,.open .rec,.open .settle{display:block;margin:0 0 9px}
+  .two{grid-template-columns:minmax(0,1fr);padding-top:2px}
+  .date{font-size:23px}
+  .gap{margin-top:10px}
+  .paper{grid-template-columns:minmax(0,1fr);padding:9px 0 11px}
+  .updates{grid-template-columns:minmax(0,1fr);grid-template-areas:"list" "act" "box"}
+  .act{display:grid;grid-template-columns:1fr 1fr}
+  .act .wide{grid-column:1/-1}
+  #said{min-height:44px}
+  #box{height:230px}
+}
+@media (min-width:460px) and (max-width:619px){
+  .top{flex-direction:column;align-items:flex-start}
+}
+@media (max-width:459px){
+  .awards{grid-template-columns:minmax(0,1fr)}
+  .award{padding:7px 11px}
+}
+</style>
+</head>
+<body>
+<main>
+<h1>Application desk</h1>
+<div class="awards" id="awards" role="group" aria-label="Awards"></div>
+<div class="tabs" id="tabs" role="tablist" aria-label="Award details">
+<button type="button" role="tab" id="t-conditions" data-tab="conditions" aria-controls="p-conditions">Conditions</button>
+<button type="button" role="tab" id="t-deadline" data-tab="deadline" aria-controls="p-deadline">Deadline</button>
+<button type="button" role="tab" id="t-papers" data-tab="papers" aria-controls="p-papers">Papers</button>
+<button type="button" role="tab" id="t-updates" data-tab="updates" aria-controls="p-updates">Updates</button>
+</div>
+<div class="panel" id="p-conditions" role="tabpanel" aria-labelledby="t-conditions"></div>
+<div class="panel" id="p-deadline" role="tabpanel" aria-labelledby="t-deadline" hidden></div>
+<div class="panel" id="p-papers" role="tabpanel" aria-labelledby="t-papers" hidden></div>
+<div class="panel" id="p-updates" role="tabpanel" aria-labelledby="t-updates" hidden>
+<div class="updates">
+<ul class="list" id="changes"></ul>
+<textarea id="box" readonly spellcheck="false" aria-label="Desk data for awards.json"></textarea>
+<div class="act">
+<button type="button" class="btn main" id="copy">Copy</button>
+<button type="button" class="btn" id="download">Download</button>
+<p class="quiet wide">Copy works in Preview. Download works when the page is open in a browser.</p>
+<p class="wide" id="said" role="status"></p>
+<button type="button" class="btn wide" id="undo" hidden>Undo all changes</button>
+</div>
+</div>
+</div>
+</main>
+<script type="application/json" id="awards-data">{"awards": [{"reference": "ET-2027", "name": "Ellerby Scholarship", "giver": "Ellerby Trust", "amount": "$2,500, paid once", "source": "award-1.pdf", "conditions": [{"about": "branch", "result": "met", "quote": "Applicants must study Civil Engineering or Environmental Engineering.", "line": 7, "evidence": "Branch: Civil Engineering (student-record.md)."}, {"about": "enrolment", "result": "met", "quote": "Applicants must be enrolled full time for Spring 2027.", "line": 8, "evidence": "Spring 2027, enrolled full time (student-record.md)."}, {"about": "gpa", "result": "met", "quote": "Applicants must have a cumulative GPA of 3.00 or higher, on a 4.0 scale.", "line": 9, "evidence": "Cumulative GPA 3.20 on a 4.0 scale, Fall 2026 included (student-record.md)."}, {"about": "credits", "result": "met", "quote": "Applicants must have at least 60 credits completed by 31 December 2026.", "line": 10, "evidence": "75 of 120 credits completed, Fall 2026 included (student-record.md)."}, {"about": "home", "result": "unknown", "quote": "Applicants must have a permanent home address in Illinois.", "line": 11, "evidence": "No home address on record. Only the college is listed as in Illinois (student-record.md)."}], "overall": "to confirm", "documents": [{"name": "Official transcript", "state": "held"}, {"name": "Enrolment letter for Spring 2027", "state": "held"}, {"name": "Recommendation letter", "state": "asked for"}], "deadline": {"kind": "received by", "date": "2027-04-08", "time": "16:00", "time_zone": "Central Time", "quote": "Documents must be received by Thursday 8 April 2027, 4:00 p.m., Central Time.", "line": 15}}, {"reference": "TF-61", "name": "Tarrowby Award", "giver": "Tarrowby Foundation", "amount": "$4,000, paid once", "source": "award-2.pdf", "conditions": [{"about": "branch", "result": "met", "quote": "Applicants must study any branch of engineering.", "line": 3, "evidence": "Branch: Civil Engineering (student-record.md)."}, {"about": "enrolment", "result": "met", "quote": "Applicants must be enrolled full time for Spring 2027.", "line": 4, "evidence": "Spring 2027, enrolled full time (student-record.md)."}, {"about": "gpa", "result": "met", "quote": "Applicants must hold a cumulative GPA of 3.20 or higher, on a 4.0 scale.", "line": 5, "evidence": "Cumulative GPA 3.20 on a 4.0 scale, Fall 2026 included, exactly the minimum (student-record.md)."}, {"about": "credits", "result": "not met", "quote": "Applicants must have at least 90 credits completed by 31 December 2026.", "line": 6, "evidence": "75 of 120 credits completed, Fall 2026 included, which is 15 short of 90 (student-record.md)."}], "overall": "ruled out", "documents": [{"name": "Official transcript", "state": "held"}, {"name": "Résumé, one page", "state": "held"}], "deadline": {"kind": "postmarked by", "date": "2027-04-01", "time": null, "time_zone": null, "quote": "All materials must be postmarked by Thursday 1 April 2027.", "line": 10}}]}</script>
+<script type="application/json" id="notes-data">{"ET-2027": {"settles": {"home": "your permanent home address, which isn’t in your files. In Illinois, this condition is met. Anywhere else, it rules the award out."}, "sending": {"quote": "Send documents to the Scholarship Office, Quillmere College, on paper, by post or by hand.", "line": 16}, "papers": {"Official transcript": {"quote": "Official transcript, dated 1 December 2026 or later.", "line": 12, "record": "Held, dated 18 December 2026 (documents.md)."}, "Enrolment letter for Spring 2027": {"quote": "Enrolment letter for Spring 2027.", "line": 13, "record": "Held, dated 16 December 2026, full time (documents.md)."}, "Recommendation letter": {"quote": "Recommendation letter, from a teacher who has taught the applicant in their branch.", "line": 14, "record": "On 18 December 2026: not held, nobody asked yet (documents.md)."}}}, "TF-61": {"open": "line 9 mentions an application form with the postal address on it. The form isn’t in the notice’s list of papers, and your files don’t mention it. Ask the Tarrowby Foundation.", "sending": {"quote": "Materials must be sent by post to the Tarrowby Foundation, at the address on its application form.", "line": 9}, "papers": {"Official transcript": {"quote": "Required document: Official transcript.", "line": 7, "record": "Held, dated 18 December 2026 (documents.md)."}, "Résumé, one page": {"quote": "Required document: Résumé, one page.", "line": 8, "record": "Held, dated 12 December 2026, one page (documents.md)."}}}}</script>
+<script id="desk-logic">
+// Pure functions only: no page, no buttons. Node can run this directly.
+var DeskLogic = (function () {
+  var STATES = ["held", "missing", "asked for"];
+  var ABOUT = { branch: "Branch", enrolment: "Enrolment", gpa: "GPA", credits: "Credits", home: "Home address" };
+  var MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  var DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+  function clone(x) { return JSON.parse(JSON.stringify(x)); }
+  function overall(conditions) {
+    var r = conditions.map(function (c) { return c.result; });
+    if (r.indexOf("not met") >= 0) return "ruled out";
+    if (r.indexOf("unknown") >= 0) return "to confirm";
+    return "can apply";
+  }
+  function lineLabel(line) {
+    return /^\d+$/.test(String(line)) ? "line " + line : String(line);
+  }
+  function formatDate(iso, noDay) {
+    var p = iso.split("-").map(Number);
+    var day = DAYS[new Date(Date.UTC(p[0], p[1] - 1, p[2])).getUTCDay()];
+    return (noDay ? "" : day + " ") + p[2] + " " + MONTHS[p[1] - 1] + " " + p[0];
+  }
+  function formatTime(t) {
+    if (!t) return null;
+    var p = t.split(":").map(Number);
+    return (p[0] % 12 || 12) + ":" + String(p[1]).padStart(2, "0") + (p[0] < 12 ? " a.m." : " p.m.");
+  }
+  function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+  function deadlineText(d) {
+    return [cap(d.kind) + " " + formatDate(d.date), formatTime(d.time), d.time_zone].filter(Boolean).join(", ");
+  }
+  function setState(data, a, d, state) {
+    if (STATES.indexOf(state) < 0) throw new Error("Unknown state: " + state);
+    var next = clone(data);
+    next.awards[a].documents[d].state = state;
+    return next;
+  }
+  function changes(before, after) {
+    var out = [];
+    after.awards.forEach(function (aw, a) {
+      aw.documents.forEach(function (doc, d) {
+        var was = before.awards[a].documents[d].state;
+        if (was !== doc.state) out.push({ award: aw.name, paper: doc.name, from: was, to: doc.state });
+      });
+    });
+    return out;
+  }
+  function serialize(data) {
+    var out = clone(data);
+    out.awards.forEach(function (a) { a.overall = overall(a.conditions); });
+    return JSON.stringify(out, null, 2) + "\n";
+  }
+  return { STATES: STATES, ABOUT: ABOUT, overall: overall, lineLabel: lineLabel, formatDate: formatDate, formatTime: formatTime,
+    cap: cap, deadlineText: deadlineText, setState: setState, changes: changes, serialize: serialize, clone: clone };
+})();
+if (typeof module !== "undefined" && module.exports) module.exports = DeskLogic;
+
+</script>
+<script id="desk-ui">
+(function () {
+  var L = DeskLogic;
+  var saved = JSON.parse(document.getElementById("awards-data").textContent);
+  var notes = JSON.parse(document.getElementById("notes-data").textContent);
+  var data = L.clone(saved);
+  var TABS = ["conditions", "deadline", "papers", "updates"];
+  var sel = 0, tab = "conditions";
+  var MARK = { "met": "✓", "not met": "✕", "unknown": "?", "ruled out": "✕", "to confirm": "?", "can apply": "✓" };
+  // Which condition is open in the narrow layout, for each award: the first that isn't met.
+  var open = data.awards.map(function (a) {
+    for (var i = 0; i < a.conditions.length; i++) if (a.conditions[i].result !== "met") return i;
+    return 0;
+  });
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function chip(r) {
+    return '<span class="chip c-' + r.replace(/ /g, "-") + '"><b aria-hidden="true">' + MARK[r] + "</b>" + esc(L.cap(r)) + "</span>";
+  }
+  function where(line, source) { return '<span class="where">' + esc(L.lineLabel(line)) + ", " + esc(source) + "</span>"; }
+  function quote(q, line, source) { return '<p class="quote">“' + esc(q) + "”</p>" + where(line, source); }
+  function noteFor(a) { return notes[a.reference] || {}; }
+
+  function drawAwards() {
+    $("awards").innerHTML = data.awards.map(function (a, i) {
+      var d = a.deadline;
+      return '<button type="button" class="award" data-award="' + i + '" aria-pressed="' + (i === sel) + '">' +
+        '<span class="top"><span class="name">' + esc(a.name) + "</span>" + chip(L.overall(a.conditions)) + "</span>" +
+        "<span>" + esc(a.amount) + "</span>" +
+        '<span class="quiet">' + esc(L.cap(d.kind) + " " + L.formatDate(d.date, true)) + "</span></button>";
+    }).join("");
+  }
+
+  function verdict(a) {
+    var o = L.overall(a.conditions);
+    var names = function (r) {
+      return a.conditions.filter(function (c) { return c.result === r; })
+        .map(function (c) { return (L.ABOUT[c.about] || c.about).replace(/^(Branch|Enrolment|Credits|Home)/, function (m) { return m.toLowerCase(); }); }).join(", ");
+    };
+    if (o === "ruled out") return "<b>Ruled out</b> on " + esc(names("not met")) + ": your record doesn’t meet the notice’s words.";
+    if (o === "to confirm") return "<b>To confirm:</b> your files don’t answer " + esc(names("unknown")) + ". That doesn’t make you eligible. " + esc(a.giver) + " decides.";
+    return "<b>Can apply:</b> your record matches every condition. " + esc(a.giver) + " decides.";
+  }
+
+  function drawConditions() {
+    var a = data.awards[sel], settles = noteFor(a).settles || {};
+    $("p-conditions").innerHTML = '<p class="verdict">' + verdict(a) + "</p>" +
+      '<div class="cond head" aria-hidden="true"><span>Condition</span><span>The notice says</span><span>Your record says</span></div>' +
+      a.conditions.map(function (c, i) {
+        var label = esc(L.ABOUT[c.about] || c.about), isOpen = i === open[sel];
+        return '<section class="cond' + (isOpen ? " open" : "") + '">' +
+          '<div class="side"><h3>' + label + "</h3>" + chip(c.result) + "</div>" +
+          '<button type="button" class="fold" data-fold="' + i + '" aria-expanded="' + isOpen + '"><span class="flabel">' + label + "</span>" +
+          chip(c.result) + '<span class="chev" aria-hidden="true"></span></button>' +
+          '<div class="says"><h4>The notice says</h4>' + quote(c.quote, c.line, a.source) + "</div>" +
+          '<div class="rec"><h4>Your record says</h4><p>' + esc(c.evidence) + "</p></div>" +
+          (c.result === "unknown" ? '<p class="settle"><b>What settles it:</b> ' +
+            esc(settles[c.about] || "Check this with " + a.giver + ", then ask the chat to update your files.") + "</p>" : "") +
+          "</section>";
+      }).join("");
+  }
+
+  function drawDeadline() {
+    var a = data.awards[sel], d = a.deadline, n = noteFor(a), t = L.formatTime(d.time);
+    $("p-deadline").innerHTML = '<div class="two"><div>' +
+      '<p class="kind">' + esc(L.cap(d.kind)) + "</p>" +
+      '<p class="date">' + esc(L.formatDate(d.date)) + "</p>" +
+      '<p class="time">' + (t ? esc(t + (d.time_zone ? ", " + d.time_zone : "")) : "No time or time zone is printed in the notice.") + "</p>" +
+      '<p class="quiet">' + (d.kind === "received by" ? "Your papers have to arrive by then. Posting them by then isn’t enough."
+        : "The postmark has to show this date or earlier.") + "</p></div>" +
+      "<div><h4>The notice says</h4>" + quote(d.quote, d.line, a.source) +
+      (n.sending ? '<h4 class="gap">How to send it</h4>' + quote(n.sending.quote, n.sending.line, a.source) : "") + "</div></div>" + openPoint(n);
+  }
+  function openPoint(n) {
+    return n.open ? '<p class="settle"><b>The notice leaves this open:</b> ' + esc(n.open) + "</p>" : "";
+  }
+
+  function drawPapers() {
+    var a = data.awards[sel], n = noteFor(a), papers = n.papers || {}, count = L.changes(saved, data).length;
+    $("p-papers").innerHTML = '<div class="bar"><span>' +
+      (count ? "<b>" + count + (count === 1 ? " change" : " changes") + "</b> not in awards.json yet." : "Set where each paper stands.") + "</span>" +
+      (count ? '<button type="button" class="btn small" data-go="updates">Open Updates</button>' : "") + "</div>" +
+      a.documents.map(function (doc, i) {
+        var p = papers[doc.name];
+        return '<section class="paper"><div><h3>' + esc(doc.name) + "</h3>" +
+          (p ? '<p class="quote">“' + esc(p.quote) + "” " + where(p.line, a.source) + '</p><p class="quiet">' + esc(p.record) + "</p>" : "") + "</div>" +
+          '<div class="seg" role="group" aria-label="' + esc(doc.name) + '">' + L.STATES.map(function (s) {
+            return '<button type="button" id="s-' + i + "-" + s.replace(" ", "-") + '" data-doc="' + i + '" data-state="' + s + '" aria-pressed="' + (s === doc.state) + '">' + esc(L.cap(s)) + "</button>";
+          }).join("") + "</div></section>";
+      }).join("") + openPoint(n);
+  }
+
+  function drawUpdates() {
+    var c = L.changes(saved, data);
+    $("changes").innerHTML = c.length ? c.map(function (x) {
+      return "<li>" + esc(x.award) + ", " + esc(x.paper) + ": " + esc(x.from) + " → <b>" + esc(x.to) + "</b></li>";
+    }).join("") : "<li>No changes yet. The box matches awards.json.</li>";
+    $("undo").hidden = !c.length;
+    $("box").value = L.serialize(data);
+    $("said").textContent = "";
+  }
+
+  function drawTabs() {
+    TABS.forEach(function (t) {
+      var b = $("t-" + t), on = t === tab;
+      b.setAttribute("aria-selected", String(on));
+      b.tabIndex = on ? 0 : -1;
+      $("p-" + t).hidden = !on;
+    });
+  }
+  function drawAward() { drawAwards(); drawConditions(); drawDeadline(); drawPapers(); }
+  function go(t) { tab = t; drawTabs(); }
+  function focus(id) { var e = $(id); if (e) e.focus({ preventScroll: true }); }
+
+  function copy() {
+    var box = $("box"), ok = false;
+    box.focus({ preventScroll: true });
+    box.select();
+    box.setSelectionRange(0, box.value.length);
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    $("said").textContent = ok ? "Copied. Paste it into the chat and ask to save it in awards.json."
+      : "Copying didn’t work here. The text is selected: press Ctrl+C or Cmd+C.";
+  }
+  function download() {
+    var url = URL.createObjectURL(new Blob([$("box").value], { type: "application/json" }));
+    var link = document.createElement("a");
+    link.href = url; link.download = "awards.json";
+    document.body.appendChild(link); link.click(); link.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("button");
+    if (!b) return;
+    var d = b.dataset;
+    if (d.award !== undefined) {
+      sel = Number(d.award); drawAward();
+      var again = document.querySelector('[data-award="' + sel + '"]');
+      if (again) again.focus({ preventScroll: true });
+    } else if (d.tab) { go(d.tab);
+    } else if (d.go) { go(d.go); focus("t-" + d.go);
+    } else if (d.fold !== undefined) {
+      var i = Number(d.fold); open[sel] = open[sel] === i ? -1 : i; drawConditions();
+      var f = document.querySelector('[data-fold="' + i + '"]');
+      if (f) f.focus({ preventScroll: true });
+    } else if (d.doc !== undefined) {
+      data = L.setState(data, sel, Number(d.doc), d.state); drawPapers(); drawUpdates(); focus(b.id);
+    } else if (b.id === "copy") { copy();
+    } else if (b.id === "download") { download();
+    } else if (b.id === "undo") { data = L.clone(saved); drawAward(); drawUpdates(); focus("copy"); }
+  });
+  $("tabs").addEventListener("keydown", function (e) {
+    var step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+    if (!step) return;
+    e.preventDefault();
+    go(TABS[(TABS.indexOf(tab) + step + TABS.length) % TABS.length]);
+    focus("t-" + tab);
+  });
+
+  drawAward(); drawUpdates(); drawTabs();
+})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+{
+  "duration": 168.867,
+  "chapters": [
+    {
+      "at": 11.44,
+      "title": "Save the two agents"
+    },
+    {
+      "at": 29.02,
+      "title": "Ask for the desk"
+    },
+    {
+      "at": 46.09,
+      "title": "Read the desk"
+    },
+    {
+      "at": 87.85,
+      "title": "Ask for the letter"
+    },
+    {
+      "at": 107.27,
+      "title": "Update the saved desk"
+    },
+    {
+      "at": 129.34,
+      "title": "Check the result yourself"
+    }
+  ],
+  "messages": [
+    "Save all attached files in the project under their own names, without changing them. Have the builder make application-desk.html and awards.json from these two notices, student-record.md and documents.md, and once the builder finishes, have the checker check both against the notices. Leave each agent's model and thinking as I set them.\n\nShow each condition against the record with its exact words and printed line number or page, each deadline, and the papers needed. Once the checker is satisfied, give me the desk to try.",
+    "Have the builder draft a polite request for the missing letter using only the facts in the files, and save it as letter-request.md. Do not send it. Then have the checker check it against the files.",
+    "Have the builder save this update in awards.json and rebuild application-desk.html from it. Then give the checker this pasted update and have it check both again to confirm they hold that exact change. Then ask for my approval."
+  ]
+}
