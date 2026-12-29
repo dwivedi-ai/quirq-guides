@@ -1,0 +1,33 @@
+{
+  "duration": 148.967,
+  "chapters": [
+    {
+      "at": 7.77,
+      "title": "Save the two agents"
+    },
+    {
+      "at": 37.79,
+      "title": "Ask for the tracker"
+    },
+    {
+      "at": 51.09,
+      "title": "Explore the tracker"
+    },
+    {
+      "at": 79.14,
+      "title": "Try the fourth problem"
+    },
+    {
+      "at": 114.5,
+      "title": "Check the result yourself"
+    }
+  ],
+  "messages": [
+    "Save all attached files in the project under their own names, without changing them. Have the builder read these three marked assignments, look for any mistake that comes back, list every line where it happens with its paper, keep anything seen once apart, and make mistake-tracker.html. Have the checker read the pictures separately and check every line. Leave each agent's model and thinking as I set them.\n\nInclude fourth-problem.txt for me to try, without its answer. Once the checker is satisfied, give me the page to try. Until my own working is saved, please do not give an answer, a step or a hint for fourth-problem.txt, or comment on that problem in any way, in this chat or any thread. Pass that request on to any thread you start.",
+    {
+      "text": "6x + 1 − 4x + 8 = 3x + 4\n2x + 9 = 3x + 4\nx = 5\n\nSave my pasted working as fourth-problem-answer.md without changing it. Have the checker reply to my working line by line, not only to the answer.",
+      "not for the reader": "It has this film's own working above the guide's message. Readers paste theirs."
+    },
+    "Save the attached file in the project as recurring-mistakes-answer-key.md, without changing it. Have the checker compare recurring-mistakes-answer-key.md with the saved fourth-problem-answer.md and with the pattern reported from the three marked assignments. Do not change my saved answer or mistake-tracker.html. Then ask for my approval of mistake-tracker.html."
+  ]
+}
