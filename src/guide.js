@@ -19,7 +19,8 @@ function seek(t, play) {
   draw();
 }
 video.addEventListener("loadedmetadata", () => { if (waiting !== null) { video.currentTime = waiting; waiting = null; } draw(); });
-const start = () => video.play().catch(() => {});             // a browser may refuse sound before a click; the big button stays up
+let wanted = false;                                           // the viewer asked for the film to play
+const start = () => { wanted = true; video.play().catch(() => {}); };             // a browser may refuse sound before a click; the big button stays up
 const toggle = () => (video.paused ? start() : video.pause());
 
 function draw() {
@@ -116,9 +117,18 @@ player.addEventListener("keydown", (e) => {
   if (act) { e.preventDefault(); act(); }
 });
 
-function failed() { $(".failed").hidden = false; $(".panel").hidden = true; $(".big-play").hidden = true; }
+// One dropped request stops the film for good. So load it again after 1 second, and after 4 more, before saying that it can't be loaded.
+// It goes on from the same place, and plays if the viewer pressed play meanwhile.
+const waits = [1000, 4000], broken = () => video.error || video.networkState === HTMLMediaElement.NETWORK_NO_SOURCE;
+let retry = 0;
+function failed() {
+  if (retry) return;
+  if (!waits.length) { $(".failed").hidden = false; $(".panel").hidden = true; $(".big-play").hidden = true; return; }
+  retry = setTimeout(() => { retry = 0; if (!broken()) return; waiting = at; video.load(); if (wanted) start(); }, waits.shift());
+}
+video.addEventListener("pause", () => { if (!broken()) wanted = false; });      // a browser also pauses a film that fails; only the viewer's own pause counts
 video.addEventListener("error", failed);
-if (video.error || video.networkState === HTMLMediaElement.NETWORK_NO_SOURCE) failed();
+if (broken()) failed();
 
 // ---- links into the film: chapters, the times beside each step, and ?t= in a shared address
 document.addEventListener("click", (e) => {
