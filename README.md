@@ -16,7 +16,7 @@ The guides site, built from the owner's vanGogh design (`guidespage.vangogh`): a
 | `src/site.css`, `src/*.js` | the look, search, player |
 | `src/read-guide.mjs`, `src/check-guide.mjs` | read a guide's folder, and find what is missing or doesn't match |
 | `src/icons.mjs` | icons taken from the design by `tools/export-design.mjs`, which also exports the coding agent's pictures and the four card pictures (three of them with their own words or numbers, in the copy it renders) |
-| `tools/make-card.mjs` | draws a new guide's card pictures from its `card.html`. `tools/vector.mjs` reads the design's shapes for it and for `tools/export-design.mjs` |
+| `tools/make-card.mjs` | draws a new guide's card pictures from its `card.html`, one guide or several (`<id>,<id>`), with the shapes and tints they share from `tools/card.css`. `tools/vector.mjs` reads the design's shapes for it and for `tools/export-design.mjs` |
 | `build.mjs` | writes the site to `dist/` |
 | `serve.mjs` | serves `dist/`, and the films of its guides at `/media/`. Working examples get strict rules of their own, so they can't reach the network or the site |
 
@@ -48,7 +48,7 @@ No page needs code of its own. A guide is a folder, and the build makes its page
 
 1. `node check.mjs <delivered folder>` lists everything that is missing or doesn't match, including an older copy of a film that has since been corrected (`deliveries` in `site.config.json` says where the originals are). `--words` checks `guide.md` alone, before filming.
 2. `node tools/take-in.mjs <delivered folder>` copies it into `guides/` and `media/` as a draft, once that check passes. Run it again after a correction: it keeps what the site added, and says which pictures were cut from an older screenshot.
-3. Make its pictures. Write what to cut in `guides/<id>/pictures/crops.json`, then `node tools/make-pictures.mjs <id> <delivered folder>/screens <ffmpeg>` makes the step pictures. Draw the card and its small version in `guides/<id>/pictures/card.html` (copy the citation map's), then `node tools/make-card.mjs <id> <guidespage.vangogh> <playwright-core folder> <ffmpeg>` makes both, with the lines from the owner's design behind them. Names and sizes are in `site.config.json`. Write `card picture:` in its `guide.md`.
+3. Make its pictures. Write what to cut in `guides/<id>/pictures/crops.json`, then `node tools/make-pictures.mjs <id> <delivered folder>/screens <ffmpeg>` makes the step pictures. Draw the card and its small version in `guides/<id>/pictures/card.html` (copy the citation map's; `tools/card.css` has the shared sheets, panels and tints), then `node tools/make-card.mjs <id>[,<id>…] <guidespage.vangogh> <playwright-core folder> <ffmpeg>` makes both, with the lines from the owner's design behind them. Names and sizes are in `site.config.json`. Write `card picture:` in its `guide.md`.
 4. `node build.mjs --drafts` builds the site with it into `work/drafts`. See it with `SITE_DIR=work/drafts node serve.mjs 4322`.
 5. Write `status: ready` and `published: <date>` in its `guide.md`, and build.
 

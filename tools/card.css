@@ -1,0 +1,25 @@
+/* What the new guides' card pictures share. Each card.html adds its own places and sizes. Tints are as light as the design's. */
+* { box-sizing: border-box; margin: 0; }
+body { font-family: Geist, sans-serif; -webkit-font-smoothing: antialiased; }
+#card, #thumb { position: relative; overflow: hidden; }
+#card { width: 376px; height: 226px; }
+#thumb { width: 240px; height: 136px; }
+.field { position: absolute; inset: 0; }
+#card, #thumb { &.green { background: #cbeca7; color: #3c6a12; } &.lavender { background: #d3cdf1; color: #4b3a9a; } &.peach { background: #f1cfac; color: #8a4b12; } &.sky { background: #bcdcea; color: #1f5a73; } &.yellow { background: #f3e3a4; color: #77601c; } &.rose { background: #f2cbd4; color: #8a3247; } &.mint { background: #b7e3d3; color: #14664d; } }
+.sheet, .panel, .code { position: absolute; color: #181915; box-shadow: 0 12px 24px -6px rgb(32 32 27 / .21), 0 2px 4px rgb(30 26 20 / .08); }
+.sheet { background: #fffdf6; transform: rotate(-5deg); }
+.panel { background: #fff; border-radius: 11px; }
+.code { background: #181915; color: #f1f0ea; border-radius: 11px; font-family: "Geist Mono", monospace; }
+#thumb .panel, #thumb .code { border-radius: 8px; }
+.mono, .mono *, .code, .code * { font-variant-ligatures: none !important; }
+.serif { font-family: "Instrument Serif", serif; font-weight: 400; }
+.mono { font-family: "Geist Mono", monospace; }
+.sheet hr { height: 1px; border: 0; background: #181915; }
+.sheet i { display: block; height: 2px; background: #8d8a80; }
+.at { position: absolute; white-space: nowrap; }
+.grey { color: #5f605b; }
+.mark { background: #eef5e4; outline: 1.6px solid #3d7a12; }
+.ok { color: #2f6a08; }
+.pill { display: inline-block; border-radius: 99px; font-weight: 600; white-space: nowrap; }
+.no { background: #181915; color: #fff; }
+.maybe { border: 1.3px dashed #181915; }
