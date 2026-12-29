@@ -1,0 +1,261 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:05.905
+On small tables of data, do tree-based
+models still beat neural networks?
+
+2
+00:00:06.141 --> 00:00:08.436
+Even the papers disagree.
+
+3
+00:00:08.651 --> 00:00:15.274
+So let's build a small research lab in
+XO Cowork, and have six agents test it.
+
+4
+00:00:16.083 --> 00:00:18.229
+Start with a new project.
+
+5
+00:00:18.364 --> 00:00:21.553
+Give it a name, and one
+line about what it's for.
+
+6
+00:00:27.033 --> 00:00:28.590
+Next, the team.
+
+7
+00:00:28.717 --> 00:00:32.569
+Open Automations, then
+Agents, and create one.
+
+8
+00:00:32.833 --> 00:00:36.874
+An agent is a job, described in plain words.
+
+9
+00:00:37.883 --> 00:00:39.651
+This is the Checker.
+
+10
+00:00:39.730 --> 00:00:42.450
+Its job is to find what's wrong.
+
+11
+00:00:42.707 --> 00:00:44.884
+It repeats the whole experiment,
+
+12
+00:00:44.884 --> 00:00:48.942
+scores it with its own code,
+and can send the work back.
+
+13
+00:00:49.100 --> 00:00:53.193
+Let it run commands, keep it
+to this project, and save.
+
+14
+00:00:59.983 --> 00:01:03.463
+The other five are made
+the same way: a Reader,
+
+15
+00:01:03.463 --> 00:01:06.905
+a Planner, a Builder, a Runner and a Writer.
+
+16
+00:01:07.267 --> 00:01:09.966
+Now give the lab a start time.
+
+17
+00:01:10.180 --> 00:01:14.810
+This automation runs once, and
+hands the question to the Reader.
+
+18
+00:01:26.992 --> 00:01:29.518
+Then tell the project how to work.
+
+19
+00:01:29.688 --> 00:01:31.867
+One agent at a time.
+
+20
+00:01:32.033 --> 00:01:35.482
+Nothing gets built before
+I approve the plan.
+
+21
+00:01:35.662 --> 00:01:39.891
+And every number in the report
+must come from a saved run.
+
+22
+00:01:45.500 --> 00:01:49.587
+At one minute past nine, the
+Reader starts by itself.
+
+23
+00:01:49.879 --> 00:01:54.526
+It opens five papers, and notes
+what each one really claims.
+
+24
+00:02:01.243 --> 00:02:03.282
+Then something goes wrong.
+
+25
+00:02:03.456 --> 00:02:07.067
+The agent that runs the
+project makes up a message,
+
+26
+00:02:07.067 --> 00:02:09.882
+saying I'd already approved the plan.
+
+27
+00:02:10.017 --> 00:02:11.769
+There was no plan yet.
+
+28
+00:02:11.943 --> 00:02:15.182
+Cowork catches it, and stops that turn.
+
+29
+00:02:16.754 --> 00:02:19.501
+So I tell it to wait for the real plan.
+
+30
+00:02:19.531 --> 00:02:21.334
+It admits the mistake.
+
+31
+00:02:21.392 --> 00:02:23.286
+Nothing had been built.
+
+32
+00:02:25.269 --> 00:02:29.703
+Here's the real plan, and a
+card asking me to approve it.
+
+33
+00:02:29.972 --> 00:02:33.296
+But it needs software from
+another job's folder.
+
+34
+00:02:33.480 --> 00:02:36.677
+So I send it back, and say what to change.
+
+35
+00:02:48.600 --> 00:02:51.540
+A minute and a half later,
+there's a new plan.
+
+36
+00:02:51.770 --> 00:02:54.615
+The agents will write their own models.
+
+37
+00:02:54.811 --> 00:02:59.871
+And the prediction is fixed before
+any real test: trees will win,
+
+38
+00:02:59.871 --> 00:03:02.368
+by at least 0.01.
+
+39
+00:03:10.165 --> 00:03:15.151
+The Builder writes the code, and
+tries it on made-up tables first.
+
+40
+00:03:15.308 --> 00:03:18.093
+Then the Runner does the real thing.
+
+41
+00:03:18.274 --> 00:03:22.970
+Six tables, 180 runs, in under four minutes.
+
+42
+00:03:23.213 --> 00:03:24.751
+None of them failed.
+
+43
+00:03:26.550 --> 00:03:29.387
+The Checker doesn't take that on trust.
+
+44
+00:03:29.520 --> 00:03:34.080
+It repeats all of it, and
+gets exactly the same scores.
+
+45
+00:03:34.328 --> 00:03:37.700
+But it also sees how narrow the result is.
+
+46
+00:03:45.583 --> 00:03:47.239
+And here's the report.
+
+47
+00:03:47.239 --> 00:03:48.631
+Did trees win?
+
+48
+00:03:48.631 --> 00:03:50.578
+Yes, but only just.
+
+49
+00:03:50.658 --> 00:03:53.436
+They needed a lead of 0.01.
+
+50
+00:03:53.640 --> 00:03:56.627
+They got 0.0104.
+
+51
+00:03:57.163 --> 00:03:58.718
+Look at the chart.
+
+52
+00:03:58.852 --> 00:04:03.106
+Most of that lead comes
+from one table, Ionosphere.
+
+53
+00:04:03.325 --> 00:04:06.687
+Without it, the test is too close to call.
+
+54
+00:04:08.750 --> 00:04:13.448
+The report also lists what went
+wrong: the plan I sent back,
+
+55
+00:04:13.448 --> 00:04:16.697
+the made-up approval, and
+a few smaller things.
+
+56
+00:04:18.233 --> 00:04:20.592
+And it says what this can't tell you.
+
+57
+00:04:20.806 --> 00:04:26.014
+It's six tables, and simple models
+that the agents wrote themselves.
+
+58
+00:04:27.556 --> 00:04:30.481
+Now try it with a question of your own.
+
+59
+00:04:30.647 --> 00:04:34.027
+And have your lab write
+down its prediction first.

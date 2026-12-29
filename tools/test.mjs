@@ -32,8 +32,10 @@ const both = async (jobs) => { const left = [...jobs]; await Promise.all([1, 2].
 const passed = (what) => console.log(`✓ ${what}`);
 
 const s01 = page("graph-to-spreadsheet"), s02 = page("reproduce-a-paper"), s14 = page("citation-map"), key = "graph-to-spreadsheet-answer-key.csv";
-assert.equal(fs.readdirSync(path.join(site, "guides"), { withFileTypes: true }).filter((d) => d.isDirectory()).length, 22);
-passed("22 guides have a page, and the two coming soon have none");
+const soon = fs.readdirSync(guides).filter((id) => !/^status: ready$/m.test(fs.readFileSync(words(id), "utf8")));
+assert.deepEqual(fs.readdirSync(path.join(site, "guides"), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).sort(), fs.readdirSync(guides).filter((id) => !soon.includes(id)).sort());
+assert.deepEqual(soon, []);
+passed("all 24 guides have a page");
 
 assert.match(fs.readFileSync(words("reproduce-a-paper"), "utf8"), /^\[example\]$/m);
 assert.ok(!/working example/i.test(s02) && !/href=""/.test(s02) && !/<p>\s*<\/p>|<div class="take">\s*<\/div>/.test(s02));
@@ -70,6 +72,9 @@ const tests = [
   ["quotes and apostrophes are curly in the words, and as typed in code. Bold and code work in the final checklist too", [
     async () => assert.ok((await builds(map, (t) => t.replace(/^Result: .*$/m, `Result: ${typed}`))).page.includes("A student’s “first” try in <code>it's.py</code>, the ’90s, <b>“why”</b> and (“so”).")),
     async () => assert.ok((await builds(map, (t) => t.replace(/(## Check the result yourself[\s\S]*?\n- ).*/, "$1**Left out** gives a reason in `checks.md`"))).page.includes("<span><b>Left out</b> gives a reason in <code>checks.md</code></span></li>")),
+  ]],
+  ["a picture's description is read out without bold or code marks", [
+    async () => assert.ok((await builds(map, (t) => t.replace(/^Picture: .*$/m, "Picture: The **Map** tab beside `papers.csv`."))).page.includes('alt="The Map tab beside papers.csv."')),
   ]],
   ["a source without a link shows what a reader may do with it, and looks as before when that isn't given", [async () => {
     const { page: p } = await builds(map, (t) => t.replace(/^- Everything else here .*$/m, "$&\n- A lent recording | Private contributor | Used with permission | Watch only\n- The diagrams | A class | Made for this guide"));
@@ -135,6 +140,9 @@ assert.deepEqual(wrong(path.join(guides, map), map, (t) => t.replace(/^- Everyth
 for (const id of config.originals) assert.deepEqual(wrong(path.join(guides, map), id, line("")), [], id);
 assert.deepEqual(wrong(path.join(root, "docs/example-guide"), "software-factory"), []);
 passed("with the rule on, a source made by Quirq must end with the exact wording, and the four original guides are left out of it");
+
+assert.ok(page("research-lab").includes("still beat neural networks?\n\nAn automation starts the reader.")); assert.match(fs.readFileSync(path.join(root, "src", fs.readdirSync(path.join(root, "src")).find((f) => f.endsWith(".css"))), "utf8"), /\.message p\{[^}]*white-space:pre-line/);
+passed("a message with several paragraphs keeps them on the page");
 
 const port = 4398;
 fs.writeFileSync(words("agent-gym"), fs.readFileSync(words("agent-gym"), "utf8").replace("status: ready", "status: draft"));

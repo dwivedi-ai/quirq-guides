@@ -13,7 +13,7 @@ const root = path.join(import.meta.dirname, ".."), out = path.join(root, "work/t
 const config = JSON.parse(fs.readFileSync(at("site.config.json"), "utf8")), limit = config.limits.characters;
 const list = fs.readFileSync(args.find((a) => !a.startsWith("--")) || "/home/coder/Quirq-Guides-20.md", "utf8"), table = fs.readFileSync(at("docs/what-a-guide-needs.md"), "utf8");
 const words = fs.readFileSync(at("docs/example-guide/guide.md"), "utf8"), example = parseGuide(words);
-const lend = config.originals.map((id) => at("guides", id, "pictures")), reels = ["coding-agent", "software-factory"].map((id) => ({ id, film: JSON.parse(fs.readFileSync(at("guides", id, "film.json"), "utf8")) }));
+const lend = config.originals.map((id) => at("guides", id, "pictures")), reels = ["coding-agent", "software-factory", ...config.originals.filter((id) => !/^(coding-agent|software-factory)$/.test(id) && fs.existsSync(at("media", id)))].map((id) => ({ id, film: JSON.parse(fs.readFileSync(at("guides", id, "film.json"), "utf8")) }));
 
 // One line each to fill the lists. The real ones come with each guide.
 const lines = {
@@ -42,7 +42,7 @@ fs.rmSync(out, { recursive: true, force: true });
 for (const id of config.originals) fs.cpSync(at("guides", id), path.join(out, "guides", id), { recursive: true });
 // Names changed since the list was approved
 const renamed = { S06: "Bounce physics from a video" };
-/** A film's folder for a test guide, from one of the two live guides. */
+/** A film's folder for a test guide, from a guide that has one. */
 const show = (reel, id) => {
   const to = path.join(out, "media", id);
   fs.mkdirSync(to, { recursive: true });

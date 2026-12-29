@@ -11,7 +11,7 @@ const json = (f) => JSON.parse(fs.readFileSync(f, "utf8"));
 const voice = ["voice.json", "film/voice.json"].map((f) => path.join(dir, f)).find((f) => fs.existsSync(f));
 const say = json(voice), films = path.join(dir, "work/films", film);
 // numbers are spelled out for the voice; a reader gets digits (timing still goes by what is said)
-const WRITTEN = [[/three D printer/g, "3D printer"], [/fifty nine/gi, "59"], [/ninety one/gi, "91"]];
+const WRITTEN = [[/three D printer/g, "3D printer"], [/fifty nine/gi, "59"], [/ninety one/gi, "91"], [/seventy-four/gi, "74"], [/\bseventy\b/gi, "70"], [/\bthirty\b/gi, "30"]];
 const written = (t) => WRITTEN.reduce((s, [a, b]) => s.replace(a, b), t);
 const lines = [];
 let frames = 0;
