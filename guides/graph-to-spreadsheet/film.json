@@ -1,0 +1,30 @@
+{
+  "duration": 164.433,
+  "chapters": [
+    {
+      "at": 9.97,
+      "title": "Save the two agents"
+    },
+    {
+      "at": 44.65,
+      "title": "Ask for the chart reader"
+    },
+    {
+      "at": 58.62,
+      "title": "Read NASA's graph"
+    },
+    {
+      "at": 109.57,
+      "title": "Compare with NASA's CSV"
+    },
+    {
+      "at": 121,
+      "title": "Check the result yourself"
+    }
+  ],
+  "messages": [
+    "Save nasa-temperature-graph.png in the project under that name, unchanged. Have the builder make an interactive chart digitizer with CSV export, chart-reader.html, then the checker check the page's readings and code, and the builder fix issues before I get the page. Leave each agent's model and thinking as I set them.\n\nRead only the 146 black squares, one per year from 1880 to 2025. Leave out the red smoothed line, gray band and legend square. Take every value from the picture, not from memory.\n\nI'll read the graph in the page and make readings.csv myself. Nobody else makes it. Until I send NASA's numbers, nobody looks them up or compares with them.",
+    "Save the attached text as readings.csv without changing anything.",
+    "Save graph-to-spreadsheet-answer-key.csv in the project under that name, unchanged, first. Then ask the checker to compare readings.csv with it year by year without changing any reading. NASA's file has a title line above the column names. Use No_Smoothing, never Lowess(5).\n\nReport rows matched, average absolute error, the largest miss and its year, and matches at 2 decimals. Save every row in comparison.csv and a close-up of the largest miss on nasa-temperature-graph.png as largest-miss.png. Give a reason only if you can see it there. Then ask for my approval of chart-reader.html."
+  ]
+}

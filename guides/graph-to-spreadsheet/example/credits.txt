@@ -1,0 +1,12 @@
+Credits for the chart reader
+
+nasa-temperature-graph.png
+Graph and data: NASA's Goddard Institute for Space Studies (GISTEMP v4).
+The graph is "Global Mean Estimates based on Land and Ocean Data", unchanged,
+downloaded on 28 December 2026 from https://data.giss.nasa.gov/gistemp/graphs_v4/
+NASA allows reuse for educational purposes and asks to be named as the source:
+https://www.nasa.gov/nasa-brand-center/images-and-media/
+To cite the data: GISTEMP Team, 2026: GISS Surface Temperature Analysis (GISTEMP),
+version 4. NASA Goddard Institute for Space Studies. Dataset accessed 2026-12-28 at
+https://data.giss.nasa.gov/gistemp/.
+NASA did not make, check or recommend this guide.

@@ -1,0 +1,1096 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chart reader</title>
+<style>
+:root{--ink:#1b2733;--soft:#54636f;--line:#d3dbe1;--bg:#eef2f4;--card:#fff;--go:#0b6b67;--go-d:#084f4c;--tint:#e3f1f0;
+--warn:#fff3d6;--warn-l:#c98a00;--bad:#fde6e1;--bad-l:#c03a1f;color-scheme:light}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+button,input,textarea{font:inherit;color:inherit}
+button{border:1px solid #b4c0c8;background:#fff;border-radius:7px;padding:6px 11px;min-height:34px;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--go);background:var(--tint)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.main{background:var(--go);border-color:var(--go);color:#fff;font-weight:600}
+button.main:hover:not(:disabled){background:var(--go-d)}
+button.on{background:var(--tint);border-color:var(--go);color:var(--go-d);font-weight:600}
+:focus-visible{outline:3px solid #6bb8b4;outline-offset:1px}
+input[type=text]{width:100%;min-width:0;border:1px solid #b4c0c8;border-radius:7px;padding:5px 8px;height:34px;background:#fff}
+.page{max-width:1500px;margin:0 auto;padding:10px 14px 24px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin-bottom:8px}
+h1{font-size:19px;margin:0}
+h2{font-size:15px;margin:0}
+#fileName{color:var(--soft);flex:1 1 160px;min-width:0;overflow-wrap:anywhere}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 316px;gap:12px;align-items:start}
+.cols>div{min-width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px}
+.msg{border-left:4px solid var(--go);background:var(--tint);border-radius:7px;padding:7px 10px;margin-bottom:8px;overflow-wrap:anywhere}
+.msg.warn{background:var(--warn);border-color:var(--warn-l)}
+.msg.bad{background:var(--bad);border-color:var(--bad-l)}
+#say{min-height:54px}
+.ask .row{margin-top:7px}
+.row{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+#empty{border:2px dashed #9db0ba;border-radius:12px;background:#fff;text-align:center;padding:70px 18px}
+#empty.over{border-color:var(--go);background:var(--tint)}
+#empty h2{font-size:21px;margin-bottom:6px}
+#empty p{margin:6px auto 14px;max-width:520px;color:var(--soft)}
+#stage{position:relative;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;text-align:center;line-height:0}
+#graph{display:inline-block;touch-action:none;vertical-align:top}
+#graph.place{cursor:crosshair}
+#lens{position:absolute;width:150px;height:150px;border:2px solid var(--ink);border-radius:50%;pointer-events:none;background:#fff;box-shadow:0 3px 12px #0005}
+.tools{margin:8px 0}
+#picked{color:var(--soft);flex:1 1 150px;min-width:0;overflow-wrap:anywhere}
+.tablebox{max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:10px;background:#fff}
+table{border-collapse:collapse;width:100%;table-layout:fixed}
+th{position:sticky;top:0;background:#e4eaee;text-align:left;font-size:13px;z-index:1}
+th,td{padding:4px 9px;border-bottom:1px solid #e6ecef;overflow-wrap:anywhere;vertical-align:top}
+th:nth-child(1){width:17%}th:nth-child(2){width:24%}th:nth-child(3){width:22%}
+tbody tr{cursor:pointer}
+tr.medium td{background:#fff6de}
+tr.low td{background:#fddfd4;font-weight:600}
+tr.hand td{background:#e4eefb}
+tr.sel td{box-shadow:inset 0 2px 0 var(--go),inset 0 -2px 0 var(--go)}
+fieldset{border:0;padding:0;margin:0 0 9px;min-width:0}
+legend{font-weight:600;padding:0;margin-bottom:3px}
+.ax{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:6px;align-items:center;margin-bottom:5px}
+.ax b{font-weight:600}
+.ax button{min-width:76px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:7px}
+.two label,.lab{display:block;font-size:13px;color:var(--soft)}
+.two input{color:var(--ink)}
+.small{font-size:12.5px;color:var(--soft);margin:5px 0 0}
+#csv{width:100%;height:150px;resize:vertical;border:1px solid #b4c0c8;border-radius:7px;padding:7px;font:12.5px/1.4 ui-monospace,Consolas,Menlo,monospace;white-space:pre;overflow:auto;display:block}
+.head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.copybar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
+#copyBtn{min-width:104px}
+@media (max-width:760px){
+ .page{padding:8px 8px 20px}
+ .cols{grid-template-columns:minmax(0,1fr)}
+ #empty{padding:40px 12px}
+ th,td{padding:4px 6px}
+ th:nth-child(2){width:23%}th:nth-child(3){width:27%}
+ #lens{width:120px;height:120px}
+}
+</style>
+</head>
+<body>
+<div class="page">
+<header>
+  <h1>Chart reader</h1>
+  <span id="fileName">No graph open</span>
+  <button id="openBtn" type="button" hidden>Open another picture</button>
+  <input id="file" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp" hidden aria-label="Graph picture">
+</header>
+<div id="openAsk" class="msg warn ask" role="alert" hidden>Open the new picture? The readings and marks for this graph will be cleared.
+  <div class="row"><button id="openYes" type="button">Open the new picture</button><button id="openNo" type="button">Keep this graph</button></div></div>
+
+<div id="empty">
+  <h2>Open a picture of a graph</h2>
+  <p>You mark two known values on each axis and one of the marks to read. The page finds the other marks and works out their values from their place in the picture. The picture stays on this computer.</p>
+  <button id="openFirst" class="main" type="button">Open a graph picture</button>
+  <p id="emptySay" role="status"></p>
+  <p class="small">Works for solid marks (squares, dots, diamonds) of one colour, evenly spaced along axes with evenly spaced numbers.</p>
+</div>
+
+<div id="work" class="cols" hidden>
+  <div>
+    <div id="say" class="msg" role="status" aria-live="polite"></div>
+    <div id="stage"><canvas id="graph" tabindex="0" aria-label="The graph. Arrow keys move the chosen point or axis mark by one pixel; Delete removes the chosen point."></canvas><canvas id="lens" hidden></canvas></div>
+    <div class="row tools">
+      <button id="undoBtn" type="button">Undo</button>
+      <button id="addBtn" type="button" disabled>Add a point</button>
+      <button id="removeBtn" type="button" disabled>Remove point</button>
+      <button id="upBtn" type="button" disabled aria-label="Move the point up one pixel">▲</button>
+      <button id="downBtn" type="button" disabled aria-label="Move the point down one pixel">▼</button>
+      <span id="picked"></span>
+    </div>
+    <div id="tableBox" class="tablebox" hidden><table><thead><tr><th id="thX"></th><th id="thY"></th><th>confidence</th><th>note</th></tr></thead><tbody id="rows"></tbody></table></div>
+  </div>
+  <div>
+    <section class="card" id="setup">
+      <div class="head"><h2>Set up</h2><button id="setupBtn" type="button" hidden>Change</button></div>
+      <div id="setupBody">
+        <fieldset><legend>Bottom axis: two known values</legend>
+          <div class="ax"><b>Left</b><input id="x1" type="text" autocomplete="off" placeholder="value" aria-label="Value at the left mark on the bottom axis"><button id="mx1" type="button">Mark</button></div>
+          <div class="ax"><b>Right</b><input id="x2" type="text" autocomplete="off" placeholder="value" aria-label="Value at the right mark on the bottom axis"><button id="mx2" type="button">Mark</button></div>
+          <div id="warnX" class="msg warn" role="alert" hidden></div>
+        </fieldset>
+        <fieldset><legend>Side axis: two known values</legend>
+          <div class="ax"><b>Lower</b><input id="y1" type="text" autocomplete="off" placeholder="value" aria-label="Value at the lower mark on the side axis"><button id="my1" type="button">Mark</button></div>
+          <div class="ax"><b>Upper</b><input id="y2" type="text" autocomplete="off" placeholder="value" aria-label="Value at the upper mark on the side axis"><button id="my2" type="button">Mark</button></div>
+          <div id="warnY" class="msg warn" role="alert" hidden></div>
+        </fieldset>
+        <fieldset><legend>One mark to read</legend>
+          <div class="row"><button id="mMark" type="button">Mark</button><span id="exSay">not chosen yet</span></div>
+        </fieldset>
+        <fieldset>
+          <label class="lab" for="spacing">How far apart are the marks along the bottom axis?</label>
+          <input id="spacing" type="text" autocomplete="off" placeholder="for example 1">
+          <div class="two" style="margin-top:6px"><label for="nameX">Bottom axis name<input id="nameX" type="text" autocomplete="off"></label><label for="nameY">Side axis name<input id="nameY" type="text" autocomplete="off"></label></div>
+        </fieldset>
+        <div id="spacingAsk" class="msg warn ask" role="alert" hidden><span id="spacingText"></span>
+          <div class="row"><button id="spacingFix" type="button">Change the spacing</button><button id="spacingKeep" type="button">Keep this spacing</button></div></div>
+        <button id="findBtn" class="main" type="button" style="width:100%">Find the marks</button>
+      </div>
+    </section>
+    <section class="card" id="result" hidden>
+      <div class="copybar"><h2 id="count">Readings</h2><button id="copyBtn" class="main" type="button">Copy</button></div>
+      <textarea id="csv" readonly spellcheck="false" aria-label="Readings as CSV text"></textarea>
+      <p id="copySay" class="small" role="status">Copy works here in Preview too.</p>
+      <div class="row" style="margin-top:8px"><button id="downBtnFile" type="button">Download readings.csv</button></div>
+      <p class="small">The download works when this page is opened in a browser. In Preview it does nothing, so use Copy.</p>
+    </section>
+  </div>
+</div>
+</div>
+
+<script id="calc">
+/* The reading calculation. It knows nothing about the page: every function is
+   given the picture as {width, height, data} with data = RGBA bytes. Pixel
+   (i, j) has its middle at x = i, y = j. */
+var ChartCalc = (function () {
+  "use strict";
+
+  /* list the picture's different colours once; at[i] is the colour number of pixel i */
+  var lists = new WeakMap();
+  function coloursOf(img) {
+    var L = lists.get(img);
+    if (L) return L;
+    var d = img.data, n = img.width * img.height, at = new Uint32Array(n), seen = new Map(), all = [], count = [];
+    for (var i = 0, p = 0; i < n; i++, p += 4) {
+      var a = d[p + 3] / 255, r = d[p], g = d[p + 1], b = d[p + 2];
+      if (a < 1) { r = Math.round(r * a + 255 * (1 - a)); g = Math.round(g * a + 255 * (1 - a)); b = Math.round(b * a + 255 * (1 - a)); }
+      var key = r * 65536 + g * 256 + b, k = seen.get(key);
+      if (k === undefined) { k = all.length; seen.set(key, k); all.push([r, g, b]); count.push(0); }
+      at[i] = k; count[k]++;
+    }
+    lists.set(img, L = { at: at, all: all, count: count });
+    return L;
+  }
+  function rgb(img, i) { var L = coloursOf(img); return L.all[L.at[i]]; }
+  function dist(a, b) { return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); }
+
+  function parseNumber(text) {
+    var s = String(text).trim().replace(/[\u2212\u2013]/g, "-").replace(/\s/g, "");
+    if (/^[+-]?\d+,\d+$/.test(s) && !/^[+-]?[1-9]\d{0,2},\d{3}$/.test(s)) s = s.replace(",", ".");
+    else s = s.replace(/,(?=\d{3}(\D|$))/g, "");
+    return /^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(s) ? Number(s) : NaN;
+  }
+
+  /* value = v1 + (pixel - p1) * step */
+  function axis(p1, v1, p2, v2) {
+    var step = (v2 - v1) / (p2 - p1);
+    return { step: step, value: function (p) { return v1 + (p - p1) * step; }, pixel: function (v) { return p1 + (v - v1) / step; } };
+  }
+
+  function maskOf(img, colour, tol) {
+    var L = coloursOf(img), n = L.at.length, m = new Uint8Array(n);
+    var yes = L.all.map(function (c) { return dist(c, colour) <= tol ? 1 : 0; });
+    for (var i = 0; i < n; i++) m[i] = yes[L.at[i]];
+    return m;
+  }
+  /* side of the largest filled square whose bottom right corner is each pixel */
+  function squares(m, w, h) {
+    var s = new Uint16Array(w * h);
+    for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) {
+      var i = y * w + x;
+      if (m[i]) s[i] = x && y ? 1 + Math.min(s[i - 1], s[i - w], s[i - w - 1]) : 1;
+    }
+    return s;
+  }
+  /* keep only parts at least q wide and q high: thin joining lines disappear */
+  function thickParts(s, w, h, q) {
+    var d = new Int32Array((w + 1) * (h + 1)), out = new Uint8Array(w * h), W = w + 1, x, y;
+    for (y = 0; y < h; y++) for (x = 0; x < w; x++) if (s[y * w + x] >= q) {
+      d[(y - q + 1) * W + x - q + 1]++; d[(y - q + 1) * W + x + 1]--;
+      d[(y + 1) * W + x - q + 1]--; d[(y + 1) * W + x + 1]++;
+    }
+    for (y = 0; y < h; y++) for (x = 0; x < w; x++) {
+      var i = y * W + x;
+      d[i] += (x ? d[i - 1] : 0) + (y ? d[i - W] : 0) - (x && y ? d[i - W - 1] : 0);
+      if (d[i] > 0) out[y * w + x] = 1;
+    }
+    return out;
+  }
+  function pieces(m, w, h) {
+    var seen = new Uint8Array(w * h), out = [], stack = [];
+    for (var i0 = 0; i0 < w * h; i0++) {
+      if (!m[i0] || seen[i0]) continue;
+      var x0 = w, x1 = 0, y0 = h, y1 = 0, area = 0;
+      seen[i0] = 1; stack.push(i0);
+      while (stack.length) {
+        var i = stack.pop(), x = i % w, y = (i - x) / w;
+        area++;
+        if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+        if (x && m[i - 1] && !seen[i - 1]) { seen[i - 1] = 1; stack.push(i - 1); }
+        if (x < w - 1 && m[i + 1] && !seen[i + 1]) { seen[i + 1] = 1; stack.push(i + 1); }
+        if (y && m[i - w] && !seen[i - w]) { seen[i - w] = 1; stack.push(i - w); }
+        if (y < h - 1 && m[i + w] && !seen[i + w]) { seen[i + w] = 1; stack.push(i + w); }
+      }
+      out.push({ x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1, area: area });
+    }
+    return out;
+  }
+
+  /* colours that fill wide areas: the background and shaded bands. They lie
+     under the marks. Any other colour may be a line or shape on top of them. */
+  function wideColours(img, side, not, notTol) {
+    var L = coloursOf(img), n = L.at.length, bins = new Map(), i, c, m;
+    for (i = 0; i < L.all.length; i++) {
+      c = L.all[i]; m = L.count[i];
+      var k = (c[0] >> 4) * 256 + (c[1] >> 4) * 16 + (c[2] >> 4), b = bins.get(k);
+      if (!b) bins.set(k, b = [0, 0, 0, 0]);
+      b[0] += m; b[1] += m * c[0]; b[2] += m * c[1]; b[3] += m * c[2];
+    }
+    var tops = Array.from(bins.values()).filter(function (b) { return b[0] >= n * 0.002; })
+      .sort(function (a, b) { return b[0] - a[0]; }).slice(0, 14), out = [];
+    tops.forEach(function (b) {
+      c = [b[1] / b[0], b[2] / b[0], b[3] / b[0]];
+      if (dist(c, not) <= notTol || out.some(function (o) { return dist(o, c) < 14; })) return;
+      var s = squares(maskOf(img, c, 22), img.width, img.height);
+      for (var j = 0; j < s.length; j++) if (s[j] >= side) { out.push(c); return; }
+    });
+    return out;
+  }
+
+  /* for each pixel: is it mark coloured (mask), or does it show background,
+     so that no mark can be there (empty, 0 to 1)? */
+  function emptyOf(img, mask, colour, wide) {
+    var L = coloursOf(img), n = mask.length, e = new Float32Array(n), list = L.all.map(function (c) {
+      var best = 0;
+      for (var k = 0; k < wide.length; k++) {
+        var u = wide[k], a = [u[0] - colour[0], u[1] - colour[1], u[2] - colour[2]];
+        var len = a[0] * a[0] + a[1] * a[1] + a[2] * a[2];
+        var r = [c[0] - colour[0], c[1] - colour[1], c[2] - colour[2]];
+        var t = (r[0] * a[0] + r[1] * a[1] + r[2] * a[2]) / len;
+        if (t < 0.25) continue;
+        if (Math.hypot(r[0] - t * a[0], r[1] - t * a[1], r[2] - t * a[2]) < 26) best = Math.max(best, Math.min(1, t));
+      }
+      return best;
+    });
+    for (var i = 0; i < n; i++) if (!mask[i]) e[i] = list[L.at[i]];
+    return e;
+  }
+
+  function compare(S, T, x0, y0, stopAt) {
+    var w = S.w, h = S.h, vis = 0, empty = 0, under = 0, p = T.pts;
+    for (var k = 0; k < p.length; k += 2) {
+      var x = x0 + p[k], y = y0 + p[k + 1];
+      if (x < 0 || y < 0 || x >= w || y >= h) { empty++; continue; }
+      var i = y * w + x;
+      if (S.mask[i]) vis++; else { empty += S.empty[i]; if (S.empty[i] < 0.2) under++; if (empty > stopAt) return null; }
+    }
+    /* under: pixels hidden by something lying on top, neither mark nor background */
+    return { vis: vis, empty: empty, under: under, score: vis - 3 * empty };
+  }
+  function overlap(T, dx, dy) {
+    var c = 0;
+    for (var k = 0; k < T.pts.length; k += 2) if (T.has(T.pts[k] - dx, T.pts[k + 1] - dy)) c++;
+    return c;
+  }
+  function makeShape(w, h, test) {
+    var g = new Uint8Array(w * h), pts = [];
+    for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) if (test(x, y)) { g[y * w + x] = 1; pts.push(x, y); }
+    return { w: w, h: h, n: pts.length / 2, pts: pts, has: function (x, y) { return x >= 0 && y >= 0 && x < w && y < h && g[y * w + x] === 1; } };
+  }
+
+  /* the shape most marks of this colour have when nothing touches them */
+  function commonShape(S, parts) {
+    var ok = parts.filter(function (p) { return p.w >= 4 && p.h >= 4 && p.w <= 90 && p.h <= 90; }), best = null;
+    ok.forEach(function (p) {
+      var like = ok.filter(function (o) { return Math.abs(o.w - p.w) <= 1 && Math.abs(o.h - p.h) <= 1 && Math.abs(o.area - p.area) <= 0.15 * p.area + 1; });
+      var same = like.filter(function (o) { return o.w === p.w && o.h === p.h; });
+      var rank = like.length + same.length / 1000;
+      if (!best || rank > best.rank) best = { rank: rank, like: like, same: same, w: p.w, h: p.h };
+    });
+    if (!best || best.like.length < 3) return null;
+    var pad = Math.max(1, Math.round(Math.max(best.w, best.h) * 0.2)), W = best.w + 2 * pad, H = best.h + 2 * pad;
+    var sum = new Uint16Array(W * H);
+    best.same.forEach(function (p) {
+      for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) {
+        var X = p.x - pad + x, Y = p.y - pad + y;
+        if (X >= 0 && Y >= 0 && X < S.w && Y < S.h && S.mask[Y * S.w + X]) sum[y * W + x]++;
+      }
+    });
+    var need = 0.75 * best.same.length, ax = W, bx = -1, ay = H, by = -1;
+    for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) if (sum[y * W + x] >= need) {
+      ax = Math.min(ax, x); bx = Math.max(bx, x); ay = Math.min(ay, y); by = Math.max(by, y);
+    }
+    if (bx < 0) return null;
+    var T = makeShape(bx - ax + 1, by - ay + 1, function (x, y) { return sum[(y + ay) * W + x + ax] >= need; });
+    T.clear = best.like.map(function (p) { return { x: p.x - pad + ax, y: p.y - pad + ay }; })
+      .filter(function (p) { var c = compare(S, T, p.x, p.y, 0.1 * T.n); return c && c.vis >= 0.9 * T.n; });
+    return T.clear.length >= 3 && standsAlone(S, T) ? T : null;
+  }
+  /* a mark is compact and ends on all sides; a piece of a line or a letter does not */
+  function standsAlone(S, T) {
+    var g = new Uint8Array(T.w * T.h), k;
+    for (k = 0; k < T.pts.length; k += 2) g[T.pts[k + 1] * T.w + T.pts[k]] = 1;
+    var core = squares(g, T.w, T.h).reduce(function (a, b) { return Math.max(a, b); }, 0);
+    T.core = core;
+    if (core < 0.42 * Math.max(T.w, T.h)) return false;
+    var rims = T.clear.map(function (p) { return rimOf(S, T, p.x, p.y); });
+    return median(rims.map(function (r) { return r.run; })) < 0.7 * core && median(rims.map(function (r) { return r.bare; })) >= 0.5;
+  }
+  /* a shaded area: the clicked piece, or several others, are much thicker than the shape */
+  function isShading(S, T, parts, sq, x, y) {
+    var thick = 0, here = false;
+    parts.forEach(function (p) {
+      if (p.w <= 1.5 * T.core || p.h <= 1.5 * T.core) return;
+      for (var j = p.y; j < p.y + p.h; j++) for (var i = p.x; i < p.x + p.w; i++) if (sq[j * S.w + i] > 1.5 * T.core) {
+        thick++;
+        if (x >= p.x && y >= p.y && x < p.x + p.w && y < p.y + p.h) here = true;
+        return;
+      }
+    });
+    return here || thick >= 3;
+  }
+  /* walk around a mark two pixels outside it: longest stretch in the mark's
+     colour (a line leaving it), and the share that shows bare background */
+  function rimOf(S, T, x0, y0) {
+    var ring = [], x, y, run = 0, most = 0, bare = 0;
+    for (x = -2; x < T.w + 2; x++) ring.push([x, -2]);
+    for (y = -1; y < T.h + 2; y++) ring.push([T.w + 1, y]);
+    for (x = T.w; x >= -2; x--) ring.push([x, T.h + 1]);
+    for (y = T.h; y > -2; y--) ring.push([-2, y]);
+    ring.concat(ring).forEach(function (q, i) {
+      var X = x0 + q[0], Y = y0 + q[1], inside = X >= 0 && Y >= 0 && X < S.w && Y < S.h, k = Y * S.w + X;
+      if (inside && S.mask[k]) most = Math.max(most, ++run); else run = 0;
+      if (i < ring.length) bare += inside ? S.empty[k] : 1;
+    });
+    return { run: most, bare: bare / ring.length };
+  }
+
+  /* the sample in a legend: a mark on a short level line with two free ends */
+  function onLegendLine(S, T, x0, y0) {
+    var w = S.w, cy = Math.round(y0 + (T.h - 1) / 2);
+    function ink(x, y) { return x >= 0 && y >= 0 && x < w && y < S.h && S.mask[y * w + x]; }
+    function run(x, step) {
+      var k = 0;
+      while (ink(x + k * step, cy) || ink(x + k * step, cy - 1) || ink(x + k * step, cy + 1)) {
+        if (ink(x + k * step, cy - 3) || ink(x + k * step, cy + 3)) return -1;
+        if (++k > 12 * T.w) return -1;
+      }
+      for (var a = 0; a < 3; a++) for (var b = -4; b <= 4; b++) if (ink(x + (k + a) * step, cy + b)) return -1;
+      return k;
+    }
+    var L = run(x0 - 1, -1), R = run(x0 + T.w, 1);
+    return L >= 0.4 * T.w && R >= 0.4 * T.w && Math.abs(L - R) <= 3;
+  }
+
+  /* other marks that share pixels with the one at x0, y0 */
+  function sharedWithOthers(S, T, x0, y0) {
+    var known = new Set(), most = 0, key = function (x, y) { return y * S.w + x; }, k;
+    for (k = 0; k < T.pts.length; k += 2) known.add(key(x0 + T.pts[k], y0 + T.pts[k + 1]));
+    for (var round = 0; round < 5; round++) {
+      var best = null;
+      for (var dy = -T.h; dy <= T.h; dy++) for (var dx = -T.w; dx <= T.w; dx++) {
+        if (Math.abs(dx) + Math.abs(dy) < 2) continue;
+        var c = compare(S, T, x0 + dx, y0 + dy, 0.04 * T.n);
+        if (!c || c.vis < 0.45 * T.n) continue;
+        var fresh = 0;
+        for (k = 0; k < T.pts.length; k += 2) {
+          var i = key(x0 + dx + T.pts[k], y0 + dy + T.pts[k + 1]);
+          if (S.thick[i] && !known.has(i)) fresh++;
+        }
+        if (fresh < 0.12 * T.n) continue;
+        var o = overlap(T, dx, dy);
+        if (!best || fresh - 0.02 * o > best.rank) best = { rank: fresh - 0.02 * o, o: o, dx: dx, dy: dy };
+      }
+      if (!best) break;
+      most = Math.max(most, best.o);
+      for (k = 0; k < T.pts.length; k += 2) known.add(key(x0 + best.dx + T.pts[k], y0 + best.dy + T.pts[k + 1]));
+    }
+    return most;
+  }
+
+  /* What did the student click? Answers {status: "none" | "covered" | "clear"} */
+  function inspectMark(img, x, y) {
+    var w = img.width, h = img.height, tried = [], r, c;
+    x = Math.round(x); y = Math.round(y);
+    if (x < 0 || y < 0 || x >= w || y >= h) return { status: "none", why: "outside" };
+    r = inspectColour(img, x, y, tried[0] = rgb(img, y * w + x));
+    if (r.status !== "none" || r.why !== "shape") return r;
+    /* perhaps the click hit a line lying over a mark: try the colours beside it */
+    for (var d = 2; d <= 6; d += 2) for (var a = 0; a < 8; a++) {
+      var X = x + Math.round(d * Math.cos(a * Math.PI / 4)), Y = y + Math.round(d * Math.sin(a * Math.PI / 4));
+      if (X < 0 || Y < 0 || X >= w || Y >= h || tried.length > 4) continue;
+      c = rgb(img, Y * w + X);
+      if (tried.some(function (t) { return dist(t, c) < 80; })) continue;
+      tried.push(c);
+      var q = inspectColour(img, X, Y, c);
+      if (q.status === "none" || q.scene.empty[y * w + x] > 0.25 || q.scene.mask[y * w + x]) continue;
+      if (!q.shape.has(Math.round(x - q.x + (q.shape.w - 1) / 2), Math.round(y - q.y + (q.shape.h - 1) / 2))) continue;
+      q.status = "covered"; q.by = "line";
+      return q;
+    }
+    return r;
+  }
+  function inspectColour(img, x, y, colour) {
+    var w = img.width, h = img.height;
+    var mask = maskOf(img, colour, 70), sq = squares(mask, w, h), s = 0, i, j;
+    for (j = y; j < Math.min(h, y + 120); j++) for (i = x; i < Math.min(w, x + 120); i++) {
+      var v = sq[j * w + i];
+      if (v > Math.max(i - x, j - y) && v > s) s = v;
+    }
+    if (s > 100) return { status: "none", why: "background" };
+    var wide = wideColours(img, Math.max(9, Math.min(s, 40) + 2), colour, 70);
+    if (!wide.length) return { status: "none", why: "background" };
+    var near = Math.min.apply(null, wide.map(function (u) { return dist(u, colour); }));
+    if (near < 45) return { status: "none", why: "background" };
+    var tol = Math.min(80, 0.4 * near);
+    mask = maskOf(img, colour, tol); sq = squares(mask, w, h);
+    var S = { w: w, h: h, mask: mask, empty: emptyOf(img, mask, colour, wide), thick: null };
+    var tries = [Math.max(4, Math.round(0.6 * s)), 6, 4].filter(function (q, k, a) { return a.indexOf(q) === k && (k === 0 || q < a[0] || s < 7); });
+    for (var t = 0; t < tries.length; t++) {
+      S.thick = thickParts(sq, w, h, tries[t]);
+      var parts = pieces(S.thick, w, h), T = commonShape(S, parts), alone = false;
+      if (!T) {
+        /* no repeated separate shape: use the clicked piece, if other marks match it */
+        var p = parts.filter(function (p) { return x >= p.x && x < p.x + p.w && y >= p.y && y < p.y + p.h; })[0];
+        if (!p || s < 4 || p.w > 2.2 * s || p.h > 2.2 * s) continue;
+        T = makeShape(p.w, p.h, function (a, b) { return S.thick[(p.y + b) * w + p.x + a] === 1; });
+        T.clear = [{ x: p.x, y: p.y }]; alone = true;
+        if (!standsAlone(S, T)) continue;
+      }
+      if (isShading(S, T, parts, sq, x, y)) return { status: "none", why: "background" };
+      var best = null;
+      for (var y0 = y - T.h; y0 <= y + 1; y0++) for (var x0 = x - T.w; x0 <= x + 1; x0++) {
+        if (!T.has(x - x0, y - y0)) continue;
+        var c = compare(S, T, x0, y0, 0.1 * T.n);
+        if (!c || c.vis < 0.35 * T.n) continue;
+        var open = 0;
+        for (var a = 0; a < T.w; a++) { if (!at(x0 + a, y0 - 1)) open++; if (!at(x0 + a, y0 + T.h)) open++; }
+        for (var b = 0; b < T.h; b++) { if (!at(x0 - 1, y0 + b)) open++; if (!at(x0 + T.w, y0 + b)) open++; }
+        var rank = c.score + 0.4 * open - 0.05 * Math.hypot(x0 + (T.w - 1) / 2 - x, y0 + (T.h - 1) / 2 - y);
+        if (!best || rank > best.rank) best = { rank: rank, x: x0, y: y0, c: c };
+      }
+      if (!best) continue;
+      if (alone) {
+        var others = 0;
+        parts.forEach(function (o) {
+          if (Math.abs(o.x - best.x) < T.w && Math.abs(o.y - best.y) < T.h) return;
+          for (var dy = -2; dy <= 2; dy++) for (var dx = -2; dx <= 2; dx++) {
+            var c = compare(S, T, o.x + dx, o.y + dy, 0.1 * T.n);
+            if (c && c.vis > 0.7 * T.n && rimOf(S, T, o.x + dx, o.y + dy).bare > 0.35) { others++; return; }
+          }
+        });
+        if (others < 2) continue;
+      }
+      var legends = T.clear.filter(function (p) { return onLegendLine(S, T, p.x, p.y); });
+      if (legends.length > 2) legends = [];
+      if (legends.some(function (p) { return Math.abs(p.x - best.x) <= 1 && Math.abs(p.y - best.y) <= 1; })) return { status: "none", why: "legend" };
+      T.clear = T.clear.filter(function (p) { return legends.indexOf(p) < 0; });
+      T.legends = legends;
+      var hidden = best.c.under, shared = sharedWithOthers(S, T, best.x, best.y), little = Math.max(2.5, 0.03 * T.n);
+      return {
+        status: hidden >= little || shared >= little ? "covered" : "clear",
+        by: hidden >= little ? "line" : "mark",
+        x: best.x + (T.w - 1) / 2, y: best.y + (T.h - 1) / 2, colour: colour, shape: T, scene: S
+      };
+    }
+    return { status: "none", why: "shape" };
+    function at(X, Y) { return X >= 0 && Y >= 0 && X < w && Y < h && S.thick[Y * w + X]; }
+  }
+
+  function median(a) { a = a.slice().sort(function (p, q) { return p - q; }); return a.length ? a[a.length >> 1] : 0; }
+
+  /* where do the marks sit relative to whole multiples of the spacing? */
+  function gridOffset(values, spacing, slack) {
+    var c = 0, s = 0;
+    values.forEach(function (v) { var t = 2 * Math.PI * v / spacing; c += Math.cos(t); s += Math.sin(t); });
+    var agree = Math.hypot(c, s) / values.length, off = Math.atan2(s, c) / (2 * Math.PI) * spacing;
+    var unit = Math.pow(10, Math.floor(Math.log10(spacing) + 1e-9)) / 2, nice = Math.round(off / unit) * unit;
+    if (Math.abs(off) <= Math.max(0.12 * spacing, slack)) off = 0;
+    else if (Math.abs(nice - off) <= Math.max(0.12 * spacing, slack)) off = nice;
+    if (Math.abs(Math.abs(off) - spacing) < 1e-9) off = 0;
+    return { offset: off + 0, agree: agree };
+  }
+
+  /* ex: result of inspectMark. ax, ay: axis(). spacing: typed number.
+     Answers {points, grid, question, missing}. */
+  function findMarks(img, ex, ax, ay, spacing) {
+    var S = ex.scene, T = ex.shape, w = S.w, h = S.h, n = T.n, hw = (T.w - 1) / 2, hh = (T.h - 1) / 2;
+    var gap = Math.abs(spacing / ax.step);
+    var clear = T.clear.map(function (p) { return ax.value(p.x + hw); });
+    var g = gridOffset(clear.length >= 3 ? clear : [ax.value(ex.x)], spacing, Math.abs(ax.step));
+    var grid = { spacing: spacing, offset: g.offset };
+    var suggest = guessSpacing(clear, Math.abs(ax.step));
+    if (gap < 2) return { points: [], grid: grid, question: { kind: "tiny", suggest: suggest } };
+
+    var kA = (ax.value(0) - grid.offset) / spacing, kB = (ax.value(w - 1) - grid.offset) / spacing;
+    var k0 = Math.ceil(Math.min(kA, kB)), k1 = Math.floor(Math.max(kA, kB)), tol = Math.max(1, Math.min(4, 0.3 * gap)), found = [], k;
+    for (k = k0; k <= k1; k++) {
+      var xc = ax.pixel(grid.offset + k * spacing), list = [];
+      for (var x0 = Math.ceil(xc - tol - hw); x0 <= xc + tol - hw; x0++) for (var y0 = -1; y0 <= h - T.h + 1; y0++) {
+        var c = compare(S, T, x0, y0, 0.12 * n);
+        if (!c || c.vis < 0.3 * n) continue;
+        if (T.legends.some(function (p) { return Math.abs(p.x - x0) < T.w && Math.abs(p.y - y0) < T.h; })) continue;
+        list.push({ k: k, x: x0, y: y0, vis: c.vis, empty: c.empty, under: c.under, score: c.score - 0.3 * Math.abs(x0 + hw - xc) });
+      }
+      if (!list.length) continue;
+      list.sort(function (a, b) { return b.score - a.score; });
+      var top = [list[0]];
+      list.forEach(function (c) { if (c.score > 0.6 * list[0].score && top.every(function (t) { return Math.abs(t.y - c.y) >= 0.7 * T.h; })) top.push(c); });
+      top.forEach(function (t) {
+        var same = list.filter(function (c) { return Math.abs(c.y - t.y) < T.h && c.score >= t.score - 4; }).map(function (c) { return c.y; });
+        t.hi = Math.max.apply(null, same); t.lo = Math.min.apply(null, same);
+      });
+      found.push({ k: k, top: top });
+    }
+    /* two marks in one place: take the one in line with its neighbours */
+    var picks = found.map(function (f, i) {
+      var t = f.top[0];
+      if (f.top.length > 1) {
+        var round = [];
+        for (var d = -4; d <= 4; d++) if (d && found[i + d] && found[i + d].top.length === 1) round.push(found[i + d].top[0].y);
+        if (round.length) { var m = median(round); f.top.forEach(function (c) { if (Math.abs(c.y - m) < Math.abs(t.y - m)) t = c; }); }
+        t.twins = true;
+      }
+      return t;
+    });
+    /* stay with the run of marks the clicked one belongs to */
+    var kEx = (ax.value(ex.x) - grid.offset) / spacing, at = 0, limit = Math.max(12, 0.3 * picks.length), left = 0;
+    picks.forEach(function (p, i) { if (Math.abs(p.k - kEx) < Math.abs(picks[at].k - kEx)) at = i; });
+    var lo = at, hi = at;
+    while (lo > 0 && picks[lo].k - picks[lo - 1].k <= limit) lo--;
+    while (hi < picks.length - 1 && picks[hi + 1].k - picks[hi].k <= limit) hi++;
+    left = picks.length - (hi - lo + 1);
+    picks = picks.slice(lo, hi + 1);
+    if (!picks.length) return { points: [], grid: grid, question: null, missing: [], left: 0 };
+
+    var by = {}, missing = [], jumps = [];
+    picks.forEach(function (p, i) { by[p.k] = p; if (i) jumps.push(Math.abs(p.y - picks[i - 1].y)); });
+    for (k = picks[0].k; k <= picks[picks.length - 1].k; k++) if (!by[k]) missing.push(grid.offset + k * spacing);
+    /* side by side marks form one block: slide each to cover what its neighbours leave */
+    picks.forEach(function (p) {
+      var near = picks.filter(function (q) { return q !== p && Math.abs(q.x - p.x) < 2 * T.w && Math.abs(q.y - p.y) < T.h; });
+      if (!near.length) return;
+      var most = -1, bx = p.x;
+      [0, -1, 1, -2, 2].forEach(function (d) {
+        var c = compare(S, T, p.x + d, p.y, 0.12 * n), own = 0;
+        if (!c || c.vis < p.vis || c.empty > p.empty + 0.01) return;
+        for (var j = 0; j < T.pts.length; j += 2) {
+          var X = p.x + d + T.pts[j], Y = p.y + T.pts[j + 1];
+          if (S.thick[Y * w + X] && !near.some(function (q) { return T.has(X - q.x, Y - q.y); })) own++;
+        }
+        if (own > most) { most = own; bx = p.x + d; }
+      });
+      p.x = bx;
+    });
+    var places = picks[picks.length - 1].k - picks[0].k + 1, usual = median(jumps);
+    var skipped = T.clear.filter(function (c) { return !picks.some(function (p) { return Math.abs(p.x - c.x) <= 1 && Math.abs(p.y - c.y) <= 1; }); }).length;
+
+    var question = null;
+    if (clear.length >= 3 && (g.agree < 0.5 || (g.agree < 0.75 && (skipped >= 3 || missing.length >= 3)))) question = { kind: "off" };
+    else if (missing.length >= 3 && missing.length > 0.1 * places) question = { kind: "missing", missing: missing.length, places: places };
+    else if (skipped >= 3 && skipped > 0.1 * T.clear.length) question = { kind: "skipped", skipped: skipped };
+    else if (picks.length < 2) question = { kind: "few" };
+    if (question) question.suggest = suggest;
+    /* far too many empty places: drop "marks" that are only the overlap of their neighbours */
+    if (question && question.kind === "missing") {
+      var base = suggest ? gridOffset(clear, suggest, 0).offset : 0;
+      var stray = function (p) { if (!suggest) return 0; var t = (grid.offset + p.k * spacing - base) / suggest; return Math.abs(t - Math.round(t)); };
+      picks.slice().sort(function (a, b) { return stray(b) - stray(a); }).forEach(function (p) {
+        var own = 0, near = picks.filter(function (q) { return q !== p && Math.abs(q.x - p.x) < T.w && Math.abs(q.y - p.y) < T.h; });
+        for (var j = 0; j < T.pts.length; j += 2) {
+          var X = p.x + T.pts[j], Y = p.y + T.pts[j + 1];
+          if (S.thick[Y * w + X] && !near.some(function (q) { return T.has(X - q.x, Y - q.y); })) own++;
+        }
+        if (near.length && own < 0.12 * n) { picks.splice(picks.indexOf(p), 1); delete by[p.k]; missing.push(grid.offset + p.k * spacing); }
+      });
+      missing.sort(function (a, b) { return a - b; });
+      question.missing = missing.length;
+    }
+
+    var points = picks.map(function (p, i) {
+      var notes = [], conf = "high", hidden = p.under / n, share = 0, d, q, spread = p.hi - p.lo, all = 0;
+      for (d = 1; d * gap < T.w + 2; d++) [by[p.k - d], by[p.k + d]].forEach(function (q) { if (q) share = Math.max(share, overlap(T, q.x - p.x, q.y - p.y)); });
+      if (by[p.k - 1] && by[p.k + 1]) {
+        var a = by[p.k - 1], b = by[p.k + 1];
+        for (d = 0; d < T.pts.length; d += 2) if (T.has(T.pts[d] + p.x - a.x, T.pts[d + 1] + p.y - a.y) || T.has(T.pts[d] + p.x - b.x, T.pts[d + 1] + p.y - b.y)) all++;
+      }
+      var little = Math.max(2.5, 0.03 * n);
+      if (hidden > 0.5) { conf = "low"; notes.push("more than half hidden by another line or shape"); }
+      else if (hidden * n >= little) { conf = "medium"; notes.push("partly covered by another line or shape"); }
+      if (share >= little) { if (conf === "high") conf = "medium"; notes.push("overlaps the mark next to it"); }
+      if (p.empty > 0.06 * n) { conf = "low"; notes.push("unclear shape"); }
+      if (spread >= 2) { conf = "low"; notes.push("edges hidden so it could sit up to " + spread + " pixels higher or lower"); }
+      if (all > 0.8 * n) { conf = "low"; notes.push("hardly any of it seen apart from its neighbours: may not be a mark"); }
+      if (p.twins) { conf = "low"; notes.push("two marks at this place: took the one in line with its neighbours"); }
+      q = i === 0 ? picks[1] : i === picks.length - 1 ? picks[i - 1] : null;
+      if (q && picks.length > 6 && Math.abs(q.y - p.y) > Math.max(5 * T.h, 6 * usual)) { conf = "low"; notes.push("far from the mark next to it: check it is not in the legend"); }
+      return { px: p.x + hw, py: p.y + hh, confidence: conf, note: notes.join("; ") };
+    });
+    return { points: points, grid: grid, question: question, missing: missing, left: left };
+  }
+
+  function guessSpacing(values, perPixel) {
+    if (values.length < 5) return null;
+    var v = values.slice().sort(function (a, b) { return a - b; }), d = [], best = null;
+    for (var i = 1; i < v.length; i++) if (v[i] - v[i - 1] > 2.5 * perPixel) d.push(v[i] - v[i - 1]);
+    if (d.length < 4) return null;
+    d.sort(function (a, b) { return a - b; });
+    var s = d[Math.floor(d.length * 0.15)];
+    /* refine over ever longer stretches */
+    for (var span = 2; span <= 64; span *= 2) {
+      var sum = 0, cnt = 0;
+      for (i = 0; i < v.length; i++) for (var j = i + 1; j < v.length; j++) {
+        var m = Math.round((v[j] - v[i]) / s);
+        if (m > span) break;
+        if (m >= 1) { sum += v[j] - v[i]; cnt += m; }
+      }
+      if (cnt) s = sum / cnt;
+    }
+    if (gridOffset(v, s, 0).agree < 0.8) return null;
+    return Number(s.toPrecision(2));
+  }
+
+  function decimals(step) { return Math.max(0, Math.min(8, Math.ceil(-Math.log10(Math.abs(step)) - 1e-9))); }
+  function plain(v, d) { var t = v.toFixed(d); return Number(t) === 0 ? t.replace("-", "") : t; }
+  function placesIn(v) { for (var d = 0; d < 8; d++) if (Math.abs(v - Number(v.toFixed(d))) < 1e-9 * Math.max(1, Math.abs(v))) return d; return 8; }
+
+  function placeOf(px, ax, grid) { return Math.round((ax.value(px) - grid.offset) / grid.spacing); }
+  /* turn points (pixels) into rows (values) */
+  function rowsOf(points, ax, ay, grid) {
+    var dx = Math.max(placesIn(grid.spacing), Math.min(4, placesIn(grid.offset))), dy = decimals(ay.step), used = {};
+    var rows = points.map(function (p) {
+      var k = placeOf(p.px, ax, grid);
+      used[k] = (used[k] || 0) + 1;
+      return { point: p, k: k, x: plain(grid.offset + k * grid.spacing, dx), y: plain(ay.value(p.py), dy), confidence: p.confidence, note: p.note };
+    });
+    rows.forEach(function (r) { if (used[r.k] > 1) { r.confidence = "low"; r.note = (r.note ? r.note + "; " : "") + "two points at this place: check the bottom axis marks"; } });
+    return rows.sort(function (a, b) { return a.k - b.k || a.point.py - b.point.py; });
+  }
+  function cell(t) { t = String(t).replace(/\s+/g, " ").trim(); return /[",]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; }
+  function csvOf(rows, nameX, nameY) {
+    return [[nameX, nameY, "confidence", "note"]].concat(rows.map(function (r) { return [r.x, r.y, r.confidence, r.note]; }))
+      .map(function (r) { return r.map(cell).join(","); }).join("\n") + "\n";
+  }
+
+  /* move an axis click onto the tick or grid line under it, if there is one */
+  function snapToTick(img, which, x, y) {
+    var w = img.width, h = img.height, flip = which === "y", A = flip ? h : w, B = flip ? w : h;
+    var a0 = Math.round(flip ? y : x), b0 = Math.round(flip ? x : y), bg = [255, 255, 255], best = null;
+    var L = coloursOf(img), top = 0;
+    L.count.forEach(function (m, k) { if (m > top) { top = m; bg = L.all[k]; } });
+    function ink(a, b) { return a >= 0 && b >= 0 && a < A && b < B && dist(rgb(img, flip ? a * w + b : b * w + a), bg) > 90; }
+    function line(a, b) { return ink(a, b) && !ink(a - 2, b) && !ink(a + 2, b); }
+    function long(a, b) { var l = 0, r = 0; while (l < 30 && ink(a - l - 1, b)) l++; while (r < 30 && ink(a + r + 1, b)) r++; return l + r >= 25; }
+    for (var a = a0 - 5; a <= a0 + 5; a++) for (var b = b0 - 5; b <= b0 + 5; b++) {
+      if (!line(a, b)) continue;
+      var s = b, e = b;
+      while (line(a, s - 1)) s--; while (line(a, e + 1)) e++;
+      if (e - s >= 24 || (e - s >= 2 && (long(a, s - 1) || long(a, e + 1)))) { if (!best || Math.abs(a - a0) < Math.abs(best.a - a0)) best = { a: a, b: b }; }
+      b = e;
+    }
+    if (!best) return null;
+    var lo = best.a, hi = best.a;
+    if (line(lo - 1, best.b)) lo--; if (line(hi + 1, best.b)) hi++;
+    return (lo + hi) / 2;
+  }
+
+  return { parseNumber: parseNumber, axis: axis, inspectMark: inspectMark, findMarks: findMarks, rowsOf: rowsOf, csvOf: csvOf, placeOf: placeOf, snapToTick: snapToTick, plain: plain, decimals: decimals };
+})();
+</script>
+
+<script>
+(function () {
+"use strict";
+var C = ChartCalc, $ = function (id) { return document.getElementById(id); };
+var KEYS = ["x1", "x2", "y1", "y2"], LABEL = { x1: "left", x2: "right", y1: "lower", y2: "upper" };
+var graph = $("graph"), lens = $("lens"), g2 = graph.getContext("2d"), l2 = lens.getContext("2d");
+var img, pic, st, scale = 1, waiting = null, drag = null, over = null, nextId = 1;
+
+function fresh() { return { marks: { x1: null, x2: null, y1: null, y2: null }, ex: null, mode: "x1", points: null, grid: null, pick: null, undo: [], keep: null }; }
+function say(text, kind) { $("say").textContent = text; $("say").className = "msg" + (kind ? " " + kind : ""); }
+
+/* ---------- opening a picture ---------- */
+$("file").addEventListener("change", function () { var f = this.files[0]; this.value = ""; if (f) offer(f); });
+$("openFirst").onclick = $("openBtn").onclick = function () { $("file").click(); };
+document.addEventListener("dragover", function (e) { e.preventDefault(); $("empty").classList.add("over"); });
+document.addEventListener("dragleave", function () { $("empty").classList.remove("over"); });
+document.addEventListener("drop", function (e) { e.preventDefault(); $("empty").classList.remove("over"); var f = e.dataTransfer && e.dataTransfer.files[0]; if (f) offer(f); });
+function offer(f) {
+  if (st && (st.points || KEYS.some(function (k) { return st.marks[k]; }))) { waiting = f; $("openAsk").hidden = false; $("openYes").focus(); }
+  else read(f);
+}
+$("openYes").onclick = function () { $("openAsk").hidden = true; read(waiting); waiting = null; };
+$("openNo").onclick = function () { $("openAsk").hidden = true; waiting = null; };
+function read(f) {
+  tell("Opening " + f.name + "…");
+  var r = new FileReader();
+  r.onerror = function () { tell("That file could not be read. Try another picture.", "bad"); };
+  r.onload = function () {
+    var im = new Image();
+    im.onerror = function () { tell("That file is not a picture this page can open. Use a PNG or JPEG.", "bad"); };
+    im.onload = function () { show(im, f.name); };
+    im.src = r.result;
+  };
+  r.readAsDataURL(f);
+}
+function tell(t, kind) { if (st) say(t, kind); else $("emptySay").textContent = t; }
+function show(im, name) {
+  var w = im.naturalWidth, h = im.naturalHeight;
+  if (!w || !h || w * h > 24e6) { tell("That picture is too large for this page (more than 24 million pixels). Save a smaller copy.", "bad"); return; }
+  var c = document.createElement("canvas"); c.width = w; c.height = h;
+  var x = c.getContext("2d", { willReadFrequently: true });
+  x.fillStyle = "#fff"; x.fillRect(0, 0, w, h); x.drawImage(im, 0, 0);
+  var d = x.getImageData(0, 0, w, h);
+  img = { width: w, height: h, data: d.data }; pic = c; st = fresh();
+  ["x1", "x2", "y1", "y2", "spacing", "nameX", "nameY"].forEach(function (k) { $(k).value = ""; });
+  $("empty").hidden = true; $("work").hidden = false; $("openBtn").hidden = false; $("spacingAsk").hidden = true;
+  $("fileName").textContent = name + " · " + w + " × " + h + " pixels";
+  openSetup(true); $("copySay").textContent = "Copy works here in Preview too.";
+  mode("x1"); render();
+}
+
+/* ---------- steps ---------- */
+var ASK = {
+  x1: "Click a point near the left end of the bottom axis whose value you know, such as a tick mark. Then type its value.",
+  x2: "Click a second point on the bottom axis, further right, and type its value.",
+  y1: "Click a point low on the side axis whose value you know, and type its value.",
+  y2: "Click a second point on the side axis, higher up, and type its value.",
+  mark: "Click the middle of one mark you want read. Choose one you can see in full. The thin line that joins the marks does not count: it is not a mark, and it does not cover one.",
+  add: "Click the graph where the missing point belongs."
+};
+function mode(m) { st.mode = m; if (ASK[m]) say(ASK[m]); paintButtons(); draw(); }
+function next() {
+  for (var i = 0; i < 4; i++) if (!st.marks[KEYS[i]]) return KEYS[i];
+  return st.ex ? "edit" : "mark";
+}
+KEYS.forEach(function (k) {
+  $("m" + k).onclick = function () { mode(k); };
+  $(k).addEventListener("input", function () { render(); });
+  $(k).addEventListener("keydown", function (e) { if (e.key === "Enter") { graph.focus(); if (ASK[st.mode]) say(ASK[st.mode]); } });
+});
+["nameX", "nameY"].forEach(function (k) { $(k).addEventListener("input", function () { render(); }); });
+$("spacing").addEventListener("input", function () { st.keep = null; $("spacingAsk").hidden = true; });
+$("spacing").addEventListener("keydown", function (e) { if (e.key === "Enter") find(); });
+$("mMark").onclick = function () { mode("mark"); };
+$("setupBtn").onclick = function () { openSetup($("setupBody").hidden); };
+function openSetup(open) { $("setupBody").hidden = !open; $("setupBtn").textContent = open ? "Hide" : "Change"; }
+
+function placeAxis(k, x, y) {
+  var which = k[0], snap = C.snapToTick(img, which, x, y), old = st.marks[k];
+  var p = { px: x, py: y };
+  if (snap !== null) { if (which === "x") p.px = snap; else p.py = snap; }
+  st.undo.push({ kind: "axis", key: k, was: old });
+  st.marks[k] = p; st.pick = k;
+  var auto = next();
+  mode(st.points ? "edit" : auto);
+  say((snap !== null ? "Placed on the tick mark. " : "Placed where you clicked. ") + "Type its value in the box marked " + LABEL[k][0].toUpperCase() + LABEL[k].slice(1) + "." +
+    (st.points ? " The readings were worked out again." : auto === "edit" ? "" : " Then " + ASK[auto][0].toLowerCase() + ASK[auto].slice(1)));
+  render(); $(k).focus(); $(k).select();
+}
+function chooseMark(x, y) {
+  var r = C.inspectMark(img, x, y);
+  if (r.status === "none") {
+    st.ex = null; mode("mark");
+    say(r.why === "legend" ? "That is the sample in the legend, not one of the readings. Click a mark on the graph itself." :
+      "That is not a mark. Click the middle of one of the marks to read. The thin line that joins them, shaded areas and lettering do not count.", "bad");
+  } else {
+    st.ex = r; mode(st.points ? "edit" : next());
+    if (r.status === "covered") say("This mark is partly covered by " + (r.by === "mark" ? "another mark" : "another line, shape or mark") + ". A clearer one works better: press Mark again to choose one you can see in full. You can also go on with this one.", "warn");
+    else say("Good, that mark can be seen in full. " + (st.mode === "edit" ? "Type how far apart the marks are and a name for each axis, then press Find the marks." : ASK[st.mode]));
+  }
+  render();
+}
+
+/* ---------- calculation ---------- */
+function axes(only) {
+  function one(a, b, prop) {
+    var p = st.marks[a], q = st.marks[b], v = C.parseNumber($(a).value), u = C.parseNumber($(b).value);
+    if (!p || !q || isNaN(v) || isNaN(u) || p[prop] === q[prop] || v === u) return null;
+    return C.axis(p[prop], v, q[prop], u);
+  }
+  return { x: one("x1", "x2", "px"), y: one("y1", "y2", "py") };
+}
+function problem() {
+  for (var i = 0; i < 4; i++) {
+    var k = KEYS[i], where = (k[0] === "x" ? "bottom axis (" : "side axis (") + LABEL[k] + ")";
+    if (!st.marks[k]) return ["Mark a point on the " + where + " first.", "m" + k];
+    if (isNaN(C.parseNumber($(k).value))) return [($(k).value.trim() ? "The value on the " + where + " is not a number. " : "Type the value on the " + where + "."), k];
+  }
+  var a = axes();
+  if (!a.x) return ["The two points on the bottom axis need different places and different values.", "x2"];
+  if (!a.y) return ["The two points on the side axis need different places and different values.", "y2"];
+  if (!st.ex) return ["Click one mark to read first.", "mMark"];
+  if (!(C.parseNumber($("spacing").value) > 0)) return ["Type how far apart the marks are along the bottom axis, as a number above 0.", "spacing"];
+  if (!name("nameX")) return ["Type a name for the bottom axis.", "nameX"];
+  if (!name("nameY")) return ["Type a name for the side axis.", "nameY"];
+  if (name("nameX").toLowerCase() === name("nameY").toLowerCase()) return ["Give the two axes different names.", "nameY"];
+  return null;
+}
+function name(id) { return $(id).value.replace(/\s+/g, " ").trim(); }
+$("findBtn").onclick = function () { find(); };
+$("spacingFix").onclick = function () { $("spacingAsk").hidden = true; $("spacing").focus(); $("spacing").select(); };
+$("spacingKeep").onclick = function () { st.keep = C.parseNumber($("spacing").value); $("spacingAsk").hidden = true; find(); };
+function find() {
+  var p = problem();
+  if (p) { say(p[0], "bad"); if (p[1] === "mMark") mode("mark"), say(p[0] + " " + ASK.mark, "bad"); $(p[1]).focus(); return; }
+  var a = axes(), gap = C.parseNumber($("spacing").value), r = C.findMarks(img, st.ex, a.x, a.y, gap), q = r.question;
+  if (q && (st.keep !== gap || q.kind === "tiny")) {
+    var t = q.kind === "tiny" ? "At this spacing the marks would be less than 2 pixels apart, too close to tell one from the next." :
+      q.kind === "missing" ? "With this spacing, " + q.missing + " of " + q.places + " places have no mark." :
+      q.kind === "skipped" ? "With this spacing, " + q.skipped + " marks that can be seen clearly fall between the places." :
+      q.kind === "few" ? "Fewer than two marks fit this spacing." : "The marks do not line up with this spacing.";
+    if (q.suggest && Math.abs(q.suggest - gap) > 0.02 * gap) t += " The clear marks look about " + q.suggest + " apart.";
+    $("spacingText").textContent = t + " Is " + $("spacing").value.trim() + " right?" + (st.points ? " The readings below are unchanged." : " No readings were made.");
+    $("spacingKeep").hidden = q.kind === "tiny" || !r.points.length; $("spacingAsk").hidden = false;
+    say("Check the spacing before going on.", "warn"); $("spacingFix").focus(); return;
+  }
+  $("spacingAsk").hidden = true;
+  if (!r.points.length) { say("No marks were found with these settings." + (st.points ? " The readings are unchanged." : "") + " Check the axis marks and the spacing.", "bad"); return; }
+  var first = !st.points;
+  if (first) st.undo = []; else pushPoints("find");
+  st.points = r.points.map(function (p) { p.id = nextId++; p.by = "page"; return p; });
+  st.grid = r.grid; st.grid.text = $("spacing").value; st.pick = null; st.mode = "edit";
+  openSetup(false); render();
+  var doubt = st.points.filter(function (p) { return p.confidence !== "high"; }).length, miss = r.missing || [];
+  say("Found " + st.points.length + " marks. " + (doubt ? doubt + " are coloured in the table because they are partly covered or unclear: check those first. " : "") +
+    (miss.length ? "No mark was seen at " + miss.slice(0, 6).map(function (v) { return Number(v.toFixed(6)); }).join(", ") + (miss.length > 6 ? " and " + (miss.length - 6) + " more places" : "") + ", so there is no reading there. " : "") +
+    (r.left ? r.left + " marks far from the rest were left out. " : "") +
+    (first ? "Drag a point to move it." : "This replaced the earlier readings and any corrections. Undo brings them back."), miss.length || r.left ? "warn" : "");
+}
+
+/* ---------- changes and undo ---------- */
+function copyPoints() { return st.points.map(function (p) { return { id: p.id, px: p.px, py: p.py, by: p.by, confidence: p.confidence, note: p.note }; }); }
+function pushPoints(kind) { st.undo.push({ kind: kind, points: copyPoints(), grid: st.grid }); }
+$("undoBtn").onclick = undo;
+function undo() {
+  var u = st.undo.pop();
+  if (!u) { say("There is nothing to undo."); return; }
+  if (u.kind === "axis") {
+    st.marks[u.key] = u.was; st.pick = null;
+    if (!st.points) mode(u.was ? next() : u.key);
+    say("Undone: the " + LABEL[u.key] + " mark on the " + (u.key[0] === "x" ? "bottom" : "side") + " axis is back as it was." + (st.points ? " The readings were worked out again." : ""));
+  } else {
+    st.points = u.points; st.grid = u.grid; st.pick = null;
+    if (u.kind === "find") { $("spacing").value = u.grid.text; st.keep = null; $("spacingAsk").hidden = true; }
+    say("Undone: " + { find: "the readings from before the last find are back, with your corrections.", move: "the point is back where it was.", add: "the added point is gone.", remove: "the removed point is back." }[u.kind]);
+  }
+  render();
+}
+function byId(id) { return st.points && st.points.filter(function (p) { return p.id === id; })[0]; }
+function freeAt(k, except) { var a = axes(); return !st.points.some(function (p) { return p.id !== except && C.placeOf(p.px, a.x, st.grid) === k; }); }
+function byHand(p, how) { p.by = how; p.confidence = "by hand"; p.note = how === "added" ? "added by hand" : "moved by hand"; }
+function shift(dx, dy) {
+  var q = st.pick;
+  if (typeof q === "string") {
+    var m = st.marks[q]; if (!m) return;
+    st.undo.push({ kind: "axis", key: q, was: m });
+    st.marks[q] = inside({ px: m.px + dx, py: m.py + dy });
+  } else {
+    var p = byId(q); if (!p || !dy) return;
+    pushPoints("move"); p = byId(q); p.py = inside({ px: 0, py: p.py + dy }).py; byHand(p, p.by === "added" ? "added" : "moved");
+  }
+  render();
+}
+function inside(p) { return { px: Math.max(0, Math.min(img.width - 1, p.px)), py: Math.max(0, Math.min(img.height - 1, p.py)) }; }
+$("upBtn").onclick = function () { shift(0, -1); };
+$("downBtn").onclick = function () { shift(0, 1); };
+$("removeBtn").onclick = remove;
+function remove() {
+  var p = byId(st.pick); if (!p) return;
+  pushPoints("remove"); st.points = st.points.filter(function (q) { return q !== p; }); st.pick = null;
+  render(); say("Point removed. Undo brings it back.");
+}
+$("addBtn").onclick = function () { mode(st.mode === "add" ? "edit" : "add"); if (st.mode === "edit") say("Drag a point to move it."); };
+function add(x, y) {
+  var a = axes(); if (!a.x || !a.y) { say("Set both axes first.", "bad"); return; }
+  var k = C.placeOf(x, a.x, st.grid);
+  if (!freeAt(k)) { say("There is already a reading at that place. Drag it to move it, or click a place without one.", "warn"); return; }
+  pushPoints("add");
+  var p = { id: nextId++, px: a.x.pixel(st.grid.offset + k * st.grid.spacing), py: y }; byHand(p, "added");
+  st.points.push(p); st.pick = p.id; st.mode = "edit"; render(); say("Point added. Drag it, or use ▲ and ▼, to line it up with its mark.");
+}
+
+/* ---------- pointer ---------- */
+function where(e) {
+  var b = graph.getBoundingClientRect();
+  return { px: (e.clientX - b.left) / scale - 0.5, py: (e.clientY - b.top) / scale - 0.5 };
+}
+function nearest(q) {
+  var best = null, reach = 11 / scale, d;
+  KEYS.forEach(function (k) { var m = st.marks[k]; if (m && (d = Math.hypot(m.px - q.px, m.py - q.py)) < reach) { reach = d; best = k; } });
+  (st.points || []).forEach(function (p) { if ((d = Math.hypot(p.px - q.px, p.py - q.py)) < reach) { reach = d; best = p.id; } });
+  return best;
+}
+graph.addEventListener("pointerdown", function (e) {
+  if (e.button) return;
+  var q = inside(where(e)), m = st.mode;
+  graph.focus({ preventScroll: true });
+  if (m !== "edit") {
+    e.preventDefault();
+    if (m === "mark") chooseMark(q.px, q.py); else if (m === "add") add(q.px, q.py); else placeAxis(m, q.px, q.py);
+    return;
+  }
+  st.pick = nearest(q); render(true);
+  if (st.pick === null) return;
+  var t = typeof st.pick === "string" ? st.marks[st.pick] : byId(st.pick);
+  drag = { id: st.pick, from: q, x: t.px, y: t.py, moved: false, cx: e.clientX, cy: e.clientY };
+  try { graph.setPointerCapture(e.pointerId); } catch (err) { /* the drag still works inside the graph */ }
+});
+graph.addEventListener("pointermove", function (e) {
+  over = inside(where(e));
+  if (drag) {
+    if (!drag.moved && Math.hypot(e.clientX - drag.cx, e.clientY - drag.cy) < 3) return;
+    if (!drag.moved) {
+      drag.moved = true;
+      if (typeof drag.id === "string") st.undo.push({ kind: "axis", key: drag.id, was: st.marks[drag.id] }); else pushPoints("move");
+    }
+    var to = inside({ px: drag.x + over.px - drag.from.px, py: drag.y + over.py - drag.from.py });
+    if (typeof drag.id === "string") st.marks[drag.id] = to;
+    else {
+      var p = byId(drag.id), a = axes();
+      p.py = to.py; byHand(p, p.by === "added" ? "added" : "moved");
+      if (a.x) { var k = C.placeOf(to.px, a.x, st.grid); if (k !== C.placeOf(p.px, a.x, st.grid) && freeAt(k, p.id)) p.px = a.x.pixel(st.grid.offset + k * st.grid.spacing); }
+    }
+    over = to; draw(); showLens(e);
+    if (!drag.wait) { drag.wait = true; requestAnimationFrame(function () { if (drag) drag.wait = false; render(); }); }
+    return;
+  }
+  if (st.mode !== "edit") showLens(e); else lens.hidden = true;
+});
+function drop() {
+  if (drag && drag.moved) { render(true); say((typeof drag.id === "string" ? "Axis mark moved." + (st.points ? " The readings were worked out again." : "") : "Point moved.") + " Undo puts it back."); }
+  drag = null; lens.hidden = true;
+}
+graph.addEventListener("pointerup", drop); graph.addEventListener("pointercancel", drop);
+graph.addEventListener("pointerleave", function () { if (!drag) lens.hidden = true; });
+graph.addEventListener("keydown", function (e) {
+  var by = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[e.key];
+  if (by && st.pick !== null) { e.preventDefault(); shift(by[0], by[1]); }
+  else if ((e.key === "Delete" || e.key === "Backspace") && byId(st.pick)) { e.preventDefault(); remove(); }
+});
+
+/* ---------- drawing ---------- */
+function fit() {
+  if (!img) return;
+  var wide = $("stage").clientWidth, tall = Math.max(300, Math.min(900, window.innerHeight * 0.64));
+  if (!wide) return;
+  scale = Math.min(wide / img.width, tall / img.height, 3);
+  var r = window.devicePixelRatio || 1, w = Math.floor(img.width * scale), h = Math.floor(img.height * scale);
+  scale = w / img.width;
+  h = Math.round(img.height * scale);
+  graph.style.width = w + "px"; graph.style.height = h + "px";
+  graph.width = Math.round(w * r); graph.height = Math.round(h * r);
+  draw();
+}
+new ResizeObserver(fit).observe($("stage"));
+window.addEventListener("resize", fit);
+var INK = { high: "#00a37a", medium: "#e39a00", low: "#d4006a", "by hand": "#1c62d6" };
+function marksOn(c, k, ox, oy, big) {
+  /* k: screen pixels per picture pixel; ox, oy: picture position of the corner */
+  function X(x) { return (x + 0.5 - ox) * k; } function Y(y) { return (y + 0.5 - oy) * k; }
+  (st.points || []).forEach(function (p) {
+    var r = big ? 5 : 2.4;
+    c.beginPath(); c.arc(X(p.px), Y(p.py), r, 0, 7); c.fillStyle = INK[p.confidence]; c.fill();
+    if (p.confidence !== "high" || p.id === st.pick) { c.beginPath(); c.arc(X(p.px), Y(p.py), p.id === st.pick ? 9 : 5.5, 0, 7); c.strokeStyle = p.id === st.pick ? "#1c62d6" : INK[p.confidence]; c.lineWidth = p.id === st.pick ? 2.5 : 1.4; c.stroke(); }
+  });
+  if (st.ex && !st.points) { c.strokeStyle = "#1c62d6"; c.lineWidth = 2; var T = st.ex.shape; c.strokeRect(X(st.ex.x - T.w / 2 - 1.5), Y(st.ex.y - T.h / 2 - 1.5), (T.w + 2) * k, (T.h + 2) * k); }
+  KEYS.forEach(function (q) {
+    var m = st.marks[q]; if (!m) return;
+    var x = X(m.px), y = Y(m.py), a = q === st.pick ? 11 : 8;
+    c.strokeStyle = "#7a1fc4"; c.lineWidth = q === st.pick ? 3 : 2;
+    c.beginPath(); c.moveTo(x - a, y); c.lineTo(x + a, y); c.moveTo(x, y - a); c.lineTo(x, y + a); c.stroke();
+    if (big || (st.points && q !== st.pick)) return; /* once the readings are made, the crosses are enough */
+    c.font = "600 12px system-ui, Arial, sans-serif"; c.textBaseline = "middle";
+    var t = LABEL[q], tw = c.measureText(t).width + 8, W = graph.clientWidth, H = graph.clientHeight;
+    var tx = Math.max(1, Math.min(W - tw - 1, q[0] === "x" ? x - tw / 2 : x + 11)), ty = Math.max(1, Math.min(H - 18, q[0] === "x" ? y - 28 : y - 24));
+    c.fillStyle = "#7a1fc4"; c.fillRect(tx, ty, tw, 17); c.fillStyle = "#fff"; c.fillText(t, tx + 4, ty + 9);
+  });
+}
+function draw() {
+  if (!img || !graph.width) return;
+  var r = graph.width / (img.width * scale);
+  g2.setTransform(r, 0, 0, r, 0, 0); g2.imageSmoothingEnabled = true; g2.imageSmoothingQuality = "high";
+  g2.drawImage(pic, 0, 0, img.width * scale, img.height * scale);
+  marksOn(g2, scale, 0, 0, false);
+  graph.className = st.mode === "edit" ? "" : "place";
+}
+function showLens(e) {
+  lens.hidden = false;
+  var size = lens.clientWidth, r = window.devicePixelRatio || 1, k = 8, span = size / k, stage = $("stage"), b = stage.getBoundingClientRect();
+  if (lens.width !== Math.round(size * r)) { lens.width = lens.height = Math.round(size * r); }
+  var x = e.clientX - b.left, y = e.clientY - b.top, box = size + 4;
+  var left = x + 20 + box <= b.width ? x + 20 : x - 20 - box, top = y - 20 - box >= 0 ? y - 20 - box : y + 20;
+  lens.style.left = Math.max(0, Math.min(b.width - box - 2, left)) + "px"; lens.style.top = Math.max(0, Math.min(b.height - box - 2, top)) + "px";
+  var ox = over.px + 0.5 - span / 2, oy = over.py + 0.5 - span / 2;
+  l2.setTransform(r, 0, 0, r, 0, 0); l2.fillStyle = "#cfd8dd"; l2.fillRect(0, 0, size, size); l2.imageSmoothingEnabled = false;
+  l2.drawImage(pic, -ox * k, -oy * k, img.width * k, img.height * k);
+  marksOn(l2, k, ox, oy, true);
+  l2.lineWidth = 1; l2.strokeStyle = "#0b6b67"; l2.beginPath();
+  l2.moveTo(size / 2, 0); l2.lineTo(size / 2, size / 2 - 6); l2.moveTo(size / 2, size / 2 + 6); l2.lineTo(size / 2, size);
+  l2.moveTo(0, size / 2); l2.lineTo(size / 2 - 6, size / 2); l2.moveTo(size / 2 + 6, size / 2); l2.lineTo(size, size / 2); l2.stroke();
+}
+
+/* ---------- table, CSV, buttons ---------- */
+function paintButtons() {
+  KEYS.concat("mark").forEach(function (k) {
+    var b = $(k === "mark" ? "mMark" : "m" + k), done = k === "mark" ? st.ex : st.marks[k];
+    b.textContent = st.mode === k ? "Click graph" : done ? "Mark again" : "Mark"; b.classList.toggle("on", st.mode === k);
+  });
+  $("exSay").textContent = !st.ex ? "not chosen yet" : st.ex.status === "covered" ? "chosen, but partly covered" : "chosen, seen in full";
+  $("addBtn").classList.toggle("on", st.mode === "add");
+}
+function wrongWay() {
+  function look(a, b, prop, box, text) {
+    var p = st.marks[a], q = st.marks[b], v = C.parseNumber($(a).value), u = C.parseNumber($(b).value), bad = false;
+    /* a further right (or higher) point should have the larger value */
+    if (p && q && !isNaN(v) && !isNaN(u) && p[prop] !== q[prop]) bad = (prop === "px" ? q.px - p.px : p.py - q.py) * (u - v) < 0;
+    $(box).hidden = !bad; if (bad) $(box).textContent = text;
+  }
+  look("x1", "x2", "px", "warnX", "These look the wrong way around: the values get smaller to the right. Check them, or go on if the graph is drawn that way.");
+  look("y1", "y2", "py", "warnY", "These look the wrong way around: the values get smaller going up. Check them, or go on if the graph is drawn that way.");
+}
+var rows = [];
+function render(scroll) {
+  if (!st) return;
+  paintButtons(); wrongWay();
+  var has = !!st.points, a = axes(), p = byId(st.pick);
+  $("result").hidden = $("tableBox").hidden = !has; $("setupBtn").hidden = !has;
+  $("addBtn").disabled = !has; $("removeBtn").disabled = !p;
+  $("upBtn").disabled = $("downBtn").disabled = !p && typeof st.pick !== "string";
+  if (has && a.x && a.y) {
+    rows = C.rowsOf(st.points, a.x, a.y, st.grid);
+    var nx = name("nameX") || "x", ny = name("nameY") || "y";
+    $("thX").textContent = nx; $("thY").textContent = ny;
+    $("count").textContent = rows.length + " readings";
+    $("csv").value = C.csvOf(rows, nx, ny);
+    var body = $("rows"), box = $("tableBox"), top = box.scrollTop, f = document.createDocumentFragment(), sel = null;
+    rows.forEach(function (r) {
+      var tr = document.createElement("tr");
+      tr.className = (r.confidence === "by hand" ? "hand" : r.confidence) + (r.point.id === st.pick ? " sel" : "");
+      [r.x, r.y, r.confidence, r.note].forEach(function (t) { var d = document.createElement("td"); d.textContent = t; tr.appendChild(d); });
+      tr.onclick = function () { st.pick = r.point.id; st.mode = "edit"; render(); graph.focus({ preventScroll: true }); };
+      if (r.point.id === st.pick) sel = tr;
+      f.appendChild(tr);
+    });
+    body.replaceChildren(f); box.scrollTop = top;
+    if (scroll === true && sel) box.scrollTop = Math.max(0, sel.offsetTop - 60);
+  } else if (has) { $("count").textContent = "Readings on hold"; }
+  var row = p && rows.filter(function (r) { return r.point.id === p.id; })[0];
+  $("picked").textContent = row ? "Chosen: " + row.x + ", " + row.y : typeof st.pick === "string" ? "Chosen: " + LABEL[st.pick] + " axis mark" : has ? "Click a point or a table row to choose it" : "";
+  if (has && (!a.x || !a.y)) say("The readings wait until each axis has two different places and two different numbers.", "warn");
+  draw();
+}
+$("copyBtn").onclick = function () {
+  var t = $("csv"), ok = false;
+  t.focus(); t.select(); t.setSelectionRange(0, t.value.length);
+  try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+  $("copySay").textContent = ok ? "Copied " + rows.length + " readings. Paste them where you need them." : "Copying did not work. The text is selected: press Ctrl+C, or Cmd+C on a Mac.";
+};
+$("downBtnFile").onclick = function () {
+  var a = document.createElement("a"), u = URL.createObjectURL(new Blob([$("csv").value], { type: "text/csv" }));
+  a.href = u; a.download = "readings.csv"; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function () { URL.revokeObjectURL(u); }, 2000);
+};
+})();
+</script>
+</body>
+</html>
