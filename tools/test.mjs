@@ -1,6 +1,6 @@
 // Checks the build and the server without a browser, on the 24 test guides:  node tools/test.mjs
 import assert from "node:assert/strict";
-import { execFile, execFileSync, spawn, spawnSync } from "node:child_process";
+import { execFile, execFileSync, spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { promisify } from "node:util";
@@ -45,7 +45,7 @@ assert.ok(s01.indexOf(key) > s01.indexOf('<details class="answer">') && s01.inde
 for (const f of ["index.html", "guides/index.html"]) assert.ok(!read(f).includes(key));
 passed("the answer key is only in its own step, closed");
 
-assert.match(page("past-paper-explorer"), /<dt>Made up<\/dt>/); assert.match(page("degree-planner"), /<dt>Made up<\/dt>/); assert.match(page("phone-video-physics"), /<dt>Limit<\/dt>/);
+assert.match(page("past-paper-explorer"), /<dt>Made up<\/dt>/); assert.match(page("degree-planner"), /<dt>Made up<\/dt>/); assert.match(page("bounce-physics"), /<dt>Limit<\/dt>/);
 for (const n of [1, 2, 3]) assert.ok(s14.includes(`https://example.com/${n}`));
 passed("made-up data, limits and credited sources are on the page");
 
@@ -78,7 +78,48 @@ const tests = [
     assert.ok(p.includes("<li><b>The diagrams</b><span>A class</span><span>Made for this guide</span></li>"));
   }]],
 ];
-await both(tests.flatMap(([what, jobs]) => { let left = jobs.length; return jobs.map((job) => async () => { await job(); if (!--left) passed(what); }); }));
+// A delivered folder, and Scorsese's deliveries it was copied from
+const delivered = async () => {
+  const box = path.join(root, "work/try-delivery"), given = path.join(box, "guide"), sent = path.join(box, "sent/S01"), id = "graph-to-spreadsheet", seconds = JSON.parse(fs.readFileSync(path.join(guides, id, "film.json"), "utf8")).duration;
+  fs.rmSync(box, { recursive: true, force: true });
+  fs.cpSync(path.join(guides, id), given, { recursive: true, filter: (f) => !f.endsWith("/pictures") });
+  fs.writeFileSync(path.join(given, "guide.md"), fs.readFileSync(words(id), "utf8").replace(/^(status|published|card picture):.*\n/gm, ""));
+  const shots = ["step-1", "step-2", "step-3", "check"];
+  /** One delivery: a whole set, with a film and pictures of its own. */
+  const send = (to, mark) => {
+    for (const d of ["film", "screens"]) fs.mkdirSync(path.join(to, d), { recursive: true });
+    fs.writeFileSync(path.join(to, `film/${id}-1080p.mp4`), reel(seconds, mark));
+    for (const e of ["-poster.jpg", ".vtt"]) fs.copyFileSync(path.join(out, "media", id, id + e), path.join(to, "film", id + e));
+    shots.forEach((s, i) => fs.writeFileSync(path.join(to, `screens/${s}.png`), png(3200, 1800, i * 20 + Number(mark || 0))));
+    fs.copyFileSync(path.join(guides, id, "film.json"), path.join(to, "film.json"));
+  };
+  /** Marketing's copy of a delivery. */
+  const take = (from) => { for (const f of ["film", "screens", "film.json"]) fs.cpSync(path.join(from, f), path.join(given, f), { recursive: true }); };
+  const local = { DELIVERIES_DIR: path.dirname(sent), GUIDES_DIR: path.join(box, "guides"), MEDIA_DIR: path.join(box, "media") };
+  const tried = async (tool, status, ...says) => { const r = await node(tool, [given], local); assert.equal(r.status, status, r.stdout + r.stderr); for (const x of says) assert.ok(r.stdout.includes(x), `“${x}” isn't in:\n${r.stdout}`); };
+  send(sent, ""); take(sent);
+  await tried("check.mjs", 0, "Everything is here and matches.");
+  fs.writeFileSync(path.join(given, "screens/step-2.png"), png(2880, 1620)); await tried("check.mjs", 1, "screens/step-2.png: 2880×1620. An uncropped screenshot at double size is 3200×1800", "this isn't the file that was delivered", "2 to fix"); take(sent);
+  await tried("tools/take-in.mjs", 0, "status: draft", "step-3-full");
+  assert.deepEqual(fs.readdirSync(path.join(local.MEDIA_DIR, id)).sort(), [".vtt", "-1080p.mp4", "-poster.jpg"].map((e) => id + e).sort());
+  assert.ok(!fs.existsSync(path.join(local.GUIDES_DIR, id, "screens")));
+  passed("a delivery with 3200×1800 screenshots is taken in, and one of another size is refused");
+
+  const two = path.join(sent, "corrected-2"), ten = path.join(sent, "corrected-10");
+  send(two, "2"); send(ten, "10");
+  const film1 = fs.readFileSync(path.join(local.MEDIA_DIR, id, `${id}-1080p.mp4`));
+  await tried("tools/take-in.mjs", 1, `film/${id}-1080p.mp4: this is the older copy, from the first delivery. Copy it again from ${ten}`, "screens/check.png: this is the older copy", "5 to fix");
+  take(two); await tried("check.mjs", 1, "this is the older copy, from corrected-2");
+  fs.copyFileSync(path.join(ten, `film/${id}-1080p.mp4`), path.join(given, `film/${id}-1080p.mp4`)); await tried("check.mjs", 1, "screens/step-1.png: this is the older copy, from corrected-2", "4 to fix");
+  assert.ok(film1.equals(fs.readFileSync(path.join(local.MEDIA_DIR, id, `${id}-1080p.mp4`))));
+  take(ten); await tried("tools/take-in.mjs", 0, "Everything is here and matches.");
+  assert.ok(!film1.equals(fs.readFileSync(path.join(local.MEDIA_DIR, id, `${id}-1080p.mp4`))));
+  fs.rmSync(path.join(ten, `film/${id}.vtt`)); await tried("check.mjs", 1, "corrected-10 has no graph-to-spreadsheet.vtt, and a corrected delivery needs every file", "1 to fix");
+  fs.renameSync(sent, `${sent}-gone`); await tried("check.mjs", 1, "there is no delivery at", "1 to fix");
+  passed("only a copy of the highest-numbered delivery is taken in, and an older, mixed or incomplete one is refused");
+};
+
+await both([delivered, ...tests.flatMap(([what, jobs]) => { let left = jobs.length; return jobs.map((job) => async () => { await job(); if (!--left) passed(what); }); })]);
 
 // The wording for Quirq's own files, tried here with the rule on, whatever site.config.json says
 const config = JSON.parse(fs.readFileSync(path.join(root, "site.config.json"), "utf8")), { terms } = config.ownFiles, strict = { ...config, ownFiles: { terms, on: true } };
@@ -95,45 +136,6 @@ for (const id of config.originals) assert.deepEqual(wrong(path.join(guides, map)
 assert.deepEqual(wrong(path.join(root, "docs/example-guide"), "software-factory"), []);
 passed("with the rule on, a source made by Quirq must end with the exact wording, and the four original guides are left out of it");
 
-// A delivered folder, and Scorsese's deliveries it was copied from
-const box = path.join(root, "work/try-delivery"), given = path.join(box, "guide"), sent = path.join(box, "sent/S01"), id = "graph-to-spreadsheet", seconds = JSON.parse(fs.readFileSync(path.join(guides, id, "film.json"), "utf8")).duration;
-fs.rmSync(box, { recursive: true, force: true });
-fs.cpSync(path.join(guides, id), given, { recursive: true, filter: (f) => !f.endsWith("/pictures") });
-fs.writeFileSync(path.join(given, "guide.md"), fs.readFileSync(words(id), "utf8").replace(/^(status|published|card picture):.*\n/gm, ""));
-const shots = ["step-1", "step-2", "step-3", "check"];
-/** One delivery: a whole set, with a film and pictures of its own. */
-const send = (to, mark) => {
-  for (const d of ["film", "screens"]) fs.mkdirSync(path.join(to, d), { recursive: true });
-  fs.writeFileSync(path.join(to, `film/${id}-1080p.mp4`), reel(seconds, mark));
-  for (const e of ["-poster.jpg", ".vtt"]) fs.copyFileSync(path.join(out, "media", id, id + e), path.join(to, "film", id + e));
-  shots.forEach((s, i) => fs.writeFileSync(path.join(to, `screens/${s}.png`), png(3200, 1800, i * 20 + Number(mark || 0))));
-  fs.copyFileSync(path.join(guides, id, "film.json"), path.join(to, "film.json"));
-};
-/** Marketing's copy of a delivery. */
-const take = (from) => { for (const f of ["film", "screens", "film.json"]) fs.cpSync(path.join(from, f), path.join(given, f), { recursive: true }); };
-const local = { ...process.env, DELIVERIES_DIR: path.dirname(sent), GUIDES_DIR: path.join(box, "guides"), MEDIA_DIR: path.join(box, "media") };
-const tried = (tool, status, ...says) => { const r = spawnSync("node", [path.join(root, tool), given], { env: local, encoding: "utf8" }); assert.equal(r.status, status, r.stdout + r.stderr); for (const s of says) assert.ok(r.stdout.includes(s), `“${s}” isn't in:\n${r.stdout}`); return r.stdout; };
-send(sent, ""); take(sent);
-tried("check.mjs", 0, "Everything is here and matches.");
-fs.writeFileSync(path.join(given, "screens/step-2.png"), png(2880, 1620)); tried("check.mjs", 1, "screens/step-2.png: 2880×1620. An uncropped screenshot at double size is 3200×1800", "this isn't the file that was delivered", "2 to fix"); take(sent);
-tried("tools/take-in.mjs", 0, "status: draft", "step-3-full");
-assert.deepEqual(fs.readdirSync(path.join(local.MEDIA_DIR, id)).sort(), [".vtt", "-1080p.mp4", "-poster.jpg"].map((e) => id + e).sort());
-assert.ok(!fs.existsSync(path.join(local.GUIDES_DIR, id, "screens")));
-passed("a delivery with 3200×1800 screenshots is taken in, and one of another size is refused");
-
-const two = path.join(sent, "corrected-2"), ten = path.join(sent, "corrected-10");
-send(two, "2"); send(ten, "10");
-const film1 = fs.readFileSync(path.join(local.MEDIA_DIR, id, `${id}-1080p.mp4`));
-assert.match(tried("tools/take-in.mjs", 1, `film/${id}-1080p.mp4: this is the older copy, from the first delivery. Copy it again from ${ten}`, "screens/check.png: this is the older copy", "5 to fix"), /to fix/);
-take(two); tried("check.mjs", 1, "this is the older copy, from corrected-2");
-fs.copyFileSync(path.join(ten, `film/${id}-1080p.mp4`), path.join(given, `film/${id}-1080p.mp4`)); tried("check.mjs", 1, "screens/step-1.png: this is the older copy, from corrected-2", "4 to fix");
-assert.ok(film1.equals(fs.readFileSync(path.join(local.MEDIA_DIR, id, `${id}-1080p.mp4`))));
-take(ten); tried("tools/take-in.mjs", 0, "Everything is here and matches.");
-assert.ok(!film1.equals(fs.readFileSync(path.join(local.MEDIA_DIR, id, `${id}-1080p.mp4`))));
-fs.rmSync(path.join(ten, `film/${id}.vtt`)); tried("check.mjs", 1, "corrected-10 has no graph-to-spreadsheet.vtt, and a corrected delivery needs every file", "1 to fix");
-fs.renameSync(sent, `${sent}-gone`); tried("check.mjs", 1, "there is no delivery at", "1 to fix");
-passed("only a copy of the highest-numbered delivery is taken in, and an older, mixed or incomplete one is refused");
-
 const port = 4398;
 fs.writeFileSync(words("agent-gym"), fs.readFileSync(words("agent-gym"), "utf8").replace("status: ready", "status: draft"));
 { const r = await node("build.mjs", [], env); assert.equal(r.status, 0, r.stderr); }
@@ -147,7 +149,8 @@ try {
   assert.deepEqual([part.status, (await part.arrayBuffer()).byteLength], [206, 10]);
   for (const p of ["/media/../guide.md", "/media/citation-map/guide.md", "/media/constructor/x.mp4"]) assert.equal((await ask(p)).status, 404);
   const links = new Set(["index.html", "guides/index.html", ...fs.readdirSync(path.join(site, "guides")).filter((d) => !d.includes(".")).map((d) => `guides/${d}/index.html`)].flatMap((f) => [...read(f).matchAll(/(?:href|src|data-zoom|poster)="(\/[^"#]*)"/g)].map((m) => m[1].replaceAll("&amp;", "&"))));
-  for (const l of links) { const r = await ask(l, { range: "bytes=0-0" }); await r.arrayBuffer(); assert.ok(r.status < 400, `${l} gives ${r.status}`); }
+  const left = [...links];
+  await Promise.all(Array.from({ length: 8 }, async () => { for (let l; (l = left.pop()); ) { const r = await ask(l, { range: "bytes=0-0" }); await r.arrayBuffer(); assert.ok(r.status < 400, `${l} gives ${r.status}`); } }));
   passed(`a draft is nowhere on the site, and its film can't be reached. All ${links.size} addresses on the other pages open`);
 } finally { server.kill(); }
 fs.rmSync(path.join(out, "trials"), { recursive: true });

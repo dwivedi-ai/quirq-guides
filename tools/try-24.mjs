@@ -22,7 +22,7 @@ const lines = {
   S03: "Find the mistakes you repeat across three marked assignments.",
   S04: "Search past papers by concept and put together a practice paper.",
   S05: "Unpack a project in a clean folder, fix what breaks and run it again.",
-  S06: "Measure bounce heights and energy loss from a video on your phone.",
+  S06: "Measure bounce heights and energy loss from a video.",
   S07: "Filter the data and check every total against the rows.",
   S08: "Change inputs in the app and check the results against the notebook.",
   S09: "Find relevant papers, then see what changed on the second run.",
@@ -40,6 +40,8 @@ const lines = {
 };
 fs.rmSync(out, { recursive: true, force: true });
 for (const id of config.originals) fs.cpSync(at("guides", id), path.join(out, "guides", id), { recursive: true });
+// Names changed since the list was approved
+const renamed = { S06: "Bounce physics from a video" };
 /** A film's folder for a test guide, from one of the two live guides. */
 const show = (reel, id) => {
   const to = path.join(out, "media", id);
@@ -52,7 +54,8 @@ const chapters = words.split(/^(?=## )/m), steps = chapters.slice(1, 1 + example
 const agents = Object.fromEntries(["planner", "builder", "breaker"].map((a) => [`agents/${a}.txt`, fs.readFileSync(at("guides/software-factory/agents", `${a}.txt`), "utf8")]));
 const cards = new Map();
 let n = 0;
-for (const [, number, title] of list.matchAll(/^(S\d\d) — ([^.]+)\./gm)) {
+for (const [, number, first] of list.matchAll(/^(S\d\d) — ([^.]+)\./gm)) {
+  const title = renamed[number] ?? first;
   const [, id, topic] = new RegExp(`^\\| ${number} \\| \`([^\`]+)\` \\| ([^|]+?) \\|`, "m").exec(table), folder = path.join(out, "guides", id), k = n++, reel = reels[k % 2];
   const put = (file, data) => { const f = path.join(folder, file); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, data); };
   // Each unusual case is used somewhere: 3 to 6 steps, an answer key, a working example with and without its link, credited sources, nothing simulated

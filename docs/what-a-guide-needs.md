@@ -125,7 +125,7 @@ One line under `## Sources` for every dataset, paper, picture, piece of footage 
 
 ```
 - Quantifying the Impact of Land Cover Composition on Intra-Urban Air Temperature Variations at a Mid-Latitude City | Yan H, Fan S, Guo C, Hu J, Dong L (2014), PLOS ONE | https://doi.org/10.1371/journal.pone.0102124 | CC BY 4.0
-- Phone video of the bouncing ball | Private contributor | Used with permission
+- Photos of the lab bench | Private contributor | Used with permission
 - Sample transcripts, with made-up names, and the agents' instructions | Quirq | Made for this guide | Made by Quirq. Free to use, change and share.
 ```
 
@@ -220,7 +220,7 @@ A message in the film that the reader shouldn't send, such as one that only sets
 | S03 | `recurring-mistakes` | Study |
 | S04 | `past-paper-explorer` | Study |
 | S05 | `submission-checker` | Code |
-| S06 | `phone-video-physics` | Data |
+| S06 | `bounce-physics` | Data |
 | S07 | `csv-dashboard` | Data |
 | S08 | `notebook-to-web-app` | Code |
 | S09 | `paper-tracker` | Research |
