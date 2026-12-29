@@ -1,0 +1,29 @@
+{
+  "duration": 158.85,
+  "chapters": [
+    {
+      "at": 12.19,
+      "title": "Save the two agents"
+    },
+    {
+      "at": 35.59,
+      "title": "Run the notebook"
+    },
+    {
+      "at": 62.54,
+      "title": "Build the calculator"
+    },
+    {
+      "at": 83.7,
+      "title": "Try the calculator"
+    },
+    {
+      "at": 103.89,
+      "title": "Check the result yourself"
+    }
+  ],
+  "messages": [
+    "Save both attached files in the project under their own names, without changing them. Have the builder run cafe_demand.ipynb from top to bottom on cafe_sales.csv in a fresh session, install what it needs in .venv, save its answers for the notebook's three cases in notebook-answers.md, and show those three answers in its report. Leave each agent's model and thinking as I set them.",
+    "Have the builder make demand-calculator.html with two sliders for price and temperature, the limits of the data marked on each slider, and one answer in cups, along with notebook-answer.py for checking single pairs.\n\nBefore anything is compared, agree on 0.000001 cups on the unrounded answers as the allowed gap. Start the checker only after the builder has finished, because both use the same .venv. Have the checker compare the page's own sum with a fresh run of the notebook across many pairs of price and temperature, check notebook-answer.py, and report how many pairs it compared and the largest gap. Then ask for my approval."
+  ]
+}

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Café demand calculator</title>
+<style>
+  :root {
+    color-scheme: light;
+    --page: #F7F7F5; --panel: #FFFFFF; --ink: #1A1A1A; --quiet: #5F5F5F;
+    --line: #E3E3E0; --green: #3F7D0F; --thumb: 26px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--page); color: var(--ink);
+    font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  main { max-width: 1040px; margin: 0 auto; padding: 32px 24px; }
+  h1 { margin: 0 0 20px; font-size: 26px; line-height: 1.25; font-weight: 650; }
+  p { margin: 0; }
+
+  .layout { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 20px; }
+  .panel { min-width: 0; padding: 28px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+  .sliders { display: grid; grid-template-columns: minmax(0, 1fr); gap: 36px; }
+
+  .top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .top label { font-size: 17px; font-weight: 600; }
+  .value { font-size: 22px; font-weight: 650; color: var(--green); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+  /* --share runs from 0 at the lowest value to 1 at the highest. */
+  input[type="range"] {
+    --share: 0.5;
+    --fill: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--share));
+    -webkit-appearance: none; appearance: none;
+    display: block; width: 100%; min-width: 0; height: 36px; margin: 8px 0 0;
+    background: transparent; cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-runnable-track {
+    height: 8px; border-radius: 4px;
+    background: linear-gradient(to right, var(--green) var(--fill), var(--line) var(--fill));
+  }
+  input[type="range"]::-moz-range-track {
+    height: 8px; border-radius: 4px;
+    background: linear-gradient(to right, var(--green) var(--fill), var(--line) var(--fill));
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: var(--thumb); height: var(--thumb); margin-top: -9px;
+    background: var(--green); border: 3px solid var(--panel); border-radius: 50%;
+    box-shadow: 0 0 0 1px var(--green);
+  }
+  input[type="range"]::-moz-range-thumb {
+    box-sizing: border-box; width: var(--thumb); height: var(--thumb);
+    background: var(--green); border: 3px solid var(--panel); border-radius: 50%;
+    box-shadow: 0 0 0 1px var(--green);
+  }
+  input[type="range"]:focus { outline: none; }
+  input[type="range"]:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; border-radius: 8px; }
+
+  /* Each end mark sits under the centre of the handle when the handle is at that end. */
+  .limits { display: flex; justify-content: space-between; gap: 16px; padding: 0 calc(var(--thumb) / 2 - 1px); }
+  .limits div { position: relative; padding-top: 14px; font-size: 15px; line-height: 1.35; color: var(--quiet); }
+  .limits div::before { content: ""; position: absolute; top: 0; left: 0; width: 2px; height: 10px; background: var(--quiet); }
+  .limits .high { text-align: right; }
+  .limits .high::before { left: auto; right: 0; }
+  .limits strong { display: block; font-weight: 600; color: var(--ink); }
+
+  .answer { display: flex; flex-direction: column; justify-content: center; }
+  .answer h2 { margin: 0; font-size: 17px; line-height: 1.45; font-weight: 600; }
+  .number { display: block; margin: 8px 0 4px; font-size: 64px; line-height: 1.1; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .note { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 15px; color: var(--quiet); }
+
+  @media (max-width: 760px) {
+    main { padding: 20px 16px; }
+    h1 { margin-bottom: 14px; font-size: 23px; }
+    .layout { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+    .panel { padding: 20px; }
+    .sliders { gap: 26px; }
+    .number { margin: 4px 0 2px; font-size: 56px; }
+    .note { margin-top: 14px; padding-top: 12px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Café demand calculator</h1>
+  <div class="layout">
+    <section class="panel sliders" aria-label="Price and temperature">
+      <div>
+        <div class="top">
+          <label for="price">Price of an iced coffee</label>
+          <span class="value"><span id="price-value">150</span> rupees</span>
+        </div>
+        <input type="range" id="price" min="120" max="180" step="1" value="150" autocomplete="off" aria-describedby="price-limits">
+        <div class="limits" id="price-limits">
+          <div><strong>120 rupees</strong> lowest in the data</div>
+          <div class="high"><strong>180 rupees</strong> highest in the data</div>
+        </div>
+      </div>
+      <div>
+        <div class="top">
+          <label for="temperature">Temperature</label>
+          <span class="value"><span id="temperature-value">28</span> °C</span>
+        </div>
+        <input type="range" id="temperature" min="18" max="38" step="1" value="28" autocomplete="off" aria-describedby="temperature-limits">
+        <div class="limits" id="temperature-limits">
+          <div><strong>18 °C</strong> lowest in the data</div>
+          <div class="high"><strong>38 °C</strong> highest in the data</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel answer" aria-labelledby="answer-title">
+      <h2 id="answer-title">Expected sales that day</h2>
+      <output class="number" id="cups" for="price temperature">–</output>
+      <p>cups of iced coffee</p>
+      <p class="note">This estimate only covers prices and temperatures inside the sales data.</p>
+    </section>
+  </div>
+</main>
+
+<script id="calculation">
+// The three numbers are what cafe_demand.ipynb fits from cafe_sales.csv, at full precision.
+// This function uses nothing else on the page, so it can run on its own in Node.
+function expectedCups(price, temperature) {
+  const start = 92.67045232929505;
+  const perRupee = -0.6314020335301168;
+  const perDegree = 3.4291797190073203;
+  return start + perRupee * price + perDegree * temperature;
+}
+</script>
+
+<script id="controls">
+(function () {
+  const price = document.getElementById("price");
+  const temperature = document.getElementById("temperature");
+  const priceValue = document.getElementById("price-value");
+  const temperatureValue = document.getElementById("temperature-value");
+  const cups = document.getElementById("cups");
+
+  function showSlider(slider, valueBox, unit) {
+    const share = (slider.value - slider.min) / (slider.max - slider.min);
+    slider.style.setProperty("--share", share);
+    slider.setAttribute("aria-valuetext", slider.value + " " + unit);
+    valueBox.textContent = slider.value;
+  }
+
+  function update() {
+    showSlider(price, priceValue, "rupees");
+    showSlider(temperature, temperatureValue, "°C");
+    // Only the number on screen is rounded.
+    cups.textContent = expectedCups(Number(price.value), Number(temperature.value)).toFixed(1);
+  }
+
+  price.addEventListener("input", update);
+  temperature.addEventListener("input", update);
+  update();
+})();
+</script>
+</body>
+</html>

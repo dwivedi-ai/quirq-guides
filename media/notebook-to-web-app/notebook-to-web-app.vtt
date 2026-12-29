@@ -1,0 +1,105 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:06.025
+Without Python, nobody can use the
+notebook to try prices and temperatures.
+
+00:00:06.025 --> 00:00:11.450
+We build a calculator page,
+plus a script checking single pairs.
+
+00:00:11.450 --> 00:00:14.079
+Create and name the project first,
+
+00:00:14.079 --> 00:00:19.083
+because the agent form only lists
+projects that already exist.
+
+00:00:19.083 --> 00:00:22.264
+The builder builds, the checker checks.
+
+00:00:22.264 --> 00:00:27.105
+Set Thinking to high, May to “Read,
+change files and run commands”,
+
+00:00:27.105 --> 00:00:31.573
+Kept for to this project,
+leaving the rest at Default.
+
+00:00:34.850 --> 00:00:41.009
+Drag both files into the chat, because
+the attach window may not offer notebooks.
+
+00:00:41.009 --> 00:00:45.319
+Ask the builder for a fresh
+run from top to bottom.
+
+00:00:50.900 --> 00:00:58.638
+The notebook gives 86.0,
+100.8, and 105.6 cups.
+
+00:01:01.800 --> 00:01:06.626
+Next, ask for a page with two
+sliders and one answer in cups.
+
+00:01:06.626 --> 00:01:11.774
+Agree on the allowed gap before
+the checker compares anything.
+
+00:01:13.300 --> 00:01:17.370
+Preview can’t run Python,
+so the formula is rewritten.
+
+00:01:17.370 --> 00:01:22.358
+A copy can differ, so the checker
+compares it with the notebook.
+
+00:01:22.967 --> 00:01:28.173
+The agents built and checked the page
+without opening it, so you try it.
+
+00:01:28.173 --> 00:01:31.389
+Two sliders set price and temperature.
+
+00:01:35.667 --> 00:01:43.037
+At 165 rupees and 21 degrees,
+the page gives 60.5 cups.
+
+00:01:45.400 --> 00:01:49.797
+Rounded the same way, the page gives 60.5,
+
+00:01:49.797 --> 00:01:55.421
+Shell gives 60.5, and the
+answer key gives 60.5.
+
+00:01:56.533 --> 00:02:00.890
+A match only means the page
+copies the notebook faithfully,
+
+00:02:00.890 --> 00:02:04.052
+not that the café will sell that many.
+
+00:02:04.052 --> 00:02:07.955
+The formula knows only
+price and temperature.
+
+00:02:08.567 --> 00:02:11.959
+The approval sits right
+above the message box.
+
+00:02:11.959 --> 00:02:15.217
+Press Approve only after your own check.
+
+00:02:18.933 --> 00:02:26.749
+The page and the notebook gave the same
+answer for every one of the 1,281 pairs.
+
+00:02:26.900 --> 00:02:29.156
+Other files are untested.
+
+00:02:29.156 --> 00:02:34.726
+Try your sales with those columns in
+a new project and check the result.
+
+00:02:34.726 --> 00:02:38.289
+Another notebook needs new instructions.
