@@ -321,7 +321,7 @@ figcaption.long{align-items:flex-start}figcaption.long .i{flex:none;margin-top:4
 .verify ul{display:grid;gap:8px;margin-top:19px;font-size:18px;line-height:26px;font-weight:540;letter-spacing:-.13px}
 .verify li{display:flex;align-items:center;gap:10px}
 .verify li .i{width:20px;height:20px;color:var(--leaf)}
-.new .verify li.long{align-items:flex-start}.new .verify li.long .i{flex:none;margin-top:3px}
+.new .verify li{align-items:flex-start}.new .verify li .i{flex:none;margin-top:3px}
 .verify>img{flex:none;align-self:flex-start;width:min(494px,43%)}
 .reading{position:fixed;inset:auto 0 0;z-index:10;height:88px;background:var(--paper);border-top:1px solid #dadcd3;visibility:hidden;translate:0 100%;transition:translate .2s,visibility .2s}
 .reading.on{visibility:visible;translate:0 0}
@@ -374,6 +374,7 @@ figcaption.long{align-items:flex-start}figcaption.long .i{flex:none;margin-top:4
   .found .resume{display:block}.found .resume p{display:none}
 }
 @media (max-width:700px){
+  .new .enlarge{right:4px;top:4px;width:24px;height:24px}.new .enlarge::before{inset:-4px -4px -16px -16px}.new .enlarge .i{width:13px;height:13px}
   :root{--gutter:20px}
   .masthead{height:64px}.masthead .wrap{height:63px}
   .search{display:none}
