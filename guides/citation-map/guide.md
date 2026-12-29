@@ -22,7 +22,7 @@ You will build a visual citation map from research papers showing which earlier 
 
 Create a project in Cowork and name it, for example **Citation map**, so it appears when you create an agent. Unzip `citation-map-starter.zip` on your computer and leave `xining.pdf` outside the project until the step that adds it, because Cowork stores an attached file in the project as soon as it is attached, even before you send the message.
 
-In **Automations → Agents**, choose **Create agent** for each of the two agents: the mapper and the checker. Their files are `agents/mapper.txt` and `agents/checker.txt` in `citation-map-starter.zip`. Copy **Name**, **What it’s for** and **Instructions** into the matching fields.
+In **Automations → Agents**, choose **Create agent** for each of the two agents: the mapper and the checker. Their files are `agents/mapper.txt` and `agents/checker.txt` in `citation-map-starter.zip`. Copy **Name**, **What it’s for** and **Instructions** into the matching fields. If a field goes empty while you fill in the form, paste it again before you save.
 
 [agents]
 

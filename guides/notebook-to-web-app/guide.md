@@ -21,7 +21,7 @@ card picture: A notebook beside the calculator made from it. At 130 rupees and 2
 
 You’ll run a sales notebook, turn its formula into an offline demand calculator page, and keep a short script to check the notebook’s answers yourself. First create a project in Cowork and name it, for example **Notebook to web app**. The agent form can only list a project that already exists. Unzip `notebook-to-web-app-starter.zip`.
 
-In **Automations → Agents**, choose **Create agent** for each of the two agents: builder and checker. Their files are `agents/builder.txt` and `agents/checker.txt` in `notebook-to-web-app-starter.zip`. Copy **Name**, **What it’s for** and **Instructions** from each file into the matching fields.
+In **Automations → Agents**, choose **Create agent** for each of the two agents: builder and checker. Their files are `agents/builder.txt` and `agents/checker.txt` in `notebook-to-web-app-starter.zip`. Copy **Name**, **What it’s for** and **Instructions** from each file into the matching fields. If a field goes empty while you fill in the form, paste it again before you save.
 
 [agents]
 

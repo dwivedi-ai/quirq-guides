@@ -38,7 +38,7 @@ Picture: AGENTS.md in Cowork. How this project works: the planner turns the sent
 
 ## Make the agents
 
-In **Automations → Agents**, choose **Create agent** for each of the three: planner, builder and breaker. Their files are in the starter kit. Copy **Name**, **What it’s for** and **Instructions** into the matching fields.
+In **Automations → Agents**, choose **Create agent** for each of the three: planner, builder and breaker. Their files are in the starter kit. Copy **Name**, **What it’s for** and **Instructions** into the matching fields. If a field goes empty while you fill in the form, paste it again before you save.
 
 [agents]
 

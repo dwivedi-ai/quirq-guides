@@ -37,7 +37,7 @@ Picture: The bill splitter: Asha, Ravi and Meera each pay Rs 33.33. The total, R
 
 ## Build the agent
 
-In **Automations → Agents**, create **Bug fixer**. Describe its job as finding bugs and testing fixes. Copy the rules below and paste them into **Instructions**.
+In **Automations → Agents**, create **Bug fixer**. Describe its job as finding bugs and testing fixes. Copy the rules below and paste them into **Instructions**. If a field goes empty while you fill in the form, paste it again before you save.
 
 Set **May** to **Read, change files and run commands**. Under **Kept for**, select `split-bill` only. Save the agent.
 

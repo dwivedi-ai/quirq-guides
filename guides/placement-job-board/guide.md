@@ -23,7 +23,7 @@ You will build a placement job board from five employer notices and one student 
 
 Create a project in Cowork and name it, for example **Placement job board**, so it appears when you create each agent. Unzip `placement-job-board-starter.zip` on your computer and leave `correction.pdf` outside the project until the step that adds it, because Cowork stores an attached file in the project as soon as it is attached, even before you send a message.
 
-In **Automations → Agents**, choose **Create agent** for each of the two agents: the builder and the checker. Their files are `agents/builder.txt` and `agents/checker.txt` in `placement-job-board-starter.zip`. Copy **Name**, **What it’s for** and **Instructions** into the matching fields.
+In **Automations → Agents**, choose **Create agent** for each of the two agents: the builder and the checker. Their files are `agents/builder.txt` and `agents/checker.txt` in `placement-job-board-starter.zip`. Copy **Name**, **What it’s for** and **Instructions** into the matching fields. If a field goes empty while you fill in the form, paste it again before you save.
 
 [agents]
 

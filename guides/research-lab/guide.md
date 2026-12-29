@@ -32,7 +32,7 @@ In **Automations**, open **Agents** and click **Create agent** for each file in 
 
 [agents]
 
-Leave **Runs on** and **Model** on **Default**. Set **Thinking** to medium for the Reader and the Writer, high for the Planner, the Builder and the Checker, and low for the Runner. Set **May** to **Read, change files and run commands**. **Kept for** starts on **Every project**; change it to the option with your project's name followed by "only" (ours read **small-tables-lab only**). Click **Save**. Finish and save one agent before starting the next, because fields that haven't been saved can be cleared.
+Leave **Runs on** and **Model** on **Default**. Set **Thinking** to medium for the Reader and the Writer, high for the Planner, the Builder and the Checker, and low for the Runner. Set **May** to **Read, change files and run commands**. **Kept for** starts on **Every project**; change it to the option with your project's name followed by "only" (ours read **small-tables-lab only**). Click **Save**. Finish and save one agent before starting the next, because fields that haven't been saved can be cleared. If a field goes empty while you fill in the form, paste it again before you save.
 
 Result: All six agents are saved in `Small tables lab`.
 Picture: The six saved agents.
