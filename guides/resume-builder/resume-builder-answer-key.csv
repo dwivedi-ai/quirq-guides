@@ -1,0 +1,16 @@
+no,asked_for,result,what_the_files_show,where
+W1,"Take measurements, record instruments",supported,Took the readings at sites 1 and 2 on all ten visits: 20 of the 40 site readings of turbidity and temperature,"readings.csv, taken_by Rhea Tolland"
+W2,Analyse water quality or soil and rock,partly,"Collected water quality data. The Results section was written by Dana. Nothing on soil and rock beyond coursework (GEOL 120, CHEM 111)",readings.csv; report-credits.csv; transcript.csv
+W3,Calibrate and look after instruments,partly,Calibrating is backed up in full: she set the turbidity meter against a 20.0 NTU standard before each of the ten visits. Looking after it isn't shown,"meter-calibration.csv, done_by Rhea Tolland"
+W4,"Spreadsheets, databases, tables, graphs, maps",partly,"Made the spreadsheet of readings and Figures 1 and 2, and corrected three copying errors against the field sheets. No database. The site map is Priti's. Coursework: GEOG 205 Mapping with GIS (B+)",report-credits.csv; corrections.csv; transcript.csv
+W5,Do calculations on the data,partly,Coursework only: STAT 210 (A-). The files don't show who did the project's calculations. This is a good second question to ask,transcript.csv
+W6,"Write, research and edit reports",partly,Wrote the Methods section. Dana wrote Results and edited. Coursework: ENGL 215 Technical Writing (A-),report-credits.csv; transcript.csv
+W7,Visit field sites with project staff,partly,"Ten visits to four sites, as a class team. Not with project staff",readings.csv; team-summary.md
+W8,Help test materials,no evidence,"CIVL 202 Mechanics of Materials is on the transcript, but no file shows a materials test",none
+N1,"Studying physical or natural science, or engineering",met,"Civil Engineering, Bachelor of Science",student-record.md
+N2,Enrolled at least half time,met,Enrolled full time for Spring 2027,student-record.md
+N3,Keeps a GPA of 2.0 or higher,met now,3.20 at 18 December 2026. Later terms can't be known,student-record.md
+N4,"US state driving licence, or can get one",no evidence,Not in the files,none
+N5,Can work full time in the summer,no evidence,Not in the files,none
+N6,Résumé of two pages or less,to do,"The builder makes lines, not a finished résumé",none
+N7,Transcripts and proof of enrolment,partly,transcript.csv lists the grades and the student record says she is enrolled. The official papers aren't in this project,transcript.csv; student-record.md

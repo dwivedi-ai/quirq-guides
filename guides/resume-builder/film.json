@@ -1,0 +1,36 @@
+{
+  "duration": 173.583,
+  "chapters": [
+    {
+      "at": 9.74,
+      "title": "Save the two agents"
+    },
+    {
+      "at": 34,
+      "title": "Ask for résumé lines"
+    },
+    {
+      "at": 46.6,
+      "title": "Answer the question"
+    },
+    {
+      "at": 71.99,
+      "title": "Review and save lines"
+    },
+    {
+      "at": 119.72,
+      "title": "Check the result yourself"
+    }
+  ],
+  "messages": [
+    "Save all attached files in the project under their own names, without changing them. Have the builder match opening.md tasks and requirements to the other files, ask with choices about anything they don't settle before writing lines, then write them and build resume-builder.html. Have the checker start only after the builder finishes, open every source, and check lines and page code. If it finds problems in the lines or page, have the builder fix them and the checker check again. Once the checker is satisfied, give me the page to try. Leave each agent's model and thinking as I set them.",
+    {
+      "text": "Owen built the dashboard page. I prepared the spreadsheet it reads from.",
+      "not for the reader": "it is Rhea's answer for the sample files, which the guide gives: with their own files, readers type their own"
+    },
+    {
+      "text": "• Took 20 turbidity and 20 water temperature readings at two Tarn Creek sites over ten field visits in Fall 2026.\n• Calibrated the turbidity meter against a 20.0 NTU standard for ten field visits, and it read 20.0 NTU after each calibration.\n• Prepared the spreadsheet of 40 turbidity and 40 water temperature readings behind the team's dashboard page, and corrected three mistyped values to match the field sheets.\n• Made two of the team's five charts: turbidity at each site, and turbidity over ten visits.\n• Wrote the Methods section of the team's Tarn Creek Water Check report for CIVL 230 Environmental Field Methods.\n• Third-year, full-time Civil Engineering student at Quillmere College (Bachelor of Science, expected May 2028), with a cumulative GPA of 3.20 on a 4.0 scale.\n\nHave the builder save these lines in resume-lines.json and rebuild resume-builder.html. Then have the checker check the reworded line against its source again. Then ask for my approval.",
+      "not for the reader": "it is the lines copied from the page, then the guide's message word for word: a reader's own lines differ"
+    }
+  ]
+}

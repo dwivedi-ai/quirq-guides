@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Résumé lines</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;overflow-y:scroll}
+body{margin:0;background:#F7F7F5;color:#1A1A1A;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-wrap:anywhere}
+h1,h2,h3,p,ul{margin:0;padding:0}
+h1{font-size:20px;line-height:1.3}
+h2{font-size:18px;line-height:1.35}
+h3{font-size:15px}
+button,textarea{font:inherit;color:inherit}
+button{background:#FFFFFF;border:1px solid #E3E3E0;border-radius:8px;padding:6px 12px;min-height:36px;cursor:pointer}
+button:hover{border-color:#5F5F5F}
+button:focus-visible,textarea:focus-visible{outline:2px solid #3F7D0F;outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:12px 16px 24px}
+.quiet{color:#5F5F5F}
+.panel{background:#FFFFFF;border:1px solid #E3E3E0;border-radius:10px;padding:14px 16px;min-width:0}
+.head{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px}
+.link{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-left:auto}
+.link button{min-height:32px;padding:3px 10px}
+.tabs{display:flex;flex-wrap:wrap;gap:0 4px;border-bottom:1px solid #E3E3E0;margin:8px 0 12px}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent;border-radius:0;padding:6px 10px;min-height:40px}
+.tabs button[aria-pressed=true]{color:#3F7D0F;border-bottom-color:#3F7D0F;font-weight:600}
+.split{display:grid;grid-template-columns:300px minmax(0,1fr);gap:14px;align-items:start}
+.pick{position:sticky;top:12px;padding:10px}
+.pair{display:flex;gap:6px}
+.pair button{flex:1 1 0;min-width:0}
+.pair button[aria-pressed=true]{border-color:#3F7D0F;color:#3F7D0F;font-weight:600}
+.items{display:grid;gap:4px;margin-top:8px}
+.items button{display:flex;flex-wrap:wrap;gap:0 8px;align-items:baseline;text-align:left;width:100%;min-height:40px;min-width:0;padding:8px 10px}
+.items b{flex:none;min-width:26px}
+.items .st{margin-left:auto;color:#5F5F5F;font-size:14px}
+.items button[aria-pressed=true]{background:#3F7D0F;border-color:#3F7D0F;color:#FFFFFF}
+.items button[aria-pressed=true] .st{color:#FFFFFF}
+.stack{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0}
+.badge{display:inline-block;border:1px solid #E3E3E0;border-radius:999px;padding:1px 10px;background:#F7F7F5;font-size:14px}
+.gap{border-left:3px solid #1A1A1A;padding-left:10px;margin-top:8px}
+.mt{margin-top:8px}
+.text{font-size:16px;margin-top:4px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.src{border-top:1px solid #E3E3E0;margin-top:12px;padding-top:10px}
+.src ul{list-style:none;margin-top:4px}
+.src li{background:#F7F7F5;padding:3px 8px;margin-top:3px;border-radius:4px;white-space:pre-wrap}
+.src button{margin-top:6px}
+.csv li{font:14px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+textarea{display:block;width:100%;border:1px solid #5F5F5F;border-radius:8px;padding:10px;background:#FFFFFF;resize:vertical;min-height:72px;line-height:1.45}
+.note{background:#F7F7F5;border:1px solid #E3E3E0;border-radius:8px;padding:8px 12px;margin-top:8px}
+.edit{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:10px;margin-top:8px;align-items:start}
+.edit .note{margin-top:0}
+.copy{display:grid;grid-template-columns:minmax(0,1fr) 130px;gap:12px;align-items:start;margin-top:10px}
+.copy button{width:100%}
+.def{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 8px}
+@media (max-width:1000px){
+ .edit{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:760px){
+ .wrap{padding:10px 12px 20px}
+ .link{margin-left:0}
+ .split{grid-template-columns:minmax(0,1fr);gap:10px}
+ .pick{position:static}
+ .items{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .items button{padding:5px 8px}
+ .items .st{margin-left:0;width:100%}
+ .copy{grid-template-columns:minmax(0,1fr)}
+ .copy .side{order:-1}
+ .panel{padding:12px}
+ .panel.pick{padding:8px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <header class="head">
+  <h1>Résumé lines</h1><span class="quiet" id="job"></span>
+  <div class="link"><span id="url"></span><button type="button" id="copyUrl">Copy link</button><span id="urlMsg" role="status"></span></div>
+ </header>
+ <nav class="tabs" id="tabs" aria-label="Views"></nav>
+ <main id="view"></main>
+</div>
+<script type="application/json" id="data">{"data": {"lines": [{"text": "Took 20 turbidity and 20 water temperature readings at two Tarn Creek sites over ten field visits in Fall 2026.", "requirements": ["W1", "W2", "W7"], "sources": [{"file": "readings.csv", "quote": "visit,date,site,time,turbidity_ntu,temperature_c,rain_in_last_24h,taken_by"}, {"file": "readings.csv", "quote": "1,2026-09-15,1,09:06,7.5,20.8,no,Rhea Tolland"}, {"file": "readings.csv", "quote": "1,2026-09-15,2,09:33,11.3,20.7,no,Rhea Tolland"}, {"file": "readings.csv", "quote": "2,2026-09-22,1,09:02,7.3,19.5,no,Rhea Tolland"}, {"file": "readings.csv", "quote": "2,2026-09-22,2,09:39,9.8,19.2,no,Rhea Tolland"}, {"file": "readings.csv", "quote": "3,2026-09-29,1,09:01,8.2,18.0,no,Rhea Tolland"}, {"file": "readings.csv", "quote": "3,2026-09-29,2,09:39,10.5,17.5,no,Rhea Tolland"}, {"file": "readings.csv", "quote": "4,2026-10-06,1,09:02,19.1,17.3,yes,Rhea Tolland"}, {"file": "readings.csv", "quote": "4,2026-10-06,2,09:37,30.8,17.3,yes,Rhea Tolland"}, {"file": "readings.csv", "quote": "5,2026-10-13,1,09:04,7.5,16.4,no,Rhea Tolland"}, {"file": "readings.csv", "quote": "5,2026-10-13,2,09:32,12.0,15.3,no,Rhea Tolland"}, {"file": "readings.csv", "quote": "6,2026-10-20,1,09:01,8.6,14.6,no,Rhea Tolland"}, {"file": "readings.csv", "quote": "6,2026-10-20,2,09:32,11.9,14.7,no,Rhea Tolland"}, {"file": "readings.csv", "quote": "7,2026-10-27,1,09:07,21.9,12.8,yes,Rhea Tolland"}, {"file": "readings.csv", "quote": "7,2026-10-27,2,09:31,25.7,12.5,yes,Rhea Tolland"}, {"file": "readings.csv", "quote": "8,2026-11-03,1,09:09,8.4,11.7,no,Rhea Tolland"}, {"file": "readings.csv", "quote": "8,2026-11-03,2,09:33,11.9,11.7,no,Rhea Tolland"}, {"file": "readings.csv", "quote": "9,2026-11-10,1,09:03,7.4,10.2,no,Rhea Tolland"}, {"file": "readings.csv", "quote": "9,2026-11-10,2,09:39,11.0,11.1,no,Rhea Tolland"}, {"file": "readings.csv", "quote": "10,2026-11-17,1,09:09,7.4,9.2,no,Rhea Tolland"}, {"file": "readings.csv", "quote": "10,2026-11-17,2,09:33,12.0,8.7,no,Rhea Tolland"}, {"file": "team-summary.md", "quote": "# Tarn Creek Water Check"}, {"file": "team-summary.md", "quote": "We did this project for CIVL 230 Environmental Field Methods at Quillmere College in Fall 2026."}, {"file": "team-summary.md", "quote": "We visited four sites on the creek ten times"}, {"file": "team-summary.md", "quote": "We measured turbidity, which is how cloudy the water is, and water temperature"}]}, {"text": "Calibrated the turbidity meter against a 20.0 NTU standard for ten field visits, and it read 20.0 NTU after each calibration.", "requirements": ["W3"], "sources": [{"file": "meter-calibration.csv", "quote": "visit,date,standard_ntu,meter_before,meter_after,done_by"}, {"file": "meter-calibration.csv", "quote": "1,2026-09-15,20.0,20.4,20.0,Rhea Tolland"}, {"file": "meter-calibration.csv", "quote": "2,2026-09-22,20.0,19.1,20.0,Rhea Tolland"}, {"file": "meter-calibration.csv", "quote": "3,2026-09-29,20.0,19.6,20.0,Rhea Tolland"}, {"file": "meter-calibration.csv", "quote": "4,2026-10-06,20.0,21.1,20.0,Rhea Tolland"}, {"file": "meter-calibration.csv", "quote": "5,2026-10-13,20.0,20.7,20.0,Rhea Tolland"}, {"file": "meter-calibration.csv", "quote": "6,2026-10-20,20.0,19.4,20.0,Rhea Tolland"}, {"file": "meter-calibration.csv", "quote": "7,2026-10-27,20.0,19.3,20.0,Rhea Tolland"}, {"file": "meter-calibration.csv", "quote": "8,2026-11-03,20.0,19.2,20.0,Rhea Tolland"}, {"file": "meter-calibration.csv", "quote": "9,2026-11-10,20.0,20.7,20.0,Rhea Tolland"}, {"file": "meter-calibration.csv", "quote": "10,2026-11-17,20.0,20.7,20.0,Rhea Tolland"}, {"file": "team-summary.md", "quote": "We visited four sites on the creek ten times"}, {"file": "team-summary.md", "quote": "We measured turbidity, which is how cloudy the water is"}]}, {"text": "Prepared the spreadsheet of 40 turbidity and 40 water temperature readings behind the team's dashboard page, and corrected three mistyped values to match the field sheets.", "requirements": ["W1", "W4"], "sources": [{"file": "answers.md", "quote": "I prepared the spreadsheet it reads from."}, {"file": "report-credits.csv", "quote": "Spreadsheet of readings,Rhea Tolland"}, {"file": "team-summary.md", "quote": "We measured turbidity, which is how cloudy the water is, and water temperature, taking 40 readings of each."}, {"file": "team-summary.md", "quote": "We built one spreadsheet of all the readings"}, {"file": "corrections.csv", "quote": "date,site,column,typed,field_sheet,corrected_by,corrected_on"}, {"file": "corrections.csv", "quote": "2026-09-29,3,turbidity_ntu,171,17.1,Rhea Tolland,2026-11-19"}, {"file": "corrections.csv", "quote": "2026-10-13,1,temperature_c,1.64,16.4,Rhea Tolland,2026-11-19"}, {"file": "corrections.csv", "quote": "2026-11-03,4,turbidity_ntu,31.2,13.2,Rhea Tolland,2026-11-19"}]}, {"text": "Made two of the team's five charts: turbidity at each site, and turbidity over ten visits.", "requirements": ["W2", "W4"], "sources": [{"file": "report-credits.csv", "quote": "Figure 1: turbidity at each site,Rhea Tolland"}, {"file": "report-credits.csv", "quote": "Figure 2: turbidity over ten visits,Rhea Tolland"}, {"file": "team-summary.md", "quote": "five charts"}]}, {"text": "Wrote the Methods section of the team's Tarn Creek Water Check report for CIVL 230 Environmental Field Methods.", "requirements": ["W6"], "sources": [{"file": "report-credits.csv", "quote": "Methods section,Rhea Tolland"}, {"file": "team-summary.md", "quote": "# Tarn Creek Water Check"}, {"file": "team-summary.md", "quote": "We did this project for CIVL 230 Environmental Field Methods at Quillmere College in Fall 2026."}]}, {"text": "Third-year, full-time Civil Engineering student at Quillmere College (Bachelor of Science, expected May 2028), with a cumulative GPA of 3.20 on a 4.0 scale.", "requirements": ["N1", "N2", "N3"], "sources": [{"file": "student-record.md", "quote": "| College | Quillmere College, Illinois, USA (Central Time) |"}, {"file": "student-record.md", "quote": "| Branch | Civil Engineering |"}, {"file": "student-record.md", "quote": "| Degree | Bachelor of Science |"}, {"file": "student-record.md", "quote": "| Year of study | Third year, full time |"}, {"file": "student-record.md", "quote": "| Expected graduation | May 2028 |"}, {"file": "student-record.md", "quote": "| Cumulative GPA | 3.20 on a 4.0 scale, Fall 2026 included |"}, {"file": "student-record.md", "quote": "| Next term | Spring 2027, enrolled full time, starts 19 January 2027 |"}]}], "partly": [{"requirement": "W2", "missing": "The files show you collecting water data and charting it. Dana Mirelle wrote the Results section and made the chart of turbidity after rain, so no other analysis is shown as yours."}, {"requirement": "W3", "missing": "The files show you calibrating one turbidity meter. They don't show you cleaning, storing or otherwise looking after instruments."}, {"requirement": "W4", "missing": "The files show your spreadsheet and two charts. They don't show any database work, and Priti Valcourt made the site map."}, {"requirement": "W6", "missing": "The files show you wrote the Methods section. Dana Mirelle did the editing, and no research for the report is shown."}, {"requirement": "W7", "missing": "The files show field visits for a class project with other students. They don't show visits with project staff."}, {"requirement": "N3", "missing": "Your GPA is 3.20 now, Fall 2026 included. The files can't show what it will be during the internship."}, {"requirement": "N7", "missing": "transcript.csv lists your courses and grades up to Fall 2026. The files don't include an official transcript or a proof of enrolment from the college."}], "no_evidence": [{"requirement": "W5"}, {"requirement": "W8"}, {"requirement": "N4"}, {"requirement": "N5"}, {"requirement": "N6"}]}, "opening": {"job": "Student Trainee (Physical Science)", "employer": "US Army Corps of Engineers, Rock Island District, Engineering and Construction Division", "link": "https://www.usajobs.gov/job/895497600", "closes": "1 June 2027, 11:59 p.m. Eastern Time", "items": [{"code": "W1", "text": "Take measurements, and record what instruments show", "short": "Measurements"}, {"code": "W2", "text": "Collect and analyse data on water quality or soil and rock", "short": "Water data"}, {"code": "W3", "text": "Calibrate scientific instruments and look after them", "short": "Calibration"}, {"code": "W4", "text": "Organise data in spreadsheets and databases, and make tables, graphs and maps", "short": "Spreadsheets"}, {"code": "W5", "text": "Do calculations on the data collected", "short": "Calculations"}, {"code": "W6", "text": "Write parts of technical reports, and research and edit them", "short": "Reports"}, {"code": "W7", "text": "Visit field sites with project staff", "short": "Field visits"}, {"code": "W8", "text": "Help test materials in the laboratory and in the field", "short": "Lab tests"}, {"code": "N1", "text": "Is studying for a degree in physical science, natural science or engineering", "short": "Degree"}, {"code": "N2", "text": "Is enrolled at least half time", "short": "Enrolment"}, {"code": "N3", "text": "Keeps a GPA of 2.0 or higher during the internship", "short": "GPA"}, {"code": "N4", "text": "Has a valid US state driving licence, or can get one", "short": "Driving"}, {"code": "N5", "text": "Can work full time in the summer", "short": "Summer"}, {"code": "N6", "text": "Sends a résumé of two pages or less", "short": "Résumé length"}, {"code": "N7", "text": "Sends transcripts, and proof of enrolment if the transcripts don't show it", "short": "Transcripts"}]}}</script>
+<script id="core">
+/* Data, lookup and export functions only. Nothing here touches the page. */
+var Core=(function(){
+ function find(list,code){return list.filter(function(x){return x.requirement===code})[0]||null}
+ function linesFor(d,code){var out=[];d.lines.forEach(function(l,i){if(l.requirements.indexOf(code)>=0)out.push(i)});return out}
+ function status(d,code){
+  if(find(d.partly,code))return"partly";
+  if(find(d.no_evidence,code))return"none";
+  return linesFor(d,code).length?"covered":"unused";
+ }
+ function statusText(s){return{partly:"Partly covered",none:"No evidence",covered:"Covered",unused:"No line uses it"}[s]}
+ function missing(d,code){var p=find(d.partly,code);return p?p.missing:""}
+ function clean(t){return String(t).replace(/\s+/g," ").trim()}
+ function lineText(d,edits,i){var t=edits[i]===undefined?"":clean(edits[i]);return t||d.lines[i].text}
+ function changed(d,edits){return d.lines.map(function(l,i){return i}).filter(function(i){return lineText(d,edits,i)!==d.lines[i].text})}
+ function byFile(sources){var out=[];sources.forEach(function(s){var g=out.filter(function(x){return x.file===s.file})[0];if(!g){g={file:s.file,quotes:[]};out.push(g)}g.quotes.push(s.quote)});return out}
+ function exportLines(d,edits){return d.lines.map(function(l,i){return"• "+lineText(d,edits,i)}).join("\n")}
+ function exportChat(d,edits){
+  var c=changed(d,edits);if(!c.length)return"";
+  return"Please save these reworded lines in resume-lines.json, rebuild the page, and have the checker check them against their sources again.\n\n"+
+   c.map(function(i){return"Line "+(i+1)+": "+lineText(d,edits,i)}).join("\n");
+ }
+ return{linesFor:linesFor,status:status,statusText:statusText,missing:missing,lineText:lineText,changed:changed,byFile:byFile,exportLines:exportLines,exportChat:exportChat};
+})();
+if(typeof module!=="undefined"&&module.exports)module.exports=Core;
+</script>
+<script id="ui">
+(function(){
+ var P=JSON.parse(document.getElementById("data").textContent),D=P.data,A=P.opening;
+ var S={view:"req",group:"W",pick:{W:"W1",N:"N1"},edits:{},open:{},quotes:{},rows:{},mode:"lines"};
+ var label={};A.items.forEach(function(x){label[x.code]=x});
+ var view=document.getElementById("view"),tabs=document.getElementById("tabs");
+ var TABS=[["req","Requirements"],["lines","Lines"],["partly","Partly"],["none","No evidence"],["copy","Copy"]];
+
+ function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
+ function add(p){for(var i=1;i<arguments.length;i++)if(arguments[i])p.appendChild(arguments[i]);return p}
+ function btn(text,key,fn,pressed){var b=el("button","",text);b.type="button";b.dataset.key=key;if(pressed!==undefined)b.setAttribute("aria-pressed",pressed?"true":"false");b.addEventListener("click",fn);return b}
+ function fit(){Array.prototype.forEach.call(view.querySelectorAll("textarea"),function(t){t.style.height="auto";t.style.height=(t.scrollHeight+4)+"px"})}
+ function go(changes,focusKey){
+  var k=focusKey||(document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.key:"");
+  for(var n in changes)S[n]=changes[n];
+  draw();
+  if(k){var f=document.querySelector('[data-key="'+k+'"]');if(f)f.focus({preventScroll:true})}
+ }
+ function top(){window.scrollTo(0,0)}
+ function runCopy(select,msg){
+  var ok=false;select();
+  try{ok=document.execCommand("copy")}catch(e){ok=false}
+  if(!ok)select();
+  msg.textContent=ok?"Copied":"Not copied. The text is selected, so press Ctrl+C or Cmd+C.";
+ }
+
+ function sources(i){
+  var box=el("div","src");add(box,el("h3","","Where it comes from"));
+  Core.byFile(D.lines[i].sources).forEach(function(g){
+   var key=i+"|"+g.file,all=S.rows[key]||g.quotes.length<=8,ul=el("ul");
+   (all?g.quotes:g.quotes.slice(0,4)).forEach(function(q){add(ul,el("li","",q))});
+   var b=null;
+   if(g.quotes.length>8)b=btn(S.rows[key]?"Show fewer":"Show all "+g.quotes.length+" quotes","rows"+key,function(){S.rows[key]=!S.rows[key];go({})});
+   add(box,add(el("div",/\.csv$/.test(g.file)?"csv mt":"mt"),el("p","quiet",g.file),ul,b));
+  });
+  return box;
+ }
+ function saveNote(withButton){
+  var n=el("div","note");
+  add(n,el("p","","This page can't save. Paste a reworded line into the chat to have it saved and checked against its source again."));
+  if(withButton)add(n,add(el("div","row"),btn("Get the message for the chat","tochat",function(){go({view:"copy",mode:"chat"},"mode-chat");top()})));
+  return n;
+ }
+ function card(i,full){
+  var c=el("section","panel"),h=el("div","row"),flag=el("span","badge","Reworded, not saved"),isCh=function(){return Core.changed(D,S.edits).indexOf(i)>=0};
+  h.style.marginTop="0";flag.hidden=!isCh();
+  add(c,add(h,el("h3","","Line "+(i+1)),el("span","quiet","For "+D.lines[i].requirements.join(", ")),flag));
+  if(S.open[i]){
+   var t=el("textarea");t.value=S.edits[i]===undefined?D.lines[i].text:S.edits[i];t.dataset.key="ta"+i;t.setAttribute("aria-label","Wording of line "+(i+1));
+   t.addEventListener("input",function(){S.edits[i]=t.value;flag.hidden=!isCh();fit()});
+   add(c,add(el("div","edit"),t,saveNote(true)));
+   add(c,add(el("div","row"),
+    btn("Done","edit"+i,function(){S.open[i]=false;go({})}),
+    btn("Put back the original","undo"+i,function(){delete S.edits[i];go({},"ta"+i)})));
+  }else{
+   add(c,el("p","text",Core.lineText(D,S.edits,i)));
+   if(isCh())add(c,saveNote(true));
+   var r=add(el("div","row"),btn("Reword","edit"+i,function(){S.open[i]=true;go({},"ta"+i)}));
+   if(!full)add(r,btn(S.quotes[i]?"Hide quotes":"Show quotes","q"+i,function(){S.quotes[i]=!S.quotes[i];go({})}),
+    el("span","quiet",Core.byFile(D.lines[i].sources).map(function(g){return g.file}).join(", ")));
+   add(c,r);
+  }
+  if(full||S.quotes[i])add(c,sources(i));
+  return c;
+ }
+ function drawReq(){
+  var code=S.pick[S.group],st=Core.status(D,code),ls=Core.linesFor(D,code);
+  var pick=el("div","panel pick"),items=el("div","items");
+  add(pick,add(el("div","pair"),
+   btn("The work","gW",function(){go({group:"W"});top()},S.group==="W"),
+   btn("What you need","gN",function(){go({group:"N"});top()},S.group==="N")));
+  A.items.filter(function(x){return x.code.charAt(0)===S.group}).forEach(function(x){
+   var b=btn("","p"+x.code,function(){S.pick[S.group]=x.code;go({});top()},x.code===code);
+   add(items,add(b,el("b","",x.code),el("span","",x.short),el("span","st",Core.statusText(Core.status(D,x.code)))));
+  });
+  add(pick,items);
+  var sum=el("section","panel");
+  add(sum,el("h2","",code+": "+label[code].text),add(el("p","mt"),el("span","badge",Core.statusText(st))));
+  if(st==="partly")add(sum,add(el("div","gap"),el("h3","","What's missing"),el("p","",Core.missing(D,code))));
+  if(st==="none")add(sum,el("p","mt","Nothing in your files backs this up, so no line claims it."));
+  else if(!ls.length)add(sum,el("p","mt","No line uses this one."));
+  var right=add(el("div","stack"),sum);
+  ls.forEach(function(i){add(right,card(i,true))});
+  add(view,add(el("div","split"),pick,right));
+ }
+ function drawList(list,none){
+  var box=el("div","stack");
+  if(!list.length)add(box,el("p","panel","Nothing is listed here."));
+  list.forEach(function(x){
+   var c=el("section","panel"),d=el("div","def"),t=el("div");
+   add(t,el("h3","",label[x.requirement].text));
+   if(!none)add(t,el("p","mt",x.missing));
+   add(c,add(d,el("b","",x.requirement),t));add(box,c);
+  });
+  add(view,box);
+ }
+ function drawCopy(){
+  var box=el("div","stack"),p=el("section","panel"),chat=S.mode==="chat",text=chat?Core.exportChat(D,S.edits):Core.exportLines(D,S.edits);
+  add(p,add(el("div","pair"),
+   btn("Lines for your résumé","mode-lines",function(){go({mode:"lines"})},!chat),
+   btn("Message for the chat","mode-chat",function(){go({mode:"chat"})},chat)));
+  if(text){
+   var t=el("textarea"),msg=el("p","mt"),side=el("div","side");t.readOnly=true;t.value=text;t.dataset.key="out";
+   t.setAttribute("aria-label",chat?"Message for the chat":"Lines for your résumé");msg.setAttribute("role","status");
+   add(side,btn("Copy","copy",function(){runCopy(function(){t.focus({preventScroll:true});t.select();t.setSelectionRange(0,t.value.length)},msg)}),msg);
+   add(p,add(el("div","copy"),t,side));
+   if(!chat&&Core.changed(D,S.edits).length)add(p,saveNote(true));
+  }else add(p,el("p","mt","You haven't reworded a line yet. Choose Reword beside any line, and the message appears here."));
+  var o=el("section","panel");
+  add(o,el("h3","","Before you apply"),el("p","mt",A.employer),el("p","mt","Closes "+A.closes),el("p","mt","Check the opening itself first. It can change or close."));
+  add(view,add(box,p,o));
+ }
+ function draw(){
+  tabs.textContent="";view.textContent="";
+  TABS.forEach(function(t){add(tabs,btn(t[1],"tab-"+t[0],function(){go({view:t[0]});top()},S.view===t[0]))});
+  if(S.view==="req")drawReq();
+  if(S.view==="lines"){var b=el("div","stack");D.lines.forEach(function(l,i){add(b,card(i,false))});add(view,b)}
+  if(S.view==="partly")drawList(D.partly,false);
+  if(S.view==="none")drawList(D.no_evidence,true);
+  if(S.view==="copy")drawCopy();
+  fit();
+ }
+ document.getElementById("job").textContent=A.job;
+ var url=document.getElementById("url");url.textContent=A.link;
+ document.getElementById("copyUrl").addEventListener("click",function(){
+  runCopy(function(){var r=document.createRange(),s=window.getSelection();r.selectNodeContents(url);s.removeAllRanges();s.addRange(r)},document.getElementById("urlMsg"));
+ });
+ window.addEventListener("resize",fit);
+ draw();
+})();
+</script>
+</body>
+</html>
