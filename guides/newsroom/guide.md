@@ -1,6 +1,6 @@
 ---
 status: ready
-published: 2026-12-28
+published: 2026-12-29
 topic: Research
 title: Build an AI newsroom
 card: Build four agents that collect, check and write open AI model news into a local page for your approval.
