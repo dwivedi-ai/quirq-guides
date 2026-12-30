@@ -1,0 +1,179 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:04.399
+Leave out a reading,
+and watch the average line move.
+
+00:00:04.399 --> 00:00:09.677
+XO Cowork’s agents built this practice
+page to show how much one reading
+
+00:00:09.677 --> 00:00:15.383
+changes your result, so you practice
+explaining it before your exam.
+
+00:00:15.383 --> 00:00:18.817
+In a viva, the spoken
+exam on your own report,
+
+00:00:18.817 --> 00:00:22.251
+you have to explain your numbers yourself.
+
+00:00:22.251 --> 00:00:26.526
+One agent asks like an examiner
+without giving the answer,
+
+00:00:26.526 --> 00:00:31.401
+another builds the page,
+and the explaining stays with you.
+
+00:00:33.917 --> 00:00:40.150
+Create the project first, because the
+agent form only lists projects that exist.
+
+00:00:40.150 --> 00:00:44.736
+Make both agents from the
+starter files under Automations.
+
+00:00:44.736 --> 00:00:47.417
+Set Thinking to high, May to “Read,
+
+00:00:47.417 --> 00:00:52.465
+change files and run commands”,
+and Kept for to this project.
+
+00:00:56.967 --> 00:01:02.231
+We attach an invented lab report
+on a pendulum and its 10 timings.
+
+00:01:02.231 --> 00:01:07.317
+Our first message asks the agents
+not to say what they notice.
+
+00:01:07.317 --> 00:01:10.847
+This is a real run with
+the waiting cut out.
+
+00:01:10.847 --> 00:01:14.515
+In the examiner’s own thread,
+the first question goes
+
+00:01:14.515 --> 00:01:18.710
+straight to how the 10
+readings became one number.
+
+00:01:18.917 --> 00:01:22.852
+We play the student here
+with answers we prepared.
+
+00:01:22.852 --> 00:01:26.029
+First we send a weak answer,
+blaming stopwatch
+
+00:01:26.029 --> 00:01:30.450
+reaction time and saying the
+average takes care of it.
+
+00:01:30.450 --> 00:01:36.206
+The examiner doesn’t accept the answer,
+and doesn’t give the solution away.
+
+00:01:36.206 --> 00:01:38.733
+It names no reading or cause.
+
+00:01:38.733 --> 00:01:41.962
+It points out what is
+missing, then asks which
+
+00:01:41.962 --> 00:01:46.144
+one we mean and how far
+it lies from the other 9.
+
+00:01:49.100 --> 00:01:52.127
+We ask for an offline practice page.
+
+00:01:52.127 --> 00:01:56.844
+The builder checked the
+calculations with a separate script.
+
+00:01:56.844 --> 00:02:01.318
+No agent opened the page in
+a browser, so you try it.
+
+00:02:06.883 --> 00:02:11.361
+Open the page at full size
+and leave out reading 7.
+
+00:02:11.361 --> 00:02:17.769
+The other 9 sit tightly together, and the
+table keeps both results side by side,
+
+00:02:17.769 --> 00:02:23.115
+showing how the average and g,
+the pull of gravity, change.
+
+00:02:23.717 --> 00:02:26.827
+Both results stay on
+screen because you never
+
+00:02:26.827 --> 00:02:30.698
+drop a reading just to
+make a result look better.
+
+00:02:30.698 --> 00:02:35.718
+The page also states plainly
+that it cannot judge your answer.
+
+00:02:37.383 --> 00:02:42.381
+We type a better explanation:
+the gap is about as long as 1 swing,
+
+00:02:42.381 --> 00:02:45.858
+so 11 swings may have been counted as 10.
+
+00:02:45.858 --> 00:02:47.669
+Nothing proves it.
+
+00:02:47.669 --> 00:02:50.455
+Then we copy it and send it.
+
+00:02:52.800 --> 00:02:54.973
+Your explanation is saved.
+
+00:02:54.973 --> 00:02:59.582
+Back in the examiner’s thread,
+the next question goes even further,
+
+00:02:59.582 --> 00:03:02.860
+and we leave it for you to think about.
+
+00:03:05.717 --> 00:03:09.374
+Before deciding, check
+the numbers yourself.
+
+00:03:09.374 --> 00:03:14.681
+In the Shell, where you run commands,
+both averages match the page.
+
+00:03:14.681 --> 00:03:19.521
+Opening the answer key outside
+Cowork confirms them both.
+
+00:03:19.950 --> 00:03:23.222
+Only now, after checking
+the page and averages,
+
+00:03:23.222 --> 00:03:26.220
+we approve in the builder’s thread.
+
+00:03:28.850 --> 00:03:33.118
+You keep the page, your
+explanation, and both agents.
+
+00:03:33.118 --> 00:03:36.247
+For your report, start
+a new project and put
+
+00:03:36.247 --> 00:03:40.054
+your file names in the
+agents and messages.

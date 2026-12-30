@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Viva practice: finding g with a simple pendulum</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #F7F7F5;
+    --panel: #FFFFFF;
+    --ink: #1A1A1A;
+    --quiet: #5F5F5F;
+    --line: #E3E3E0;
+    --green: #3F7D0F;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    padding: 16px;
+    background: var(--bg);
+    color: var(--ink);
+    font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  .page {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+    max-width: 1360px;
+    margin: 0 auto;
+  }
+  .col { display: grid; gap: 14px; min-width: 0; }
+  .panel {
+    min-width: 0;
+    padding: 14px 16px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+  }
+  h1, h2, p, ul { margin: 0; padding: 0; }
+  h2 { font-size: 16px; line-height: 1.4; font-weight: 600; }
+  .quiet { color: var(--quiet); }
+  .hidden-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  button {
+    min-height: 36px;
+    padding: 5px 12px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--panel);
+    color: var(--ink);
+    font: inherit;
+    cursor: pointer;
+  }
+  button:hover:not(:disabled) { border-color: var(--quiet); }
+  button:disabled { color: var(--quiet); cursor: default; }
+  button:focus-visible, textarea:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+
+  /* Chart */
+  #chart { display: block; width: 100%; height: 240px; margin-top: 6px; }
+  #chart text { font-size: 15px; fill: var(--quiet); }
+  #chart .hit { cursor: pointer; }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 18px;
+    margin-top: 6px;
+    list-style: none;
+  }
+  .legend li { display: flex; align-items: center; gap: 7px; }
+  .dot { width: 11px; height: 11px; border-radius: 50%; background: var(--ink); }
+  .dot.out { background: var(--panel); border: 2.5px solid var(--green); }
+  .rule { width: 22px; border-top: 2px dashed var(--quiet); }
+  .rule.choice { border-top: 2px solid var(--green); }
+
+  /* Reading list */
+  #readings {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+    margin: 8px 0 10px;
+    list-style: none;
+  }
+  #readings button {
+    display: grid;
+    width: 100%;
+    padding: 4px;
+    text-align: center;
+    line-height: 1.35;
+  }
+  #readings .time { font-weight: 600; font-variant-numeric: tabular-nums; }
+  #readings .number, #readings .state { color: var(--quiet); }
+  #readings button[aria-pressed="true"] {
+    border-color: var(--green);
+    box-shadow: inset 0 0 0 1px var(--green);
+  }
+  #readings button[aria-pressed="true"] .state { color: var(--green); font-weight: 600; }
+  #reset { margin-top: 8px; }
+
+  /* Results */
+  table { width: 100%; margin: 6px 0; border-collapse: collapse; table-layout: fixed; }
+  th, td { padding: 6px 8px 6px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: bottom; }
+  th { font-weight: 400; }
+  thead th { font-weight: 600; }
+  th:first-child { width: 42%; }
+  td { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .choice-col { color: var(--green); }
+
+  /* Follow-ups and explanation */
+  .picker { display: flex; flex-wrap: wrap; gap: 6px 10px; margin-top: 8px; }
+  #numbers { display: flex; gap: 4px; }
+  #numbers button { width: 34px; padding: 5px 0; }
+  #numbers button[aria-pressed="true"] {
+    border-color: var(--green);
+    box-shadow: inset 0 0 0 1px var(--green);
+    color: var(--green);
+    font-weight: 600;
+  }
+  .steps { display: flex; gap: 4px; }
+  #question { min-height: 70px; margin: 10px 0; font-size: 16px; }
+  .write { display: flex; gap: 8px; align-items: flex-start; margin: 4px 0; }
+  textarea {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 96px;
+    min-height: 72px;
+    max-height: 200px;
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--panel);
+    color: var(--ink);
+    font: inherit;
+    font-size: 16px;
+    resize: vertical;
+  }
+  #copy { flex: none; }
+  #copy-status { min-height: 22px; }
+  .about { margin-top: 6px; padding-top: 8px; border-top: 1px solid var(--line); }
+
+  @media (max-width: 1000px) {
+    #chart { height: 215px; }
+  }
+  @media (max-width: 819px) {
+    .page { grid-template-columns: minmax(0, 1fr); max-width: 680px; }
+  }
+  @media (max-width: 480px) {
+    body { padding: 10px; }
+    .panel { padding: 12px; }
+    #readings { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #readings button {
+      grid-template-columns: 20px 1fr auto;
+      gap: 4px;
+      align-items: center;
+      min-height: 40px;
+      padding: 4px 8px;
+      text-align: left;
+    }
+  }
+</style>
+</head>
+<body>
+<h1 class="hidden-text">Viva practice: finding g with a simple pendulum</h1>
+<main class="page">
+  <div class="col">
+    <section class="panel" aria-labelledby="chart-title">
+      <h2 id="chart-title">All ten readings</h2>
+      <svg id="chart" role="img" aria-label="Chart of the time for 10 swings in each reading. The same values are in the list that follows."></svg>
+      <ul class="legend">
+        <li><span class="dot"></span>Used</li>
+        <li><span class="dot out"></span>Left out</li>
+        <li><span class="rule"></span>Average, all readings</li>
+        <li><span class="rule choice"></span>Average, your choice left out</li>
+      </ul>
+    </section>
+
+    <section class="panel" aria-labelledby="readings-title">
+      <h2 id="readings-title">Choose any reading to leave out</h2>
+      <p class="quiet">Time for 10 swings. Press a reading again to put it back.</p>
+      <ul id="readings"></ul>
+      <p>Leaving a reading out only because the result looks better is not good practice, so both results stay visible.</p>
+      <button type="button" id="reset">Use all readings</button>
+    </section>
+  </div>
+
+  <div class="col">
+    <section class="panel" aria-labelledby="results-title">
+      <h2 id="results-title">Averages with and without your choice</h2>
+      <p id="choice" class="quiet" aria-live="polite"></p>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col"><span class="hidden-text">Quantity</span></th>
+            <th scope="col">All readings</th>
+            <th scope="col" class="choice-col">Your choice left out</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Average time for 10 swings</th><td id="all-ten"></td><td id="chosen-ten"></td></tr>
+          <tr><th scope="row">Average period, T</th><td id="all-period"></td><td id="chosen-period"></td></tr>
+          <tr><th scope="row">Calculated g</th><td id="all-g"></td><td id="chosen-g"></td></tr>
+        </tbody>
+      </table>
+      <p class="quiet">g = 4π²L / T², with L = <span id="length"></span> m from the report. Results are rounded for display.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="follow-title">
+      <h2 id="follow-title">Follow-up questions</h2>
+      <div class="picker">
+        <div id="numbers" role="group" aria-label="Pick a question"></div>
+        <div class="steps">
+          <button type="button" id="back">Back</button>
+          <button type="button" id="next">Next</button>
+        </div>
+      </div>
+      <p id="question" aria-live="polite"></p>
+      <label for="answer">Your explanation</label>
+      <div class="write">
+        <textarea id="answer" spellcheck="true"></textarea>
+        <button type="button" id="copy">Copy</button>
+      </div>
+      <p id="copy-status" class="quiet" role="status"></p>
+      <p class="about">These questions were written in advance for this report. This page cannot judge your answer. Live back and forth happens in the examiner's own thread.</p>
+    </section>
+  </div>
+</main>
+
+<script id="core">
+/* Data and calculations only. Nothing here touches the page. */
+var VivaCore = (function () {
+  "use strict";
+
+  // [reading, time for 10 swings in seconds], as written in raw-timings.csv
+  var READINGS = [
+    ["1", "17.94"],
+    ["2", "18.00"],
+    ["3", "17.91"],
+    ["4", "17.97"],
+    ["5", "18.03"],
+    ["6", "17.93"],
+    ["7", "19.72"],
+    ["8", "17.98"],
+    ["9", "17.90"],
+    ["10", "17.99"]
+  ];
+  var LENGTH_M = "0.800"; // from pendulum-report.md
+  var SWINGS = 10;
+
+  // leftOut: array of reading numbers as text. Returns null when no reading remains.
+  function calculate(leftOut) {
+    var used = READINGS.filter(function (r) { return leftOut.indexOf(r[0]) === -1; });
+    if (used.length === 0) return null;
+    // Whole hundredths of a second, so the sum is exact.
+    var hundredths = used.reduce(function (sum, r) { return sum + Math.round(Number(r[1]) * 100); }, 0);
+    var tenSwings = hundredths / used.length / 100;
+    var period = tenSwings / SWINGS;
+    return {
+      count: used.length,
+      tenSwings: tenSwings,
+      period: period,
+      g: 4 * Math.PI * Math.PI * Number(LENGTH_M) / (period * period),
+      thousandths: Math.round(hundredths * 10 / used.length)
+    };
+  }
+
+  function display(result) {
+    if (!result) return { tenSwings: "–", period: "–", g: "–" };
+    return {
+      tenSwings: (result.thousandths / 1000).toFixed(3) + " s",
+      period: (result.thousandths / 10000).toFixed(4) + " s",
+      g: result.g.toFixed(2) + " m/s²"
+    };
+  }
+
+  return { READINGS: READINGS, LENGTH_M: LENGTH_M, calculate: calculate, display: display };
+})();
+if (typeof module !== "undefined") module.exports = VivaCore;
+</script>
+
+<script>
+/* Buttons, chart and text on the page. */
+(function () {
+  "use strict";
+
+  var QUESTIONS = [
+    "How did you decide whether to leave a reading out, and what did you base that decision on?",
+    "What cause would you give for the reading you left out, and what evidence do you have for it?",
+    "What else could explain the reading you left out, and how would you tell the explanations apart?",
+    "How could you test the cause you gave if you were back in the lab?",
+    "How would you report your choice so that a reader could check it for themselves?",
+    "Pick one cause from your Discussion. How would it affect the time for 10 swings, and how could you check?",
+    "Your Conclusion suggests a longer string. What would you expect that to change, and why?"
+  ];
+
+  var leftOut = [];
+  var current = 0;
+
+  function el(id) { return document.getElementById(id); }
+
+  function toggle(reading) {
+    var at = leftOut.indexOf(reading);
+    if (at === -1) leftOut.push(reading); else leftOut.splice(at, 1);
+    showChoice();
+  }
+
+  /* Reading list */
+  var readingButtons = VivaCore.READINGS.map(function (r) {
+    var item = document.createElement("li");
+    var button = document.createElement("button");
+    button.type = "button";
+    button.setAttribute("aria-label", "Leave out reading " + r[0] + ", " + r[1] + " seconds");
+    [["number", r[0]], ["time", r[1] + " s"], ["state", ""]].forEach(function (part) {
+      var span = document.createElement("span");
+      span.className = part[0];
+      span.textContent = part[1];
+      button.appendChild(span);
+    });
+    button.addEventListener("click", function () { toggle(r[0]); });
+    item.appendChild(button);
+    el("readings").appendChild(item);
+    return button;
+  });
+
+  el("reset").addEventListener("click", function () { leftOut = []; showChoice(); });
+
+  /* Chart: drawn at its real pixel size so its text stays readable at every width */
+  function drawChart() {
+    var svg = el("chart");
+    var box = svg.getBoundingClientRect();
+    var w = Math.round(box.width), h = Math.round(box.height);
+    if (!w || !h) return;
+
+    var left = 46, right = 8, top = 32, bottom = 46;
+    var times = VivaCore.READINGS.map(function (r) { return Number(r[1]); });
+    var low = Math.floor(Math.min.apply(null, times) * 2) / 2;
+    var high = Math.ceil(Math.max.apply(null, times) * 2) / 2;
+    var step = (w - left - right) / times.length;
+    function x(i) { return left + step * (i + 0.5); }
+    function y(t) { return top + (high - t) / (high - low) * (h - top - bottom); }
+
+    var out = '<text x="0" y="14">Time for 10 swings (s)</text>';
+    for (var t = low; t <= high + 0.001; t += 0.5) {
+      out += '<line x1="' + left + '" x2="' + (w - right) + '" y1="' + y(t) + '" y2="' + y(t) + '" stroke="#E3E3E0"/>' +
+        '<text x="' + (left - 8) + '" y="' + (y(t) + 5) + '" text-anchor="end">' + t.toFixed(1) + '</text>';
+    }
+    out += '<text x="' + (left + (w - left - right) / 2) + '" y="' + (h - 5) + '" text-anchor="middle">Reading number</text>';
+
+    function averageLine(result, style) {
+      if (!result) return "";
+      var at = y(result.tenSwings);
+      return '<line x1="' + left + '" x2="' + (w - right) + '" y1="' + at + '" y2="' + at + '" stroke-width="2" ' + style + '/>';
+    }
+    out += averageLine(VivaCore.calculate([]), 'stroke="#5F5F5F" stroke-dasharray="6 5"');
+    if (leftOut.length) out += averageLine(VivaCore.calculate(leftOut), 'stroke="#3F7D0F"');
+
+    VivaCore.READINGS.forEach(function (r, i) {
+      var isOut = leftOut.indexOf(r[0]) !== -1;
+      var at = 'cx="' + x(i) + '" cy="' + y(times[i]) + '"';
+      out += '<text x="' + x(i) + '" y="' + (h - bottom + 20) + '" text-anchor="middle">' + r[0] + '</text>' +
+        '<circle ' + at + (isOut
+          ? ' r="5.5" fill="#FFFFFF" stroke="#3F7D0F" stroke-width="2.5"/>'
+          : ' r="6" fill="#1A1A1A" stroke="#FFFFFF" stroke-width="2"/>') +
+        '<circle class="hit" data-reading="' + r[0] + '" ' + at + ' r="' + Math.min(14, step / 2) + '" fill="transparent">' +
+        '<title>Reading ' + r[0] + ': ' + r[1] + ' s</title></circle>';
+    });
+    svg.innerHTML = out;
+  }
+
+  el("chart").addEventListener("click", function (event) {
+    var reading = event.target.getAttribute("data-reading");
+    if (reading) toggle(reading);
+  });
+
+  /* Results */
+  function fill(prefix, result) {
+    var text = VivaCore.display(result);
+    el(prefix + "-ten").textContent = text.tenSwings;
+    el(prefix + "-period").textContent = text.period;
+    el(prefix + "-g").textContent = text.g;
+  }
+
+  function showChoice() {
+    var total = VivaCore.READINGS.length;
+    var result = VivaCore.calculate(leftOut);
+    var names = VivaCore.READINGS.map(function (r) { return r[0]; })
+      .filter(function (name) { return leftOut.indexOf(name) !== -1; });
+
+    readingButtons.forEach(function (button, i) {
+      var isOut = leftOut.indexOf(VivaCore.READINGS[i][0]) !== -1;
+      button.setAttribute("aria-pressed", String(isOut));
+      button.querySelector(".state").textContent = isOut ? "Left out" : "Used";
+    });
+    fill("all", VivaCore.calculate([]));
+    fill("chosen", result);
+    el("choice").textContent = !names.length ? "Nothing left out yet."
+      : !result ? "Every reading is left out, so there is nothing to average."
+      : "Left out: " + names.join(", ") + ". Using " + result.count + " of " + total + ".";
+    el("reset").disabled = !names.length;
+    drawChart();
+  }
+
+  /* Follow-up questions */
+  var numberButtons = QUESTIONS.map(function (question, i) {
+    var button = document.createElement("button");
+    button.type = "button";
+    button.textContent = String(i + 1);
+    button.setAttribute("aria-label", "Question " + (i + 1));
+    button.addEventListener("click", function () { showQuestion(i); });
+    el("numbers").appendChild(button);
+    return button;
+  });
+
+  function showQuestion(i) {
+    current = i;
+    el("question").textContent = QUESTIONS[i];
+    numberButtons.forEach(function (button, n) { button.setAttribute("aria-pressed", String(n === i)); });
+    el("back").disabled = i === 0;
+    el("next").disabled = i === QUESTIONS.length - 1;
+  }
+  el("back").addEventListener("click", function () { if (current > 0) showQuestion(current - 1); });
+  el("next").addEventListener("click", function () { if (current < QUESTIONS.length - 1) showQuestion(current + 1); });
+
+  /* Copy */
+  el("copy").addEventListener("click", function () {
+    var box = el("answer");
+    if (!box.value) {
+      el("copy-status").textContent = "There is no text to copy yet.";
+      box.focus();
+      return;
+    }
+    box.focus();
+    box.select();
+    var copied = false;
+    try { copied = document.execCommand("copy"); } catch (error) { copied = false; }
+    el("copy-status").textContent = copied
+      ? "Copied."
+      : "Copying did not work. Your text is selected: press Ctrl+C or Cmd+C.";
+  });
+  el("answer").addEventListener("input", function () { el("copy-status").textContent = ""; });
+
+  /* A size change only redraws the chart. Choices, question and text are left alone. */
+  if (typeof ResizeObserver !== "undefined") new ResizeObserver(drawChart).observe(el("chart"));
+  else window.addEventListener("resize", drawChart);
+
+  el("length").textContent = VivaCore.LENGTH_M;
+  showQuestion(0);
+  showChoice();
+})();
+</script>
+</body>
+</html>

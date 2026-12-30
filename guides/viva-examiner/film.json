@@ -1,0 +1,37 @@
+{
+  "duration": 220.817,
+  "chapters": [
+    {
+      "at": 32.4,
+      "title": "Save the two agents"
+    },
+    {
+      "at": 55.45,
+      "title": "Start the viva"
+    },
+    {
+      "at": 107.59,
+      "title": "Build the practice app"
+    },
+    {
+      "at": 125.02,
+      "title": "Use the practice page"
+    },
+    {
+      "at": 184.2,
+      "title": "Check the result yourself"
+    }
+  ],
+  "messages": [
+    "Save both attached files in the project under their own names, without changing them. Have the examiner give me a practice viva on pendulum-report.md and raw-timings.csv. Leave each agent's model and thinking as I set them.\n\nAsk one question at a time and wait for my answer before asking the next one. Apart from the examiner's own questions, do not say what you notice in the report or the timings until I ask. That holds in this chat and every thread. The examiner can still ask about anything in both files. Pass that request on to any thread you start.",
+    {
+      "text": "I think it was probably just human error, like reaction time on the stopwatch. Maybe hitting it a little late. I left it in because I figured taking the average would kind of take care of it.",
+      "not for the reader": "An answer made up for this demo: the guide has readers write their own."
+    },
+    "Have the builder make viva-practice.html from pendulum-report.md and raw-timings.csv. Leave each agent's model and thinking as I set them.\n\nLet me choose any reading to leave out and compare the averages with and without it. Show the readings on a chart, include follow-up questions written from the report, and say plainly that the page cannot judge my answer. When it is ready, hand over a short list of what to look at in Preview.",
+    {
+      "text": "Reading 7 is about 1.8 seconds longer than the others, and one swing takes about 1.8 seconds, so we may have timed eleven swings while counting ten. Reaction time is only a few tenths of a second, so it's too small to explain it. I can't prove it, though, because we didn't write a note or repeat the reading at the time. I averaged it in without mentioning it, but I should've pointed it out in the report and shown the result with and without it.\n\nSave my pasted explanation as my-explanation.md without changing anything, and have the examiner reply to it with one follow-up question. Once my-explanation.md is saved, ask for my approval of viva-practice.html without waiting for the examiner.",
+      "not for the reader": "The first part is the explanation typed in the practice page and copied. The guide has the sentences after it."
+    }
+  ]
+}
