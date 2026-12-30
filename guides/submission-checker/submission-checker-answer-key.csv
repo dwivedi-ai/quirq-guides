@@ -1,0 +1,7 @@
+imported,used_in,what_it_is,in_requirements,missing
+chart,run.py,the project's own file,,
+demand,run.py,the project's own file,,
+matplotlib,chart.py,library,no,yes
+numpy,demand.py,library,yes,
+pandas,demand.py,library,yes,
+pathlib,demand.py,comes with Python,,

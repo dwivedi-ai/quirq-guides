@@ -1,0 +1,181 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:04.325
+Open a project’s files here,
+and this offline page lists
+
+00:00:04.325 --> 00:00:09.113
+what the code imports and
+checks its requirements file.
+
+00:00:09.113 --> 00:00:14.183
+It never runs the code,
+and XO Cowork’s agents build it.
+
+00:00:14.183 --> 00:00:17.998
+A Python project can run
+fine on your own computer
+
+00:00:17.998 --> 00:00:22.499
+only because a library was
+installed there long ago.
+
+00:00:22.499 --> 00:00:25.245
+Here, one agent packs and builds,
+
+00:00:25.245 --> 00:00:30.225
+another tests somewhere empty,
+and you look and decide.
+
+00:00:32.433 --> 00:00:35.003
+Start by creating the project.
+
+00:00:35.003 --> 00:00:38.800
+The agent form only lists
+projects that exist.
+
+00:00:38.800 --> 00:00:43.022
+Make the builder and the
+checker from the starter files.
+
+00:00:43.022 --> 00:00:46.239
+For both, set Thinking
+to high, May to “Read,
+
+00:00:46.239 --> 00:00:51.046
+change files and run commands”,
+and Kept for to this project.
+
+00:00:55.617 --> 00:00:59.064
+Attach the 6 sample
+files and send them in.
+
+00:00:59.064 --> 00:01:05.450
+We ask the agents to report what happened,
+and not to suggest a cause until we look.
+
+00:01:05.450 --> 00:01:08.767
+This is a real run,
+with the waiting cut out.
+
+00:01:08.767 --> 00:01:13.354
+The builder packs the zip first,
+then the checker takes over.
+
+00:01:14.500 --> 00:01:20.118
+A new environment is a separate,
+empty set of libraries for one project.
+
+00:01:20.118 --> 00:01:23.746
+The install worked,
+adding numpy and pandas.
+
+00:01:23.746 --> 00:01:28.653
+Then the program stopped on
+matplotlib, which draws the chart.
+
+00:01:28.653 --> 00:01:32.317
+An empty setup caught what stayed hidden.
+
+00:01:34.867 --> 00:01:38.353
+Now we ask for a page that
+compares what the code
+
+00:01:38.353 --> 00:01:42.125
+imports with what the
+requirements file names.
+
+00:01:42.125 --> 00:01:45.506
+Nothing in the project is edited yet.
+
+00:01:47.217 --> 00:01:51.492
+The builder made the page,
+and the checker checked its code.
+
+00:01:51.492 --> 00:01:54.875
+It found 3 faults,
+and the builder fixed them.
+
+00:01:54.875 --> 00:01:58.507
+Neither opened it in a
+browser, so you try it.
+
+00:01:59.117 --> 00:02:03.205
+Switch to full size and
+pick the 4 files together.
+
+00:02:03.205 --> 00:02:07.399
+The page reads them as
+text and never runs them.
+
+00:02:07.650 --> 00:02:11.259
+Without running a line,
+the page spots matplotlib
+
+00:02:11.259 --> 00:02:15.753
+under Missing and points
+straight to chart.py, line 1.
+
+00:02:15.753 --> 00:02:18.257
+Numpy and pandas are named.
+
+00:02:18.257 --> 00:02:24.621
+Pathlib comes with Python, and chart
+and demand are the project’s own files.
+
+00:02:27.433 --> 00:02:32.755
+Open the requirements file and leave
+it open while we ask for the fix.
+
+00:02:32.755 --> 00:02:37.358
+Cowork can only mark changes
+in a file that stayed open.
+
+00:02:42.283 --> 00:02:46.706
+One line was added for matplotlib,
+nothing else changed.
+
+00:02:46.706 --> 00:02:51.620
+Download that file and open it
+in the page with the 3 programs.
+
+00:02:51.620 --> 00:02:53.977
+Nothing is missing now.
+
+00:03:04.050 --> 00:03:09.099
+No agent tested the new zip,
+so we do it ourselves in the Shell.
+
+00:03:09.099 --> 00:03:14.076
+Unpack it into a second empty folder,
+make another new environment,
+
+00:03:14.076 --> 00:03:18.200
+list what’s inside,
+and run both commands again.
+
+00:03:18.200 --> 00:03:20.806
+Both commands worked this time.
+
+00:03:20.806 --> 00:03:25.240
+It prints 3 iced coffee
+estimates and saves the chart.
+
+00:03:34.267 --> 00:03:39.326
+That shows it runs somewhere new,
+not that the answers are right.
+
+00:03:39.326 --> 00:03:43.793
+The page can miss a library
+loaded in an unusual way.
+
+00:03:43.950 --> 00:03:48.390
+Only now, after our own check
+passes, do we press Approve.
+
+00:03:51.083 --> 00:03:53.226
+You keep the offline page.
+
+00:03:53.226 --> 00:03:59.124
+To try your own project, start a new one
+and change the checker’s start command.

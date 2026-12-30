@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Submission checker</title>
+<style>
+:root {
+  color-scheme: light;
+  --ground: #F7F7F5; --panel: #FFFFFF; --ink: #1A1A1A;
+  --quiet: #5F5F5F; --line: #E3E3E0; --green: #3F7D0F;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0; background: var(--ground); color: var(--ink);
+  font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  overflow-wrap: anywhere;
+}
+.page { max-width: 1240px; margin: 0 auto; padding: 14px 20px 20px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+h1, h2, p, ul { margin: 0; }
+h1 { font-size: 20px; line-height: 1.3; font-weight: 650; }
+h2 { font-size: 16px; line-height: 1.35; font-weight: 650; }
+ul { padding: 0; list-style: none; }
+code, .name { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-size: 15px; }
+.quiet { color: var(--quiet); }
+
+.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.button {
+  display: inline-flex; align-items: center; min-height: 38px; padding: 0 14px;
+  border: 1px solid var(--ink); border-radius: 7px; background: var(--panel); color: var(--ink);
+  font: inherit; font-weight: 600; cursor: pointer;
+}
+.button.main { background: var(--ink); color: #FFFFFF; }
+.button.main:hover { background: #333333; }
+.button.plain { border-color: var(--line); font-weight: 400; }
+.button.plain:hover { border-color: var(--quiet); }
+#picker { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+#picker:focus-visible + .button, button:focus-visible, .list:focus-visible, .capped:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+.pick { position: relative; }
+
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 9px; padding: 12px 14px; min-width: 0; }
+.files.over { border-color: var(--green); box-shadow: inset 0 0 0 1px var(--green); }
+.files { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+#status:empty { margin-top: -8px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; max-height: 176px; overflow-y: auto; }
+.chip { display: flex; align-items: center; gap: 8px; max-width: 100%; min-height: 34px; padding: 0 0 0 10px; border: 1px solid var(--line); border-radius: 7px; }
+.chip .name { min-width: 0; }
+.chip .time { flex: none; }
+.chip button { flex: none; align-self: stretch; width: 34px; min-height: 32px; border: 0; border-left: 1px solid var(--line); border-radius: 0 6px 6px 0; background: none; color: var(--quiet); font: inherit; font-size: 18px; line-height: 1; cursor: pointer; }
+.chip button:hover { color: var(--ink); background: var(--ground); }
+.chip button:focus-visible { outline-offset: -3px; }
+
+.results { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: start; }
+.list { margin-top: 6px; max-height: 440px; overflow-y: auto; }
+.row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; padding: 5px 0; border-top: 1px solid var(--line); }
+.row > * { min-width: 0; }
+.row .name { font-weight: 600; }
+.row .detail { flex: 1 0 100%; }
+.empty { margin-top: 6px; }
+.more, .extra { margin-top: 8px; }
+.extra ul { margin-top: 2px; }
+.capped { max-height: 98px; overflow-y: auto; }
+#otherList { max-height: 120px; }
+#named:has(#other:not([hidden])) .list { max-height: 300px; }
+
+.limits ul { margin-top: 6px; padding-left: 18px; list-style: disc; columns: 2; column-gap: 32px; }
+.limits li { break-inside: avoid; margin-bottom: 4px; }
+
+@media (max-width: 779px) {
+  .page { padding: 12px 16px 16px; gap: 10px; }
+  .results { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .limits ul { columns: 1; }
+}
+@media (min-width: 500px) and (max-width: 779px) {
+  #imports .row { justify-content: flex-start; }
+  #imports .row .detail { order: 1; flex: 1 1 0; min-width: 150px; }
+  #imports .row .kind { order: 2; }
+}
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="top">
+    <h1>Submission checker</h1>
+    <div class="actions">
+      <button type="button" class="button plain" id="clear" hidden>Clear all</button>
+      <span class="pick">
+        <input type="file" id="picker" multiple>
+        <label class="button main" for="picker" id="pickerLabel">Open files</label>
+      </span>
+    </div>
+  </header>
+
+  <section class="panel files" id="files" aria-labelledby="filesTitle">
+    <h2 id="filesTitle">Files loaded</h2>
+    <p id="filesEmpty">None yet. Choose <code>requirements.txt</code> and every <code>.py</code> file in the project together, or drop them here.</p>
+    <ul class="chips" id="chips" hidden></ul>
+    <p id="unused" class="quiet capped" hidden></p>
+    <ul id="warnings" class="capped" hidden></ul>
+    <p id="status" class="quiet capped" role="status"></p>
+  </section>
+
+  <div class="results">
+    <section class="panel" id="imports" aria-labelledby="importsTitle">
+      <h2 id="importsTitle">What the code imports</h2>
+      <p class="empty quiet" id="importsEmpty"></p>
+      <ul class="list" id="importsList" aria-labelledby="importsTitle"></ul>
+      <p class="more quiet" hidden>Scroll this list to see the rest.</p>
+    </section>
+    <section class="panel" id="named" aria-labelledby="namedTitle">
+      <h2 id="namedTitle">What requirements.txt names</h2>
+      <p class="empty quiet" id="namedEmpty"></p>
+      <ul class="list" id="namedList" aria-labelledby="namedTitle"></ul>
+      <p class="more quiet" hidden>Scroll this list to see the rest.</p>
+      <div class="extra" id="other" hidden>
+        <p class="quiet">Lines this page can't match to a library:</p>
+        <ul id="otherList" class="capped"></ul>
+      </div>
+    </section>
+    <section class="panel" id="missing" aria-labelledby="missingTitle">
+      <h2 id="missingTitle">Missing from requirements.txt</h2>
+      <p class="empty quiet" id="missingEmpty"></p>
+      <ul class="list" id="missingList" aria-labelledby="missingTitle"></ul>
+      <p class="more quiet" hidden>Scroll this list to see the rest.</p>
+    </section>
+  </div>
+
+  <section class="panel limits" aria-labelledby="limitsTitle">
+    <h2 id="limitsTitle">Limits of this page</h2>
+    <ul>
+      <li>It checks Python projects that have a <code>requirements.txt</code>.</li>
+      <li>It reads the files as text and never runs them.</li>
+      <li>It can miss a library loaded in an unusual way, such as by a name built while the code runs.</li>
+      <li>It sees file names, not folders. A project file you haven't opened, or a folder the code imports from, is shown as third-party.</li>
+      <li>Its list of standard library modules comes from Python 3.14.</li>
+      <li>It does not prove that the project's answers are right.</li>
+    </ul>
+  </section>
+</main>
+
+<script id="core">
+/* Reading and comparing. Takes plain file names and text; touches nothing on the page. */
+var SubmissionCore = (function () {
+  "use strict";
+
+  // sys.stdlib_module_names from Python 3.14.4, plus __main__ and test, which that list leaves out
+  var STDLIB = new Set("__future__ __main__ test _abc _aix_support _android_support _apple_support _ast _ast_unparse _asyncio _bisect _blake2 _bz2 _codecs _codecs_cn _codecs_hk _codecs_iso2022 _codecs_jp _codecs_kr _codecs_tw _collections _collections_abc _colorize _compat_pickle _contextvars _csv _ctypes _curses _curses_panel _datetime _dbm _decimal _elementtree _frozen_importlib _frozen_importlib_external _functools _gdbm _hashlib _heapq _hmac _imp _interpchannels _interpqueues _interpreters _io _ios_support _json _locale _lsprof _lzma _markupbase _md5 _multibytecodec _multiprocessing _opcode _opcode_metadata _operator _osx_support _overlapped _pickle _posixshmem _posixsubprocess _py_abc _py_warnings _pydatetime _pydecimal _pyio _pylong _pyrepl _queue _random _remote_debugging _scproxy _sha1 _sha2 _sha3 _signal _sitebuiltins _socket _sqlite3 _sre _ssl _stat _statistics _string _strptime _struct _suggestions _symtable _sysconfig _thread _threading_local _tkinter _tokenize _tracemalloc _types _typing _uuid _warnings _weakref _weakrefset _winapi _wmi _zoneinfo _zstd abc annotationlib antigravity argparse array ast asyncio atexit base64 bdb binascii bisect builtins bz2 cProfile calendar cmath cmd code codecs codeop collections colorsys compileall compression concurrent configparser contextlib contextvars copy copyreg csv ctypes curses dataclasses datetime dbm decimal difflib dis doctest email encodings ensurepip enum errno faulthandler fcntl filecmp fileinput fnmatch fractions ftplib functools gc genericpath getopt getpass gettext glob graphlib grp gzip hashlib heapq hmac html http idlelib imaplib importlib inspect io ipaddress itertools json keyword linecache locale logging lzma mailbox marshal math mimetypes mmap modulefinder msvcrt multiprocessing netrc nt ntpath nturl2path numbers opcode operator optparse os pathlib pdb pickle pickletools pkgutil platform plistlib poplib posix posixpath pprint profile pstats pty pwd py_compile pyclbr pydoc pydoc_data pyexpat queue quopri random re readline reprlib resource rlcompleter runpy sched secrets select selectors shelve shlex shutil signal site smtplib socket socketserver sqlite3 sre_compile sre_constants sre_parse ssl stat statistics string stringprep struct subprocess symtable sys sysconfig syslog tabnanny tarfile tempfile termios textwrap this threading time timeit tkinter token tokenize tomllib trace traceback tracemalloc tty turtle turtledemo types typing unicodedata unittest urllib uuid venv warnings wave weakref webbrowser winreg winsound wsgiref xml xmlrpc zipapp zipfile zipimport zlib zoneinfo".split(" "));
+
+  // Import name -> install names, for libraries where the two differ. The first is the usual one.
+  var INSTALL_NAMES = new Map([
+    ["PIL", ["pillow"]],
+    ["cv2", ["opencv-python", "opencv-python-headless", "opencv-contrib-python", "opencv-contrib-python-headless"]],
+    ["sklearn", ["scikit-learn"]],
+    ["skimage", ["scikit-image"]],
+    ["yaml", ["PyYAML"]],
+    ["bs4", ["beautifulsoup4"]],
+    ["dateutil", ["python-dateutil"]],
+    ["dotenv", ["python-dotenv"]],
+    ["docx", ["python-docx"]],
+    ["pptx", ["python-pptx"]],
+    ["fitz", ["PyMuPDF"]],
+    ["serial", ["pyserial"]],
+    ["usb", ["pyusb"]],
+    ["jwt", ["PyJWT"]],
+    ["Crypto", ["pycryptodome"]],
+    ["OpenSSL", ["pyOpenSSL"]],
+    ["nacl", ["PyNaCl"]],
+    ["psycopg2", ["psycopg2", "psycopg2-binary"]],
+    ["MySQLdb", ["mysqlclient"]],
+    ["attr", ["attrs"]],
+    ["git", ["GitPython"]],
+    ["github", ["PyGithub"]],
+    ["magic", ["python-magic"]],
+    ["slugify", ["python-slugify"]],
+    ["zmq", ["pyzmq"]],
+    ["websocket", ["websocket-client"]],
+    ["speech_recognition", ["SpeechRecognition"]],
+    ["Bio", ["biopython"]],
+    ["imblearn", ["imbalanced-learn"]],
+    ["umap", ["umap-learn"]],
+    ["wx", ["wxPython"]],
+    ["OpenGL", ["PyOpenGL"]],
+    ["mpl_toolkits", ["matplotlib"]],
+    ["pylab", ["matplotlib"]],
+    ["pkg_resources", ["setuptools"]]
+  ]);
+
+  var IDENT_START = /[\p{L}\p{Nl}_]/u;
+  var IDENT = /[\p{L}\p{Nl}_][\p{L}\p{Nl}\p{Mn}\p{Mc}\p{Nd}\p{Pc}\u00B7]*/uy;
+  var NUMBER = /[0-9][0-9A-Za-z_]*/y;
+  var STRING_PREFIX = /^(?:r|u|b|f|t|br|rb|fr|rf|tr|rt)$/i;
+
+  function isPython(name) { return /\.py$/i.test(name); }
+  function isRequirements(name) { return name.toLowerCase() === "requirements.txt"; }
+
+  function decode(bytes) {
+    var kind = "utf-8";
+    if (bytes[0] === 0xFF && bytes[1] === 0xFE) kind = "utf-16le";
+    else if (bytes[0] === 0xFE && bytes[1] === 0xFF) kind = "utf-16be";
+    return new TextDecoder(kind).decode(bytes);
+  }
+
+  // Python source -> names, operators and logical line ends. Comments and strings are dropped.
+  function tokenize(source) {
+    var text = source.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
+    var end = text.length, i = 0, line = 1, depth = 0, complete = true, tokens = [];
+
+    function skipComment() { while (i < end && text[i] !== "\n") i++; }
+
+    // i is on the opening quote
+    function skipString(formatted) {
+      var quote = text[i];
+      var triple = text.startsWith(quote.repeat(3), i);
+      i += triple ? 3 : 1;
+      while (i < end) {
+        var c = text[i];
+        if (c === "\\") {
+          if (formatted && (text[i + 1] === "{" || text[i + 1] === "}")) { i++; continue; }
+          if (text[i + 1] === "\n") line++;
+          i += 2;
+        } else if (c === quote && (!triple || text.startsWith(quote.repeat(3), i))) {
+          i += triple ? 3 : 1;
+          return;
+        } else if (c === "\n") {
+          if (!triple) { complete = false; return; }
+          line++; i++;
+        } else if (formatted && c === "{") {
+          if (text[i + 1] === "{") i += 2;
+          else { i++; skipField(triple); }
+        } else i++;
+      }
+      complete = false;
+    }
+
+    // Inside {...} of an f-string or t-string: code, then an optional format after ":"
+    function skipField(triple) {
+      var nested = 0, format = false;
+      while (i < end) {
+        var c = text[i];
+        if (format) {
+          if (c === "}") { i++; return; }
+          if (c === "{") { i++; skipField(triple); continue; }
+          if (c === "\n") { if (!triple) return; line++; }
+          i++;
+        } else if (c === '"' || c === "'") {
+          var before = /([A-Za-z]{1,2})$/.exec(text.slice(Math.max(0, i - 2), i));
+          skipString(!!before && STRING_PREFIX.test(before[1]) && /[ft]/i.test(before[1]));
+        } else if (c === "#") skipComment();
+        else if (c === "}" && nested === 0) { i++; return; }
+        else if (c === ":" && nested === 0) { format = true; i++; }
+        else {
+          if (c === "(" || c === "[" || c === "{") nested++;
+          else if (c === ")" || c === "]" || c === "}") nested--;
+          else if (c === "\n") line++;
+          i++;
+        }
+      }
+      complete = false;
+    }
+
+    while (i < end) {
+      var c = text[i];
+      if (c === "\n") {
+        if (depth === 0) tokens.push({ type: "end", value: "\n", line: line });
+        line++; i++;
+      } else if (c === "\\" && text[i + 1] === "\n") { line++; i += 2; }
+      else if (c === "#") skipComment();
+      else if (c === '"' || c === "'") {
+        skipString(false);
+        tokens.push({ type: "string", value: "", line: line });
+      } else if (IDENT_START.test(String.fromCodePoint(text.codePointAt(i)))) {
+        IDENT.lastIndex = i;
+        var word = IDENT.exec(text)[0];
+        i += word.length;
+        if ((text[i] === '"' || text[i] === "'") && STRING_PREFIX.test(word)) {
+          skipString(/[ft]/i.test(word));
+          tokens.push({ type: "string", value: "", line: line });
+        } else tokens.push({ type: "name", value: word.normalize("NFKC"), line: line });
+      } else if (c >= "0" && c <= "9") {
+        NUMBER.lastIndex = i;
+        i += NUMBER.exec(text)[0].length;
+        tokens.push({ type: "number", value: "", line: line });
+      } else {
+        if (!/\s/.test(c)) {
+          if (c === "(" || c === "[" || c === "{") depth++;
+          else if (c === ")" || c === "]" || c === "}") depth = Math.max(0, depth - 1);
+          tokens.push({ type: "op", value: c, line: line, depth: depth });
+        }
+        i++;
+      }
+    }
+    if (depth > 0) complete = false;
+    return { tokens: tokens, complete: complete };
+  }
+
+  // -> [{ name, relative, line }], where name is the first part of the imported module's name
+  function findImports(source) {
+    var read = tokenize(source), t = read.tokens, found = [];
+
+    function is(k, value) { return !!t[k] && t[k].type !== "string" && t[k].value === value; }
+    function isName(k) { return !!t[k] && t[k].type === "name"; }
+    function skipDotted(k) { k++; while (is(k, ".") && isName(k + 1)) k += 2; return k; }
+
+    for (var k = 0; k < t.length; k++) {
+      var before = t[k - 1];
+      var starts = !before || before.type === "end" ||
+        (before.type === "op" && before.depth === 0 && (before.value === ";" || before.value === ":"));
+      if (!starts || !isName(k)) continue;
+      var at = t[k].line, j = k + 1;
+
+      if (t[k].value === "import") {
+        while (isName(j)) {
+          found.push({ name: t[j].value, relative: false, line: at });
+          j = skipDotted(j);
+          if (is(j, "as")) j += 2;
+          if (!is(j, ",")) break;
+          j++;
+        }
+      } else if (t[k].value === "from") {
+        var dots = 0, module = null;
+        while (is(j, ".")) { dots++; j++; }
+        if (isName(j) && !is(j, "import")) { module = t[j].value; j = skipDotted(j); }
+        if (!is(j, "import") || (!dots && !module)) continue;
+        if (module) { found.push({ name: module, relative: dots > 0, line: at }); continue; }
+        j++;
+        if (is(j, "(")) j++;
+        if (is(j, "*")) found.push({ name: ".", relative: true, line: at });
+        while (isName(j)) {
+          found.push({ name: t[j].value, relative: true, line: at });
+          j++;
+          if (is(j, "as")) j += 2;
+          if (!is(j, ",")) break;
+          j++;
+        }
+      }
+    }
+    return { imports: found, complete: read.complete };
+  }
+
+  function normalize(name) { return name.toLowerCase().replace(/[-_.]+/g, "-"); }
+
+  // Joins lines ending in a backslash as pip does: a comment-only line never runs on into the next.
+  function joinLines(source) {
+    var joined = [], open = null;
+    source.replace(/^\uFEFF/, "").split(/\r\n|[\n\r\v\f\x1C-\x1E\x85\u2028\u2029]/).forEach(function (line) {
+      var comment = /^\s*#/.test(line);
+      if (line.endsWith("\\") && !comment) {
+        open = (open || "") + line.replace(/^\\+|\\+$/g, "");
+      } else {
+        joined.push((open || "") + (comment ? " " : "") + line);
+        open = null;
+      }
+    });
+    if (open !== null) joined.push(open);
+    return joined;
+  }
+
+  // -> { entries: [{ name, rest }], other: [line] }
+  function parseRequirements(source) {
+    var entries = [], other = [];
+    joinLines(source).forEach(function (raw) {
+      var line = raw.replace(/(^|\s)#.*$/, "").trim();
+      if (!line) return;
+      var egg = /[#&]egg=([A-Za-z0-9][A-Za-z0-9._-]*)/.exec(line);
+      var wheel = /(?:^|[\/\\])([A-Za-z0-9][A-Za-z0-9._]*)-[^\/\\]+\.whl(?:[#?]\S*)?$/.exec(line);
+      var plain = /^([A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?)\s*(\[[^\]]*\])?\s*(.*)$/.exec(line.replace(/\s--?[A-Za-z].*$/, ""));
+      if (line[0] !== "-" && plain && (plain[3] === "" || /^(?:[=<>!~]=|[<>;@(])/.test(plain[3]))) {
+        entries.push({ name: plain[1], rest: ((plain[2] || "") + " " + plain[3]).trim() });
+      } else if (egg) entries.push({ name: egg[1], rest: "" });
+      else if (wheel && line[0] !== "-") entries.push({ name: wheel[1], rest: "" });
+      else other.push(line);
+    });
+    return { entries: entries, other: other };
+  }
+
+  // files: [{ name, text }]
+  function check(files) {
+    var python = files.filter(function (f) { return isPython(f.name); });
+    var listed = files.filter(function (f) { return isRequirements(f.name); })[0];
+    var local = new Set(python.map(function (f) { return f.name.replace(/\.py$/i, "").normalize("NFKC"); }));
+    var requirements = listed ? parseRequirements(listed.text) : { entries: [], other: [] };
+    var byName = new Map();
+    requirements.entries.forEach(function (e) {
+      if (!byName.has(normalize(e.name))) byName.set(normalize(e.name), e.name);
+    });
+
+    var items = new Map(), incomplete = [];
+    python.forEach(function (file) {
+      var read = findImports(file.text);
+      if (!read.complete) incomplete.push(file.name);
+      read.imports.forEach(function (found) {
+        var kind = found.relative || local.has(found.name) ? "local"
+          : STDLIB.has(found.name) ? "standard" : "third-party";
+        var key = kind + " " + found.name;
+        if (!items.has(key)) items.set(key, { name: found.name, kind: kind, where: [] });
+        var where = items.get(key).where;
+        if (!where.some(function (w) { return w.file === file.name; })) where.push({ file: file.name, line: found.line });
+      });
+    });
+
+    var order = ["third-party", "standard", "local"];
+    var imports = Array.from(items.values()).sort(function (a, b) {
+      return order.indexOf(a.kind) - order.indexOf(b.kind) || a.name.localeCompare(b.name, "en");
+    });
+    var missing = [];
+    imports.forEach(function (item) {
+      if (item.kind !== "third-party") return;
+      var known = INSTALL_NAMES.get(item.name) || [];
+      var match = [item.name].concat(known).map(normalize).filter(function (n) { return byName.has(n); })[0];
+      item.namedAs = match ? byName.get(match) : null;
+      if (listed && !match) missing.push({ name: item.name, installName: known[0] || null, where: item.where });
+    });
+
+    return {
+      hasPython: python.length > 0, hasRequirements: !!listed,
+      imports: imports, requirements: requirements, missing: missing, incomplete: incomplete
+    };
+  }
+
+  return {
+    check: check, findImports: findImports, parseRequirements: parseRequirements, normalize: normalize,
+    decode: decode, isPython: isPython, isRequirements: isRequirements, installNames: INSTALL_NAMES
+  };
+})();
+</script>
+
+<script id="page">
+/* Buttons and boxes. All reading and comparing is in SubmissionCore. */
+(function () {
+  "use strict";
+  var KINDS = { "third-party": "Third-party", "standard": "Python standard library", "local": "Local file" };
+  var loaded = new Map();   // file name -> { name, text, time }
+  var unused = new Set();   // chosen files this page has no use for
+  function $(id) { return document.getElementById(id); }
+
+  function make(tag, className, text) {
+    var node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function fill(list, nodes) { list.replaceChildren.apply(list, nodes); list.hidden = nodes.length === 0; }
+  function say(message) { $("status").textContent = message; markScroll($("status")); }
+  function explain(id, message) { $(id).textContent = message; $(id).hidden = !message; }
+
+  function places(where) {
+    var shown = where.slice(0, 3).map(function (w) { return w.file + " line " + w.line; }).join(", ");
+    var rest = where.length - 3;
+    return rest > 0 ? shown + " and " + rest + " more file" + (rest === 1 ? "" : "s") : shown;
+  }
+
+  function row(name, kind, detail) {
+    var li = make("li", "row");
+    li.append(make("span", "name", name));
+    if (kind) li.append(make("span", "kind", kind));
+    if (detail) li.append(make("span", "detail quiet", detail));
+    return li;
+  }
+
+  function chip(file) {
+    var li = make("li", "chip");
+    var remove = make("button", "", "\u00D7");
+    remove.type = "button";
+    remove.setAttribute("aria-label", "Remove " + file.name);
+    remove.addEventListener("click", function () {
+      loaded.delete(file.name);
+      render();
+      say("Removed " + file.name + ".");
+      $("picker").focus();
+    });
+    li.append(make("span", "name", file.name), make("span", "time quiet", file.time), remove);
+    return li;
+  }
+
+  // Lets the keyboard reach a box that scrolls; says whether it does
+  function markScroll(box) {
+    var long = box.scrollHeight > box.clientHeight + 1;
+    if (long) box.tabIndex = 0; else box.removeAttribute("tabindex");
+    return long;
+  }
+  function markLongLists() {
+    document.querySelectorAll(".list").forEach(function (list) { list.nextElementSibling.hidden = !markScroll(list); });
+    document.querySelectorAll(".capped").forEach(markScroll);
+  }
+
+  function render() {
+    var files = Array.from(loaded.values()).sort(function (a, b) { return a.name.localeCompare(b.name, "en"); });
+    var result = SubmissionCore.check(files);
+
+    fill($("chips"), files.map(chip));
+    $("filesEmpty").hidden = files.length > 0;
+    $("clear").hidden = files.length === 0 && unused.size === 0;
+    $("pickerLabel").textContent = files.length ? "Open or replace files" : "Open files";
+    explain("unused", unused.size ? "Not used by this page (" + unused.size + "): " + Array.from(unused).join(", ") : "");
+    fill($("warnings"), result.incomplete.map(function (name) {
+      return make("li", "", name + " has a quote or bracket that this page couldn't match up, so the imports found in it may be incomplete.");
+    }));
+
+    fill($("importsList"), result.imports.map(function (item) {
+      var detail = places(item.where);
+      if (item.kind === "third-party" && result.hasRequirements) {
+        detail += !item.namedAs ? " \u00B7 missing"
+          : SubmissionCore.normalize(item.namedAs) === SubmissionCore.normalize(item.name) ? " \u00B7 named"
+          : " \u00B7 named as " + item.namedAs;
+      }
+      return row(item.name, KINDS[item.kind], detail);
+    }));
+    explain("importsEmpty", result.imports.length ? ""
+      : result.hasPython ? "No imports found in the loaded .py files." : "No .py file is loaded.");
+
+    fill($("namedList"), result.requirements.entries.map(function (entry) {
+      var li = row(entry.name);
+      if (entry.rest) li.append(make("span", "quiet", entry.rest));
+      return li;
+    }));
+    explain("namedEmpty", !result.hasRequirements ? "requirements.txt is not loaded."
+      : result.requirements.entries.length ? "" : "It names no libraries.");
+    fill($("otherList"), result.requirements.other.map(function (line) { return make("li", "name", line); }));
+    $("other").hidden = result.requirements.other.length === 0;
+
+    fill($("missingList"), result.missing.map(function (item) {
+      return row(item.name, "", item.installName
+        ? "The install name is " + item.installName + "."
+        : "This page isn't sure what the install name is.");
+    }));
+    explain("missingEmpty", result.missing.length ? ""
+      : !result.hasPython && !result.hasRequirements ? "Load the project's files to compare them."
+      : !result.hasPython ? "Load the .py files to compare them."
+      : !result.hasRequirements ? "Load requirements.txt to compare."
+      : "Nothing. Every third-party library found in the code is named.");
+    markLongLists();
+  }
+
+  async function open(chosen) {
+    var added = [], replaced = [], failed = [];
+    for (var file of chosen) {
+      if (!SubmissionCore.isPython(file.name) && !SubmissionCore.isRequirements(file.name)) { unused.add(file.name); continue; }
+      try {
+        var text = SubmissionCore.decode(new Uint8Array(await file.arrayBuffer()));
+        (loaded.has(file.name) ? replaced : added).push(file.name);
+        loaded.set(file.name, { name: file.name, text: text, time: new Date().toTimeString().slice(0, 8) });
+      } catch (error) { failed.push(file.name); }
+    }
+    render();
+    var parts = [];
+    if (added.length) parts.push("Loaded " + added.length + (added.length === 1 ? " file." : " files."));
+    if (replaced.length) parts.push("Replaced " + replaced.join(", ") + ".");
+    if (failed.length) parts.push("Couldn't read " + failed.join(", ") + ", so any copy loaded earlier is still in use. Choose it again.");
+    if (!parts.length) parts.push("Nothing loaded. This page reads .py files and requirements.txt.");
+    say(parts.join(" "));
+  }
+
+  $("picker").addEventListener("change", function () {
+    var chosen = Array.from(this.files);
+    this.value = "";   // so the same file can be chosen again after a fix
+    if (chosen.length) open(chosen);
+  });
+  $("clear").addEventListener("click", function () {
+    loaded.clear(); unused.clear();
+    render();
+    say("Cleared all files.");
+    $("picker").focus();
+  });
+
+  window.addEventListener("dragover", function (event) { event.preventDefault(); $("files").classList.add("over"); });
+  window.addEventListener("dragleave", function (event) { if (!event.relatedTarget) $("files").classList.remove("over"); });
+  window.addEventListener("drop", function (event) {
+    event.preventDefault();
+    $("files").classList.remove("over");
+    var chosen = Array.from(event.dataTransfer.files);
+    if (chosen.length) open(chosen);
+  });
+  window.addEventListener("resize", markLongLists);
+  render();
+})();
+</script>
+</body>
+</html>

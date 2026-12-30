@@ -1,0 +1,30 @@
+{
+  "duration": 239.883,
+  "chapters": [
+    {
+      "at": 30.92,
+      "title": "Set up the project"
+    },
+    {
+      "at": 54.1,
+      "title": "Run the first try"
+    },
+    {
+      "at": 93.35,
+      "title": "Build the page"
+    },
+    {
+      "at": 145.92,
+      "title": "Fix requirements.txt"
+    },
+    {
+      "at": 182.54,
+      "title": "Check the result yourself"
+    }
+  ],
+  "messages": [
+    "Save all six attached files in the project under their own names, unchanged, because the code loads the others by name. Have the builder pack them as submission.zip. Once the builder has finished, have the checker unpack submission.zip into an empty folder with a new Python environment, run the README's two commands there and report exactly what happens. Leave each agent's model and thinking as I set them. Here and in every thread, do not review the files or suggest any problem, cause or fix until I have looked for myself, though the checker should still show the exact output in full. Pass that request on to any thread you start.",
+    "Have the builder make submission-checker.html, a page where I can open a project's files and see what the code imports, what requirements.txt names, and anything missing. Once the builder has finished, have the checker check the page's comparison against this project's files. Have the builder fix any faults the checker finds in the page itself, and have the checker look again. Do not change requirements.txt yet. Once the checker is satisfied, give me the page to try.",
+    "I have looked for myself. Have the builder add to requirements.txt only what the first try and the page showed to be missing. Change nothing else, and pack submission.zip again. Do not test the new submission.zip, because I will test it myself. Then ask for my approval."
+  ]
+}
