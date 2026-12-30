@@ -43,7 +43,7 @@ Attach only `lever-diagram.png` in the project chat and send this message with i
 
 The drawing shows **EFFORT** pressing down on the left, the **FULCRUM** under the beam, and **LOAD** on the right with a **RESISTANCE** arrow pressing down. **RESISTANCE** and **LOAD** are the same force. The **MOTION** arrow points up to show how the load moves, not a third force. The drawing gives no forces, no distances, no units and no scale.
 
-Result: The reply should explain that the top lever shows effort pressing down on the left, the fulcrum, and the load on the right pressing down, with **MOTION** showing how the load moves. It should list forces, weights, lengths and scale as missing, and note that simulating it assumes a stiff beam with no weight, no friction and forces straight down.
+Result: The reply can be in the project chat itself or in a thread. If it is in a thread, the chat shows a card, and **Open its result** on that card opens the reply. The reply should explain that the top lever shows effort pressing down on the left, the fulcrum, and the load on the right pressing down, with **MOTION** showing how the load moves. It should list forces, weights, lengths and scale as missing, and note that simulating it assumes a stiff beam with no weight, no friction and forces straight down.
 Picture: The reply in the project chat, with `lever-diagram.png` attached above it.
 
 ## Build the simulator
@@ -59,7 +59,7 @@ Send this message in the project chat to start the build.
 The builder builds `lever-simulator.html` and fixes any problem the checker finds in the page. The checker works out the rule on its own before reading the page's code, runs the page's calculation code against those results, checks again after any fix, and never edits the page. Once the checker is satisfied, the project chat gives you the page. Neither agent opens the page in a browser. You try it yourself, using the short list they hand over.
 
 
-Result: With our files, `lever-simulator.html` is one offline file of 285,352 bytes with the drawing inside it. Both the builder’s and the checker’s own answers agreed with the page’s calculation. Neither agent opened the page in a browser.
+Result: With our files, `lever-simulator.html` is one offline file of 285,352 bytes with the drawing inside it. Both the builder’s and the checker’s own answers agreed with the page’s calculation. Neither agent opened the page in a browser. The page asks for one of three guesses, which may be worded differently on your own page.
 Picture: `lever-simulator.html` as it opens, showing a level beam and the three guesses **Effort side**, **Neither, it balances** and **Load side**.
 
 ## Guess, then move
