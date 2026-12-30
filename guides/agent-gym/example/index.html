@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent gym</title>
+<style>
+  :root { color-scheme: light; --board: 215px; --row: 26px; }
+  * { box-sizing: border-box; margin: 0; }
+  [hidden] { display: none !important; }
+  body { background: #F7F7F5; color: #1A1A1A; font: 15px/24px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1100px; margin: 0 auto; padding: 10px; display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); }
+  h1 { font-size: 20px; line-height: 24px; font-weight: 650; margin-right: 8px; }
+  h2 { font-size: 16px; line-height: 24px; font-weight: 650; }
+  .box { background: #FFFFFF; border: 1px solid #E3E3E0; border-radius: 8px; padding: 10px; min-width: 0; }
+
+  button { font: inherit; color: #1A1A1A; background: #FFFFFF; border: 1px solid #E3E3E0; border-radius: 6px; padding: 5px 11px; cursor: pointer; }
+  button:hover { border-color: #5F5F5F; }
+  button[aria-pressed="true"] { background: #3F7D0F; border-color: #3F7D0F; color: #FFFFFF; }
+  button[aria-disabled="true"] { color: #5F5F5F; background: #F7F7F5; border-color: #E3E3E0; cursor: default; }
+  :focus-visible { outline: 2px solid #1A1A1A; outline-offset: 2px; }
+
+  .choose { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+  .group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; min-width: 0; }
+  .group > div { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+  .label, #note, .stats, #legend { color: #5F5F5F; }
+  .choose .group { flex-basis: auto; }
+  .choose .compare { flex-basis: 100%; }
+  #note { flex-basis: 100%; }
+
+  .stage { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); min-width: 0; }
+  #panels { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); }
+  #panels.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .body { display: flex; gap: 16px; margin-top: 6px; }
+  .left { flex: 0 1 var(--board); min-width: 0; }
+  .two .left { flex: 1 1 100%; }
+  .board { max-width: var(--board); margin: 0 auto 6px; }
+  .board svg { display: block; width: 100%; height: auto; }
+  .last.ended { font-weight: 650; }
+  .list { flex: 1 1 0; min-width: 0; max-width: 320px; display: grid; grid-template-rows: repeat(10, var(--row)); grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); column-gap: 6px; align-content: start; }
+  .list button { border-color: transparent; background: none; color: #5F5F5F; text-align: left; padding: 0 8px; line-height: 22px; }
+  .list button:hover { border-color: #E3E3E0; }
+  .list button.done { color: #1A1A1A; }
+  .list button.current { background: #3F7D0F; border-color: #3F7D0F; color: #FFFFFF; }
+  .two .list { display: none; }
+
+  .controls { display: grid; gap: 6px; }
+  .buttons { display: flex; flex-wrap: wrap; gap: 6px; }
+  #play { min-width: 76px; }
+  .along { display: flex; align-items: center; gap: 12px; }
+  #slider { flex: 1 1 0; min-width: 0; width: 100%; height: 24px; margin: 0; accent-color: #3F7D0F; }
+  #count { white-space: nowrap; min-width: 112px; text-align: right; }
+
+  #legend { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 2px 14px; }
+  #legend li { display: flex; align-items: center; gap: 6px; }
+  .icon { width: 22px; height: 22px; flex: none; }
+  .icon svg { display: block; width: 100%; height: 100%; }
+
+  @media (max-width: 459px) {
+    .left { flex: 1 1 100%; }
+    .list { display: none; }
+    .two .box { padding: 8px; }
+    .two .stats { min-height: 48px; }
+  }
+
+  @media (min-width: 820px) {
+    :root { --board: 330px; --row: 32px; }
+    main { padding: 16px; gap: 14px; grid-template-columns: 230px minmax(0, 1fr); grid-template-rows: auto 1fr; }
+    .box { padding: 12px; }
+    .choose { grid-column: 1; grid-row: 1; flex-direction: column; align-items: stretch; flex-wrap: nowrap; gap: 14px; }
+    .choose .group, .choose .compare { flex: none; flex-direction: column; align-items: flex-start; flex-wrap: nowrap; }
+    #note { flex: none; min-height: 48px; }
+    .stage { grid-column: 2; grid-row: 1 / span 2; align-content: start; gap: 12px; }
+    #panels { gap: 12px; }
+    .body { margin-top: 8px; }
+    .board { margin-bottom: 8px; }
+    .list button { line-height: 28px; }
+    .controls { gap: 8px; }
+    #legend { grid-column: 1; grid-row: 2; flex-direction: column; flex-wrap: nowrap; padding: 0 13px; gap: 4px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <section class="box choose" aria-label="Choose runs">
+    <h1>Agent gym</h1>
+    <div class="group" role="group" aria-labelledby="runs-label"><span class="label" id="runs-label">Run</span><div id="runs"></div></div>
+    <div class="group compare" role="group" aria-labelledby="others-label"><span class="label" id="others-label">Side by side with</span><div id="others"></div><p id="note"></p></div>
+  </section>
+  <section class="stage" aria-label="Replay">
+    <div id="panels" class="one"></div>
+    <div class="box controls">
+      <div class="buttons"><button type="button" id="play">Play</button><button type="button" id="back">Step back</button><button type="button" id="forward">Step forward</button></div>
+      <div class="along"><input type="range" id="slider" min="0" max="0" value="0" step="1" aria-label="Move"><span id="count"></span></div>
+    </div>
+  </section>
+  <ul id="legend" aria-label="What the shapes mean"></ul>
+</main>
+
+<!-- 1. The game rules: rules.js, unchanged. -->
+<script id="rules-code">
+const MOVE_LIMIT = 20;
+const STEPS = { Up: [-1, 0], Down: [1, 0], Left: [0, -1], Right: [0, 1] };
+
+function start(boardText) {
+  const cells = boardText.trim().split(/\r?\n/).map((row) => row.trim().split(""));
+  const row = cells.findIndex((r) => r.includes("R"));
+  const column = cells[row].indexOf("R");
+  cells[row][column] = ".";
+  const parcels = cells.flat().filter((c) => c === "P").length;
+  return { cells, row, column, parcels, collected: 0, moves: 0, result: "playing", reason: "" };
+}
+
+function move(state, direction) {
+  const next = { ...state, cells: state.cells.map((r) => [...r]), moves: state.moves + 1 };
+  const row = state.row + STEPS[direction][0];
+  const column = state.column + STEPS[direction][1];
+  const cell = state.cells[row]?.[column];
+  const end = (result, reason) => ({ ...next, result, reason });
+
+  if (cell === undefined) return end("failed", "left the board");
+  if (cell === "#") return end("failed", "hit a wall");
+
+  next.row = row;
+  next.column = column;
+  if (cell === "P") {
+    next.collected++;
+    next.cells[row][column] = ".";
+  }
+  if (cell === "F" && next.collected === next.parcels) return end("delivered", "all parcels at the flag");
+  if (cell === "F") return end("failed", "reached the flag before collecting every parcel");
+  if (next.moves === MOVE_LIMIT) return end("failed", "no moves left");
+  return next;
+}
+
+function draw(state) {
+  return state.cells.map((r, i) => r.map((c, j) => (i === state.row && j === state.column ? "R" : c)).join("")).join("\n");
+}
+
+if (typeof module !== "undefined") module.exports = { MOVE_LIMIT, STEPS, start, move, draw };
+</script>
+
+<!-- 2. The finished runs: each log and its board, as they are in the project. -->
+<script id="run-data" type="application/json">[{"run":"run-1","board":"board-1","fingerprint":"8ad3f2290fbf52832c6e0618169b3b5a332f4aeefed4024b30cac356c5bafdae","boardText":"R..P.\n.##..\n...#.\n.#.P.\n....F\n","moves":[{"n":1,"move":"Right","row":1,"column":2,"collected":0},{"n":2,"move":"Right","row":1,"column":3,"collected":0},{"n":3,"move":"Right","row":1,"column":4,"collected":1},{"n":4,"move":"Down","row":2,"column":4,"collected":1},{"n":5,"move":"Right","row":2,"column":5,"collected":1},{"n":6,"move":"Down","row":3,"column":5,"collected":1},{"n":7,"move":"Down","row":4,"column":5,"collected":1},{"n":8,"move":"Left","row":4,"column":4,"collected":2},{"n":9,"move":"Down","row":5,"column":4,"collected":2},{"n":10,"move":"Right","row":5,"column":5,"collected":2}]},{"run":"run-2","board":"board-2","fingerprint":"6c9499344723a0c6879d577ae2df4d4ea143ac703624f575c98196af720a2607","boardText":".#F...R\n.....#.\n....P..\n.P#....\n#.#.#..\n..#.#.P\n.#...##\n","moves":[{"n":1,"move":"Down","row":2,"column":7,"collected":0},{"n":2,"move":"Down","row":3,"column":7,"collected":0},{"n":3,"move":"Down","row":4,"column":7,"collected":0},{"n":4,"move":"Down","row":5,"column":7,"collected":0},{"n":5,"move":"Down","row":6,"column":7,"collected":1},{"n":6,"move":"Up","row":5,"column":7,"collected":1},{"n":7,"move":"Up","row":4,"column":7,"collected":1},{"n":8,"move":"Up","row":3,"column":7,"collected":1},{"n":9,"move":"Left","row":3,"column":6,"collected":1},{"n":10,"move":"Left","row":3,"column":5,"collected":2},{"n":11,"move":"Left","row":3,"column":4,"collected":2},{"n":12,"move":"Left","row":3,"column":3,"collected":2},{"n":13,"move":"Left","row":3,"column":2,"collected":2},{"n":14,"move":"Down","row":4,"column":2,"collected":3},{"n":15,"move":"Up","row":3,"column":2,"collected":3},{"n":16,"move":"Up","row":2,"column":2,"collected":3},{"n":17,"move":"Right","row":2,"column":3,"collected":3},{"n":18,"move":"Up","row":1,"column":3,"collected":3}]},{"run":"run-3","board":"board-2","fingerprint":"6c9499344723a0c6879d577ae2df4d4ea143ac703624f575c98196af720a2607","boardText":".#F...R\n.....#.\n....P..\n.P#....\n#.#.#..\n..#.#.P\n.#...##\n","moves":[{"n":1,"move":"Down","row":2,"column":7,"collected":0},{"n":2,"move":"Down","row":3,"column":7,"collected":0},{"n":3,"move":"Down","row":4,"column":7,"collected":0},{"n":4,"move":"Down","row":5,"column":7,"collected":0},{"n":5,"move":"Down","row":6,"column":7,"collected":1},{"n":6,"move":"Up","row":5,"column":7,"collected":1},{"n":7,"move":"Up","row":4,"column":7,"collected":1},{"n":8,"move":"Up","row":3,"column":7,"collected":1},{"n":9,"move":"Left","row":3,"column":6,"collected":1},{"n":10,"move":"Left","row":3,"column":5,"collected":2},{"n":11,"move":"Left","row":3,"column":4,"collected":2},{"n":12,"move":"Left","row":3,"column":3,"collected":2},{"n":13,"move":"Left","row":3,"column":2,"collected":2},{"n":14,"move":"Down","row":4,"column":2,"collected":3},{"n":15,"move":"Up","row":3,"column":2,"collected":3},{"n":16,"move":"Up","row":2,"column":2,"collected":3},{"n":17,"move":"Right","row":2,"column":3,"collected":3},{"n":18,"move":"Up","row":1,"column":3,"collected":3}]}]</script>
+
+<!-- 3. The replay code: uses only the rules above, nothing from the page. -->
+<script id="replay-code">
+// Replays one embedded log with the game rules above. Uses nothing from the page.
+// Returns every board from the start to the end, and what is wrong with the log, if anything.
+function replayRun(run) {
+  const states = [start(run.boardText)];
+  let problem = "";
+  for (const m of run.moves) {
+    const last = states[states.length - 1];
+    if (last.result !== "playing" || !Object.hasOwn(STEPS, m.move)) {
+      problem = "the log has a line that can't be played";
+      break;
+    }
+    const next = move(last, m.move);
+    states.push(next);
+    if (m.n !== next.moves || m.row !== next.row + 1 || m.column !== next.column + 1 || m.collected !== next.collected) {
+      problem = "the log doesn't match the replay";
+      break;
+    }
+  }
+  const end = states[states.length - 1];
+  return { states, problem, score: end.result === "delivered" && !problem ? 1 : 0 };
+}
+
+// Only runs with the same fingerprint can go side by side.
+function comparableRuns(runs, run) {
+  return runs.filter((other) => other !== run && other.fingerprint === run.fingerprint);
+}
+
+if (typeof module !== "undefined") module.exports = { ...module.exports, replayRun, comparableRuns };
+</script>
+
+<!-- 4. The page itself: buttons, boxes and drawing. -->
+<script id="page-code">
+(() => {
+  const runs = JSON.parse(document.getElementById("run-data").textContent);
+  const replays = new Map(runs.map((run) => [run, replayRun(run)]));
+  const at = (id) => document.getElementById(id);
+
+  // Everything the reader has chosen. Changing the window's size never touches it.
+  let run = runs[0];
+  let other = null;
+  let step = 0;
+  let timer = null;
+  let panels = [];
+
+  const make = (tag, className, text) => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  };
+  const button = (text, onClick) => {
+    const node = make("button", "", text);
+    node.type = "button";
+    node.addEventListener("click", onClick);
+    return node;
+  };
+
+  // Drawing. Each square is 40 by 40.
+  const shapes = {
+    "#": '<rect x="1" y="1" width="38" height="38" fill="#5F5F5F"/>',
+    P: '<rect x="10" y="11" width="20" height="18" rx="2" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="2"/><path d="M20 11v18M10 18h20" stroke="#1A1A1A" stroke-width="2"/>',
+    F: '<path d="M13 33V7" stroke="#1A1A1A" stroke-width="3"/><path d="M14 8l16 6-16 7z" fill="#1A1A1A"/>',
+    R: '<path d="M20 12V6" stroke="#1A1A1A" stroke-width="2"/><circle cx="20" cy="6" r="2.5" fill="#1A1A1A"/><rect x="8" y="12" width="24" height="20" rx="6" fill="#1A1A1A"/><circle cx="15.5" cy="21" r="3" fill="#FFFFFF"/><circle cx="24.5" cy="21" r="3" fill="#FFFFFF"/>',
+    path: '<path d="M4 20h32" stroke="#5F5F5F" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 8"/>',
+  };
+
+  function boardPicture(states, index, name) {
+    const state = states[index];
+    const rows = state.cells.length;
+    const columns = Math.max(...state.cells.map((r) => r.length));
+    let picture = "";
+    draw(state).split("\n").forEach((line, r) => [...line].forEach((cell, c) => {
+      picture += `<g transform="translate(${c * 40} ${r * 40})"><rect width="40" height="40" fill="#FFFFFF" stroke="#E3E3E0" stroke-width="1.5"/>${cell === "R" ? "" : shapes[cell] ?? ""}</g>`;
+    }));
+    const points = states.slice(0, index + 1).map((s) => `${s.column * 40 + 20},${s.row * 40 + 20}`).join(" ");
+    picture += `<polyline points="${points}" fill="none" stroke="#5F5F5F" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1 8"/>`;
+    picture += `<g transform="translate(${state.column * 40} ${state.row * 40})">${shapes.R}</g>`;
+    const label = `${name}: the robot is at row ${state.row + 1}, column ${state.column + 1}`;
+    return `<svg viewBox="-1 -1 ${columns * 40 + 2} ${rows * 40 + 2}" role="img" aria-label="${label}">${picture}</svg>`;
+  }
+
+  // One white box for each run on show.
+  function makePanel(shown) {
+    const replay = replays.get(shown);
+    const box = make("article", "box panel");
+    const body = make("div", "body");
+    const left = make("div", "left");
+    const board = make("div", "board");
+    const stats = make("p", "stats");
+    const last = make("p", "last");
+    const list = make("div", "list");
+    const items = shown.moves.map((m, i) => {
+      const item = button(`${i + 1} ${m.move}`, () => { pause(); go(i + 1); });
+      item.setAttribute("aria-label", `Go to move ${i + 1}, ${m.move}`);
+      list.append(item);
+      return item;
+    });
+    left.append(board, stats, last);
+    body.append(left, list);
+    box.append(make("h2", "", `${shown.run} on ${shown.board}`), body);
+
+    const update = () => {
+      const index = Math.min(step, replay.states.length - 1);
+      const state = replay.states[index];
+      board.innerHTML = boardPicture(replay.states, index, shown.run);
+      stats.textContent = `Parcels ${state.collected}/${state.parcels}, moves ${state.moves}/${MOVE_LIMIT}`;
+      if (index === replay.states.length - 1 && replay.problem) last.textContent = `Score 0: ${replay.problem}`;
+      else if (state.result === "delivered") last.textContent = `Delivered, score ${replay.score}`;
+      else if (state.result === "failed") last.textContent = `Failed, score 0: ${state.reason}`;
+      else last.textContent = index ? `Last move: ${shown.moves[index - 1].move}` : "At the start";
+      last.className = state.result === "playing" ? "last" : "last ended";
+      items.forEach((item, i) => {
+        item.className = i + 1 === index ? "current" : i + 1 < index ? "done" : "";
+        if (i + 1 === index) item.setAttribute("aria-current", "step");
+        else item.removeAttribute("aria-current");
+      });
+    };
+    return { box, update };
+  }
+
+  const lastStep = () => Math.max(...[run, other].filter(Boolean).map((r) => replays.get(r).states.length - 1));
+
+  function go(to) {
+    step = Math.max(0, Math.min(to, lastStep()));
+    if (step === lastStep()) pause();
+    update();
+  }
+
+  function pause() {
+    if (timer !== null) clearInterval(timer);
+    timer = null;
+    at("play").textContent = "Play";
+  }
+
+  function play() {
+    if (step === lastStep()) step = 0;
+    timer = setInterval(() => go(step + 1), 600);
+    at("play").textContent = "Pause";
+    update();
+  }
+
+  function update() {
+    for (const panel of panels) panel.update();
+    const text = `Move ${step} of ${lastStep()}`;
+    at("count").textContent = text;
+    at("slider").max = String(lastStep());
+    at("slider").value = String(step);
+    at("slider").setAttribute("aria-valuetext", text);
+    at("back").setAttribute("aria-disabled", String(step === 0));
+    at("forward").setAttribute("aria-disabled", String(step === lastStep()));
+  }
+
+  function compareNote() {
+    if (!comparableRuns(runs, run).length) return "No other run has the same board.";
+    if (!other) return "Only runs on the same board are offered.";
+    const a = run.moves.map((m) => m.move);
+    const b = other.moves.map((m) => m.move);
+    const differs = Array.from({ length: Math.max(a.length, b.length) }, (_, i) => i).find((i) => a[i] !== b[i]);
+    return differs === undefined ? `Both make the same ${a.length} moves.` : `Their moves first differ at move ${differs + 1}.`;
+  }
+
+  const press = (node, on) => node.setAttribute("aria-pressed", String(on));
+
+  function show() {
+    for (const [r, node] of runButtons) press(node, r === run);
+    for (const [r, node] of otherButtons) press(node, r === other);
+    at("note").textContent = compareNote();
+    panels = [run, other].filter(Boolean).map(makePanel);
+    at("panels").className = other ? "two" : "one";
+    at("panels").replaceChildren(...panels.map((panel) => panel.box));
+    go(step);
+  }
+
+  function chooseRun(next) {
+    if (next === run) return;
+    pause();
+    run = next;
+    other = null;
+    step = 0;
+    offerOthers();
+    show();
+  }
+
+  let otherButtons = [];
+  function offerOthers() {
+    otherButtons = [null, ...comparableRuns(runs, run)].map((r) => [r, button(r ? r.run : "None", () => { other = r; show(); })]);
+    at("others").replaceChildren(...otherButtons.map(([, node]) => node));
+  }
+
+  const runButtons = runs.map((r) => [r, button(r.run, () => chooseRun(r))]);
+  at("runs").replaceChildren(...runButtons.map(([, node]) => node));
+
+  at("play").addEventListener("click", () => { if (timer === null) play(); else { pause(); update(); } });
+  at("back").addEventListener("click", () => { pause(); go(step - 1); });
+  at("forward").addEventListener("click", () => { pause(); go(step + 1); });
+  at("slider").addEventListener("input", () => { pause(); go(Number(at("slider").value)); });
+
+  for (const [shape, text] of [["R", "Robot"], ["P", "Parcel"], ["F", "Flag"], ["#", "Wall"], ["path", "Path so far"]]) {
+    const item = make("li");
+    const icon = make("span", "icon");
+    icon.innerHTML = `<svg viewBox="0 0 40 40" aria-hidden="true">${shapes[shape]}</svg>`;
+    item.append(icon, make("span", "", text));
+    at("legend").append(item);
+  }
+
+  offerOthers();
+  show();
+})();
+</script>
+</body>
+</html>

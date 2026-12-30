@@ -1,0 +1,6 @@
+Credits for the agent gym
+
+Parcel run game and its two boards
+Made by Quirq. Free to use, change and share.
+
+The game and both boards are invented.

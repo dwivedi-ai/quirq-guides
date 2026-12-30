@@ -1,0 +1,39 @@
+{
+  "duration": 234.7,
+  "chapters": [
+    {
+      "at": 30.15,
+      "title": "Save the two agents"
+    },
+    {
+      "at": 53.24,
+      "title": "Play and score run-1"
+    },
+    {
+      "at": 88.59,
+      "title": "Read the first run"
+    },
+    {
+      "at": 104.2,
+      "title": "Rerun with one change"
+    },
+    {
+      "at": 149.72,
+      "title": "Build the replay page"
+    },
+    {
+      "at": 164.05,
+      "title": "Use the replay page"
+    },
+    {
+      "at": 185.5,
+      "title": "Check the result yourself"
+    }
+  ],
+  "messages": [
+    "Save the eight attached files in the project under their own names, unchanged. Put board-1.txt and board-2.txt inside a folder called boards.\n\nHave the player play board-1 as run-1, one move at a time using the commands in rules.md. Only after the player has finished, have the scorer score run-1. Leave each agent's model and thinking as I set them.",
+    "Start a new run as run-2 on board-2 with nothing changed. In a new thread, have the player play it one move at a time using the commands in rules.md, without telling it how any earlier run went.\n\nOnly after the player has finished, have the scorer score run-2.",
+    "Start run-3 on board-2. In a new thread, have the player play one move at a time with the rules.md commands, without telling it how any earlier run went. Give it this changed instruction: before its first move, it writes its whole planned route in its thread, every move in order to the flag and the count, and checks the count fits the move limit in rules.md. It works this out itself in words, not a program, then plays reading each board, and may change its plan.\n\nOnly after the player has finished, have the scorer score run-3.",
+    "Have the scorer build agent-gym.html from every finished run with a valid log. Each plays on its own, and only runs with the same fingerprint go side by side. It checks the page's replay code and file rules. If something is wrong in the page, it fixes agent-gym.html and checks again. Change only the page: leave runs, logs, scores, boards, and code files alone, and drop no valid finished run to pass. If the page and score.js disagree and the cause isn't in the page, it changes nothing, reports it, and stops with no page or approval request. Otherwise give me the page in Preview. Then ask for my approval."
+  ]
+}
