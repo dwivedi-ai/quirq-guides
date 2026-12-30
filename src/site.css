@@ -451,5 +451,7 @@ figcaption.long{align-items:flex-start}figcaption.long .i{flex:none;margin-top:4
 @media (max-width:370px){
   .reading .button{width:44px;padding:0;justify-content:center;font-size:0;gap:0}
   .masthead .brand-name{font-size:18px}.brand-rule{margin-inline:10px}
+  /* six steps and the button, side by side on the narrowest phones */
+  .reading ol:has(li:nth-child(6)){gap:0}.reading ol:has(li:nth-child(6)) a{width:38px}.reading .button{flex:none}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
