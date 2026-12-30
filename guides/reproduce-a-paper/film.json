@@ -1,0 +1,33 @@
+{
+  "duration": 215.583,
+  "chapters": [
+    {
+      "at": 27.87,
+      "title": "Save the two agents"
+    },
+    {
+      "at": 50.92,
+      "title": "Run the paper’s test"
+    },
+    {
+      "at": 76.57,
+      "title": "Check the paper’s claim"
+    },
+    {
+      "at": 119.39,
+      "title": "Build the raisin lab"
+    },
+    {
+      "at": 133.2,
+      "title": "Try the raisin lab"
+    },
+    {
+      "at": 175.6,
+      "title": "Check the result yourself"
+    }
+  ],
+  "messages": [
+    "Save all attached files in the project under their own names, without changing them. Have the builder try to reproduce the logistic regression accuracy in Table 6 of raisin-study.pdf, save page 8 as pages/page-8.png, run the study on raisin.csv, and save the splits, predictions, and comparisons. Then have the checker verify that work against raisin.csv and raisin-study.pdf and list what I should inspect in the source files. Use only the project's files and your own calculations, and do not look up results online. Leave each agent's model and thinking as I set them.",
+    "Have the builder make raisin-check.py and raisin-lab.html from the saved settings and groups. Then have the checker compare both files against fresh Python fits of its own and report any differences or other problems. Have the builder fix them and the checker check again, and have the checker list what I should look at in Preview. Use only the project's files and your own calculations, and do not look up results online. Then ask for my approval of raisin-lab.html."
+  ]
+}

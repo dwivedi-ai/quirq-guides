@@ -1,0 +1,147 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:05.855
+Watch row 101 turn from missed to
+right when only the grouping changes.
+
+00:00:05.855 --> 00:00:08.857
+Nothing about the raisin changed.
+
+00:00:08.857 --> 00:00:12.217
+XO Cowork’s agents built this page.
+
+00:00:12.217 --> 00:00:18.654
+A paper prints one accuracy, and you want
+to know how far you can test it yourself.
+
+00:00:18.654 --> 00:00:21.801
+A builder reruns the study from its data,
+
+00:00:21.801 --> 00:00:27.272
+a checker does the calculations
+again on its own, and you compare.
+
+00:00:29.383 --> 00:00:35.617
+Create the project first, because the
+agent form only lists projects that exist.
+
+00:00:35.617 --> 00:00:38.959
+Make both agents from their starter files.
+
+00:00:38.959 --> 00:00:41.552
+Set Thinking to high, May to “Read,
+
+00:00:41.552 --> 00:00:46.441
+change files and run commands”,
+and Kept for to this project.
+
+00:00:52.433 --> 00:00:56.668
+We attach the paper and
+its table of 900 raisins.
+
+00:00:56.668 --> 00:00:59.845
+Using seven measurements from pictures,
+
+00:00:59.845 --> 00:01:05.313
+the study tests a model that
+tells two raisin varieties apart.
+
+00:01:05.467 --> 00:01:10.176
+In this real run, with the waiting
+cut out, the checker recalculated
+
+00:01:10.176 --> 00:01:15.621
+every run from the data, and every
+prediction matches the builder’s.
+
+00:01:18.083 --> 00:01:23.574
+The first run, using the
+library’s usual settings,
+
+00:01:23.574 --> 00:01:31.283
+got 768 of 900 right, 85.33%,
+though it stopped before finishing.
+
+00:01:31.633 --> 00:01:37.407
+On page 8, Table 6 prints
+85.22% for logistic regression,
+
+00:01:37.407 --> 00:01:41.121
+very close to that first run.
+
+00:01:41.333 --> 00:01:45.030
+Close does not prove it
+is the same experiment.
+
+00:01:45.030 --> 00:01:49.617
+The paper says the raisins were
+grouped at random into 10 parts,
+
+00:01:49.617 --> 00:01:54.683
+without saying which went where or
+giving settings for this method.
+
+00:01:54.683 --> 00:01:58.287
+So even an exact match would not prove it.
+
+00:02:00.900 --> 00:02:03.987
+The builder makes the
+page and Python script
+
+00:02:03.987 --> 00:02:07.706
+from those groups,
+and the checker tests both.
+
+00:02:07.706 --> 00:02:12.516
+Neither agent opened the page
+in a browser, so you try it.
+
+00:02:14.717 --> 00:02:19.648
+At full size, pick the split
+seed-3, and open row 101,
+
+00:02:19.648 --> 00:02:24.224
+a Kecimen raisin the
+model takes for Besni.
+
+00:02:24.383 --> 00:02:31.303
+Switch only the split to seed-17: six
+more raisins are right, including row 101.
+
+00:02:31.303 --> 00:02:35.677
+Turn off the penalty, which
+stops the model leaning too
+
+00:02:35.677 --> 00:02:41.017
+hard on one measurement,
+and that raisin is missed again.
+
+00:02:41.983 --> 00:02:47.692
+20 shuffles with the penalty
+on get 775 to 781 right.
+
+00:02:47.692 --> 00:02:54.602
+Grouping moves the result;
+one number is never the whole story.
+
+00:02:57.117 --> 00:03:04.537
+Pick seed-0 on the lab and run the script
+in Shell: both get 780 of 900 right.
+
+00:03:04.537 --> 00:03:08.716
+Outside Cowork, the answer key agrees.
+
+00:03:16.550 --> 00:03:21.820
+Only now, after your own check,
+do you press Approve in the project chat.
+
+00:03:23.517 --> 00:03:26.622
+You keep the lab, script, and notes.
+
+00:03:26.622 --> 00:03:30.378
+Update both agents’
+instructions for a paper of your
+
+00:03:30.378 --> 00:03:34.817
+own with a small table and
+two kinds to tell apart.

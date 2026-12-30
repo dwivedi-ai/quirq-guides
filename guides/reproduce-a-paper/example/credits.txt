@@ -1,0 +1,16 @@
+Credits for the raisin lab
+
+The paper's 85.22% accuracy, from Table 6 on page 207
+Classification of Raisin Grains Using Machine Vision and Artificial Intelligence Methods
+İlkay Çınar, Murat Koklu and Şakir Taşdemir (2020), Gazi Journal of Engineering Sciences 6(3), 200–209
+https://doi.org/10.30855/gmbd.2020.03.03
+CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+
+The raisin measurements
+Raisin
+Çinar, İ., Koklu, M., and Tasdemir, S. (2020), UCI Machine Learning Repository
+https://doi.org/10.24432/C5660T
+CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+Workbook converted to CSV, values and order preserved.
+
+The authors, the journal and UCI did not make, check or recommend this guide.
