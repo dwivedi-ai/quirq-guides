@@ -1,0 +1,29 @@
+{
+  "duration": 151.75,
+  "chapters": [
+    {
+      "at": 10.14,
+      "title": "Save the two agents"
+    },
+    {
+      "at": 31.75,
+      "title": "Ask for the board"
+    },
+    {
+      "at": 50.37,
+      "title": "Explore the themes"
+    },
+    {
+      "at": 82.65,
+      "title": "Check a quote in Files"
+    },
+    {
+      "at": 97.89,
+      "title": "Check the result yourself"
+    }
+  ],
+  "messages": [
+    "Save all attached files in the project under their own names, without changing them. Have the builder group what people said across these five interviews into themes with support on one side and disagreement on the other, each with an exact quote and its interview and line number, and build evidence-board.html. Have the checker check every quote word for word against the transcripts and read surrounding lines. Leave each agent's model and thinking as I set them.\n\nOnce the checker is satisfied, give me the page to try. Until my next message, don't comment here or in any thread on what a single quote means, or which side it belongs on or why, except when the checker tells the builder what to fix. Pass that request on to any thread you start.",
+    "Have the checker search for every quote on evidence-board.html word for word in the five interview transcripts. Give a plain count of the exact matches out of all quotes on the board, and list any quote that does not match word for word. Then ask for my approval of evidence-board.html."
+  ]
+}

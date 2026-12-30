@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evidence board: the 14 bus</title>
+<style>
+  * { box-sizing: border-box; }
+  html { overflow-y: scroll; }
+  body {
+    margin: 0; background: #F7F7F5; color: #1A1A1A;
+    font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    overflow-wrap: anywhere;
+  }
+  h1, h2, h3, p, ul, blockquote { margin: 0; padding: 0; }
+  ul { list-style: none; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  button:focus-visible { outline: 3px solid #1A1A1A; outline-offset: 2px; }
+
+  .page { max-width: 1240px; margin: 0 auto; padding: 16px 20px 32px; }
+  h1 { font-size: 21px; line-height: 1.3; margin-bottom: 14px; }
+  .layout { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 20px; align-items: start; }
+
+  .themes { position: sticky; top: 16px; display: grid; gap: 8px; }
+  .theme {
+    width: 100%; min-height: 48px; padding: 9px 12px; text-align: left; line-height: 1.3;
+    background: #FFFFFF; border: 1px solid #E3E3E0; border-radius: 8px;
+  }
+  .theme:hover { border-color: #5F5F5F; }
+  .theme[aria-pressed="true"] { background: #3F7D0F; border-color: #3F7D0F; color: #FFFFFF; font-weight: 600; }
+
+  .board { min-width: 0; scroll-margin-top: 16px; }
+  .board h2 { font-size: 19px; line-height: 1.3; margin-bottom: 12px; }
+  .sides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+  .side h3 {
+    display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 10px;
+    font-size: 16px; padding-bottom: 7px; margin-bottom: 10px; border-bottom: 1px solid #E3E3E0;
+  }
+  .side h3 span { font-size: 15px; font-weight: 400; color: #5F5F5F; }
+  .cards { display: grid; gap: 10px; }
+  .card { background: #FFFFFF; border: 1px solid #E3E3E0; border-radius: 8px; padding: 11px 14px 8px; }
+  .foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 10px; margin-top: 4px; }
+  .source { font-size: 15px; color: #5F5F5F; }
+  .toggle {
+    min-height: 36px; padding: 5px 0; font-size: 15px; background: none; border: 0;
+    text-decoration: underline; text-decoration-color: #5F5F5F; text-underline-offset: 3px;
+  }
+  .toggle:hover { text-decoration-color: #1A1A1A; text-decoration-thickness: 2px; }
+  .around { font-size: 15px; margin-top: 5px; padding: 9px 0 5px; border-top: 1px solid #E3E3E0; display: grid; gap: 7px; }
+  .around[hidden] { display: none; }
+  .around li { display: grid; grid-template-columns: 26px minmax(0, 1fr); color: #5F5F5F; }
+  .around li.quoted { color: #1A1A1A; font-weight: 600; }
+
+  @media (max-width: 920px) {
+    .page { padding-left: 16px; padding-right: 16px; }
+    .layout { grid-template-columns: 190px minmax(0, 1fr); gap: 16px; }
+    .sides { gap: 12px; }
+  }
+  @media (max-width: 760px) {
+    .page { padding: 12px 14px 28px; }
+    h1 { font-size: 19px; margin-bottom: 10px; }
+    .layout { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+    .themes { position: static; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .theme { font-size: 15px; padding: 7px 10px; }
+    .sides { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>What five passengers said about the 14</h1>
+  <div class="layout">
+    <nav class="themes" id="themes" aria-label="Themes"></nav>
+    <main class="board" id="board"></main>
+  </div>
+</div>
+
+<!-- Quote data and quote checking. Nothing here touches the page, so Node can run this block as it is. -->
+<script id="evidence-data">
+var EvidenceBoard = (function () {
+  var themes = [
+    {
+      "id": "late",
+      "name": "A late or missing 14 causes problems"
+    },
+    {
+      "id": "app",
+      "name": "The app gets the 14 right"
+    },
+    {
+      "id": "timetable",
+      "name": "Keeping to the timetable matters most"
+    },
+    {
+      "id": "more",
+      "name": "More buses would help"
+    },
+    {
+      "id": "earlier",
+      "name": "Setting off earlier is worth it"
+    },
+    {
+      "id": "waiting",
+      "name": "Waiting at the stop is hard"
+    }
+  ];
+
+  var quotes = [
+    {
+      "theme": "late",
+      "side": "support",
+      "file": "interview-1.txt",
+      "line": 8,
+      "speaker": "Passenger",
+      "quote": "If you swipe in at work even a minute past 6:15, they dock 15 minutes' pay off you. Automatic, straight off the payslip.",
+      "before": [
+        {
+          "line": 6,
+          "speaker": "Passenger",
+          "text": "Well, the 5:40 couldn't be trusted. Shows up late about two days in five, sometimes crawling round the corner when I'm already watching the clock."
+        },
+        {
+          "line": 7,
+          "speaker": "Interviewer",
+          "text": "Go on."
+        }
+      ],
+      "after": [
+        {
+          "line": 9,
+          "speaker": "Interviewer",
+          "text": "Has that caught you out?"
+        },
+        {
+          "line": 10,
+          "speaker": "Passenger",
+          "text": "Three times in the last month. Got soaked waiting on the kerb once, ran from the stop, still missed the clock."
+        }
+      ]
+    },
+    {
+      "theme": "late",
+      "side": "support",
+      "file": "interview-2.txt",
+      "line": 6,
+      "speaker": "Passenger",
+      "quote": "Pretty hit and miss. I've walked in late about once a week this term, still trying to unzip my jacket with my bag slipping off.",
+      "before": [
+        {
+          "line": 4,
+          "speaker": "Passenger",
+          "text": "Class starts at 9 o'clock."
+        },
+        {
+          "line": 5,
+          "speaker": "Interviewer",
+          "text": "How has that journey been going this term?"
+        }
+      ],
+      "after": [
+        {
+          "line": 7,
+          "speaker": "Interviewer",
+          "text": "What happens when you walk in?"
+        },
+        {
+          "line": 8,
+          "speaker": "Passenger",
+          "text": "Oh, it's the worst. The door's right at the front of the room, so everyone looks straight at you when it opens."
+        }
+      ]
+    },
+    {
+      "theme": "late",
+      "side": "support",
+      "file": "interview-3.txt",
+      "line": 18,
+      "speaker": "Passenger",
+      "quote": "Oh, in the mornings a late 14 is a real problem for me. Throws my whole schedule off before I've even started.",
+      "before": [
+        {
+          "line": 16,
+          "speaker": "Passenger",
+          "text": "Just stand by the wall with my collar turned up, checking my rota for the next morning."
+        },
+        {
+          "line": 17,
+          "speaker": "Interviewer",
+          "text": "Tell me about your mornings on the 14."
+        }
+      ],
+      "after": [
+        {
+          "line": 19,
+          "speaker": "Interviewer",
+          "text": "How does it affect your visits?"
+        },
+        {
+          "line": 20,
+          "speaker": "Passenger",
+          "text": "Last week it made me 20 minutes late to the first person I look after. I kept looking at my watch the whole ride."
+        }
+      ]
+    },
+    {
+      "theme": "late",
+      "side": "support",
+      "file": "interview-5.txt",
+      "line": 6,
+      "speaker": "Passenger",
+      "quote": "All over the place lately. And when the 14 is late, it turns up crammed to the doors because two buses' worth of people pile on.",
+      "before": [
+        {
+          "line": 4,
+          "speaker": "Passenger",
+          "text": "Off to my part-time job. Starts at 9:30, well, 9:30 on Wednesdays—no, 9:30 every day now, actually, so I've usually got a bit of time."
+        },
+        {
+          "line": 5,
+          "speaker": "Interviewer",
+          "text": "How has the 8:05 been running?"
+        }
+      ],
+      "after": [
+        {
+          "line": 7,
+          "speaker": "Interviewer",
+          "text": "What happens when you're waiting with the pushchair?"
+        },
+        {
+          "line": 8,
+          "speaker": "Passenger",
+          "text": "Twice this month already the driver's shaken his head at us, just couldn't fit the pushchair on at all."
+        }
+      ]
+    },
+    {
+      "theme": "late",
+      "side": "disagreement",
+      "file": "interview-4.txt",
+      "line": 10,
+      "speaker": "Passenger",
+      "quote": "Ten minutes late doesn't bother me in the slightest. Never missed anything because of it, not once.",
+      "before": [
+        {
+          "line": 8,
+          "speaker": "Passenger",
+          "text": "Pleasant enough. It's ten minutes late now and again, maybe a little less."
+        },
+        {
+          "line": 9,
+          "speaker": "Interviewer",
+          "text": "How do you feel about that wait?"
+        }
+      ],
+      "after": [
+        {
+          "line": 11,
+          "speaker": "Interviewer",
+          "text": "What do you do at the stop?"
+        },
+        {
+          "line": 12,
+          "speaker": "Passenger",
+          "text": "Read the paper, mostly. I fold it under my arm, stand by the post, and get partway through the puzzle page."
+        }
+      ]
+    },
+    {
+      "theme": "late",
+      "side": "disagreement",
+      "file": "interview-4.txt",
+      "line": 24,
+      "speaker": "Passenger",
+      "quote": "To my mind, an early bus is far worse than a late one. You can wait for a late one.",
+      "before": [
+        {
+          "line": 22,
+          "speaker": "Passenger",
+          "text": "Oh, people grumble, don't they, wanting drivers hurried along to keep to the timetable. I wouldn't want them rushed like that at all."
+        },
+        {
+          "line": 23,
+          "speaker": "Interviewer",
+          "text": "Go on."
+        }
+      ],
+      "after": [
+        {
+          "line": 25,
+          "speaker": "Interviewer",
+          "text": "What happens with an early one?"
+        },
+        {
+          "line": 26,
+          "speaker": "Passenger",
+          "text": "An early one leaves without you. You come round the corner with your tote bag and watch the tail lights vanish up the road."
+        }
+      ]
+    },
+    {
+      "theme": "app",
+      "side": "support",
+      "file": "interview-5.txt",
+      "line": 20,
+      "speaker": "Passenger",
+      "quote": "Every single morning. Actually, the app works really well for me, I've got to say.",
+      "before": [
+        {
+          "line": 18,
+          "speaker": "Passenger",
+          "text": "Finding odd shoes under the sofa, wiping porridge off a sleeve. Still, beats standing on the kerb panicking."
+        },
+        {
+          "line": 19,
+          "speaker": "Interviewer",
+          "text": "Do you use the app?"
+        }
+      ],
+      "after": [
+        {
+          "line": 21,
+          "speaker": "Interviewer",
+          "text": "Go on."
+        },
+        {
+          "line": 22,
+          "speaker": "Passenger",
+          "text": "It's been right nearly every time I've looked. Tells me right down to the bend when it's turning into our road."
+        }
+      ]
+    },
+    {
+      "theme": "app",
+      "side": "support",
+      "file": "interview-5.txt",
+      "line": 22,
+      "speaker": "Passenger",
+      "quote": "It's been right nearly every time I've looked. Tells me right down to the bend when it's turning into our road.",
+      "before": [
+        {
+          "line": 20,
+          "speaker": "Passenger",
+          "text": "Every single morning. Actually, the app works really well for me, I've got to say."
+        },
+        {
+          "line": 21,
+          "speaker": "Interviewer",
+          "text": "Go on."
+        }
+      ],
+      "after": [
+        {
+          "line": 23,
+          "speaker": "Interviewer",
+          "text": "When do you check it?"
+        },
+        {
+          "line": 24,
+          "speaker": "Passenger",
+          "text": "Right before putting the baby's coat on. Saves wrestling little arms into sleeves if we've still got spare time indoors."
+        }
+      ]
+    },
+    {
+      "theme": "app",
+      "side": "disagreement",
+      "file": "interview-1.txt",
+      "line": 22,
+      "speaker": "Passenger",
+      "quote": "Nothing. Blank spaces where the 14 ought to be. At that time of the morning it shows nothing for the 14 at all.",
+      "before": [
+        {
+          "line": 20,
+          "speaker": "Passenger",
+          "text": "Don't use the app. Wait, no, I did look at it once when I got this phone, maybe last winter."
+        },
+        {
+          "line": 21,
+          "speaker": "Interviewer",
+          "text": "What did it show?"
+        }
+      ],
+      "after": [
+        {
+          "line": 23,
+          "speaker": "Interviewer",
+          "text": "How do you manage without it?"
+        },
+        {
+          "line": 24,
+          "speaker": "Passenger",
+          "text": "Same way I always did, coat on, keys in pocket, out the door. That early in the morning you don't want to faff with a screen."
+        }
+      ]
+    },
+    {
+      "theme": "app",
+      "side": "disagreement",
+      "file": "interview-2.txt",
+      "line": 14,
+      "speaker": "Passenger",
+      "quote": "It says the bus is \"due\", like right there, so you stay standing on the pavement. Then it drops off the screen and never comes.",
+      "before": [
+        {
+          "line": 12,
+          "speaker": "Passenger",
+          "text": "Mostly it's the 8:20 just vanishing. I check the app while I'm brushing my teeth, then again at the stop."
+        },
+        {
+          "line": 13,
+          "speaker": "Interviewer",
+          "text": "What do you see on the app?"
+        }
+      ],
+      "after": [
+        {
+          "line": 15,
+          "speaker": "Interviewer",
+          "text": "How often does that happen?"
+        },
+        {
+          "line": 16,
+          "speaker": "Passenger",
+          "text": "Happened twice last week. Wednesday and Friday, I think—no, Tuesday and Thursday, because I had my big folder with me both days."
+        }
+      ]
+    },
+    {
+      "theme": "app",
+      "side": "disagreement",
+      "file": "interview-2.txt",
+      "line": 28,
+      "speaker": "Passenger",
+      "quote": "Times on the app that are true. Literally just show what's actually on the road.",
+      "before": [
+        {
+          "line": 26,
+          "speaker": "Passenger",
+          "text": "Sometimes I think about walking the whole way, though by the time the 8:20 disappears it's already too late to make 9 o'clock on foot."
+        },
+        {
+          "line": 27,
+          "speaker": "Interviewer",
+          "text": "What would help with your mornings?"
+        }
+      ],
+      "after": [
+        {
+          "line": 29,
+          "speaker": "Interviewer",
+          "text": "Anything else you'd want changed?"
+        },
+        {
+          "line": 30,
+          "speaker": "Passenger",
+          "text": "No, I'm not asking for more buses or anything like that. Just don't tell me it's due when it isn't coming."
+        }
+      ]
+    },
+    {
+      "theme": "timetable",
+      "side": "support",
+      "file": "interview-1.txt",
+      "line": 28,
+      "speaker": "Passenger",
+      "quote": "Just have the 5:40 leave on time.",
+      "before": [
+        {
+          "line": 26,
+          "speaker": "Passenger",
+          "text": "No, it's too far to walk back, so I get a lift off a mate after work. Mornings are the only time I need it."
+        },
+        {
+          "line": 27,
+          "speaker": "Interviewer",
+          "text": "If you could change something about the 14, what would it be?"
+        }
+      ],
+      "after": [
+        {
+          "line": 29,
+          "speaker": "Interviewer",
+          "text": "Tell me more about that."
+        },
+        {
+          "line": 30,
+          "speaker": "Passenger",
+          "text": "Well, folks talk about putting extra buses on in the afternoon, and I think, more buses later in the day would make no difference to me."
+        }
+      ]
+    },
+    {
+      "theme": "timetable",
+      "side": "support",
+      "file": "interview-1.txt",
+      "line": 32,
+      "speaker": "Passenger",
+      "quote": "Just the 5:40 leaving on time so I get my half hour of sleep back instead of sitting in an empty staff room.",
+      "before": [
+        {
+          "line": 30,
+          "speaker": "Passenger",
+          "text": "Well, folks talk about putting extra buses on in the afternoon, and I think, more buses later in the day would make no difference to me."
+        },
+        {
+          "line": 31,
+          "speaker": "Interviewer",
+          "text": "Anything else?"
+        }
+      ],
+      "after": []
+    },
+    {
+      "theme": "timetable",
+      "side": "disagreement",
+      "file": "interview-2.txt",
+      "line": 20,
+      "speaker": "Passenger",
+      "quote": "I mean, for me, not knowing is way worse than the lateness itself. Just being stuck there guessing.",
+      "before": [
+        {
+          "line": 18,
+          "speaker": "Passenger",
+          "text": "Stand there for a minute wondering if it's round the corner, then end up speed-walking in the drizzle and missing the start anyway."
+        },
+        {
+          "line": 19,
+          "speaker": "Interviewer",
+          "text": "How do you feel about the wait when it's late?"
+        }
+      ],
+      "after": [
+        {
+          "line": 21,
+          "speaker": "Interviewer",
+          "text": "Tell me more about that."
+        },
+        {
+          "line": 22,
+          "speaker": "Passenger",
+          "text": "Like, if the app said ten minutes late and that was true, I'd just go and get a coffee from the shop nearby."
+        }
+      ]
+    },
+    {
+      "theme": "timetable",
+      "side": "disagreement",
+      "file": "interview-3.txt",
+      "line": 10,
+      "speaker": "Passenger",
+      "quote": "Oh, I like it when the evening bus is late.",
+      "before": [
+        {
+          "line": 8,
+          "speaker": "Passenger",
+          "text": "Quiet under the streetlight. You hear the traffic coming over the hill before you see the headlights."
+        },
+        {
+          "line": 9,
+          "speaker": "Interviewer",
+          "text": "How do you find the evening bus?"
+        }
+      ],
+      "after": [
+        {
+          "line": 11,
+          "speaker": "Interviewer",
+          "text": "Why is that?"
+        },
+        {
+          "line": 12,
+          "speaker": "Passenger",
+          "text": "My shift ends at 6:10 in the evening, and the bus home is timetabled for 6:05, with the next at 7:05."
+        }
+      ]
+    },
+    {
+      "theme": "timetable",
+      "side": "disagreement",
+      "file": "interview-3.txt",
+      "line": 28,
+      "speaker": "Passenger",
+      "quote": "Moving the 6:05 to 6:15. Truly, that's all I ask for.",
+      "before": [
+        {
+          "line": 26,
+          "speaker": "Passenger",
+          "text": "Just my coat, spare gloves, and my folder with the call notes."
+        },
+        {
+          "line": 27,
+          "speaker": "Interviewer",
+          "text": "If something could change on the 14, what would help you?"
+        }
+      ],
+      "after": [
+        {
+          "line": 29,
+          "speaker": "Interviewer",
+          "text": "Why that?"
+        },
+        {
+          "line": 30,
+          "speaker": "Passenger",
+          "text": "Five minutes is all I need to say goodbye at the front gate, walk down the street, and get straight on."
+        }
+      ]
+    },
+    {
+      "theme": "timetable",
+      "side": "disagreement",
+      "file": "interview-4.txt",
+      "line": 22,
+      "speaker": "Passenger",
+      "quote": "Oh, people grumble, don't they, wanting drivers hurried along to keep to the timetable. I wouldn't want them rushed like that at all.",
+      "before": [
+        {
+          "line": 20,
+          "speaker": "Passenger",
+          "text": "Means you can find a seat with your shopping bag or your armful of library books without getting jolted."
+        },
+        {
+          "line": 21,
+          "speaker": "Interviewer",
+          "text": "How do you feel about how the service is run?"
+        }
+      ],
+      "after": [
+        {
+          "line": 23,
+          "speaker": "Interviewer",
+          "text": "Go on."
+        },
+        {
+          "line": 24,
+          "speaker": "Passenger",
+          "text": "To my mind, an early bus is far worse than a late one. You can wait for a late one."
+        }
+      ]
+    },
+    {
+      "theme": "timetable",
+      "side": "disagreement",
+      "file": "interview-5.txt",
+      "line": 14,
+      "speaker": "Passenger",
+      "quote": "Oh, the full bus is the main trouble for me. The minutes matter way less than actually getting the wheels on board.",
+      "before": [
+        {
+          "line": 12,
+          "speaker": "Passenger",
+          "text": "Just scraped through the school gate before it shut, then speed-walked the whole last stretch to get in for 9:30."
+        },
+        {
+          "line": 13,
+          "speaker": "Interviewer",
+          "text": "What bothers you most about mornings like that?"
+        }
+      ],
+      "after": [
+        {
+          "line": 15,
+          "speaker": "Interviewer",
+          "text": "How do you handle that before you set off?"
+        },
+        {
+          "line": 16,
+          "speaker": "Passenger",
+          "text": "I leave home 15 minutes earlier than I actually need to, just in case we get waved past and stuck waiting."
+        }
+      ]
+    },
+    {
+      "theme": "more",
+      "side": "support",
+      "file": "interview-5.txt",
+      "line": 28,
+      "speaker": "Passenger",
+      "quote": "A second bus at school time.",
+      "before": [
+        {
+          "line": 26,
+          "speaker": "Passenger",
+          "text": "Brilliant, easy. Space right by the doors, wheel straight in, nobody's bags in the way."
+        },
+        {
+          "line": 27,
+          "speaker": "Interviewer",
+          "text": "What would help most with your morning trips?"
+        }
+      ],
+      "after": [
+        {
+          "line": 29,
+          "speaker": "Interviewer",
+          "text": "Anything else you'd add?"
+        },
+        {
+          "line": 30,
+          "speaker": "Passenger",
+          "text": "No, just a second bus at school time."
+        }
+      ]
+    },
+    {
+      "theme": "more",
+      "side": "disagreement",
+      "file": "interview-1.txt",
+      "line": 30,
+      "speaker": "Passenger",
+      "quote": "Well, folks talk about putting extra buses on in the afternoon, and I think, more buses later in the day would make no difference to me.",
+      "before": [
+        {
+          "line": 28,
+          "speaker": "Passenger",
+          "text": "Just have the 5:40 leave on time."
+        },
+        {
+          "line": 29,
+          "speaker": "Interviewer",
+          "text": "Tell me more about that."
+        }
+      ],
+      "after": [
+        {
+          "line": 31,
+          "speaker": "Interviewer",
+          "text": "Anything else?"
+        },
+        {
+          "line": 32,
+          "speaker": "Passenger",
+          "text": "Just the 5:40 leaving on time so I get my half hour of sleep back instead of sitting in an empty staff room."
+        }
+      ]
+    },
+    {
+      "theme": "more",
+      "side": "disagreement",
+      "file": "interview-2.txt",
+      "line": 30,
+      "speaker": "Passenger",
+      "quote": "No, I'm not asking for more buses or anything like that. Just don't tell me it's due when it isn't coming.",
+      "before": [
+        {
+          "line": 28,
+          "speaker": "Passenger",
+          "text": "Times on the app that are true. Literally just show what's actually on the road."
+        },
+        {
+          "line": 29,
+          "speaker": "Interviewer",
+          "text": "Anything else you'd want changed?"
+        }
+      ],
+      "after": []
+    },
+    {
+      "theme": "earlier",
+      "side": "support",
+      "file": "interview-1.txt",
+      "line": 14,
+      "speaker": "Passenger",
+      "quote": "Gets me there, at least. Left my gloves on the seat Tuesday, had to buy new ones. Cold waiting at that hour.",
+      "before": [
+        {
+          "line": 12,
+          "speaker": "Passenger",
+          "text": "Maddening. You're scrubbing floors all morning knowing the first bit didn't even count. After the third time I packed it in with that bus."
+        },
+        {
+          "line": 13,
+          "speaker": "Interviewer",
+          "text": "How does the 5:10 work for you?"
+        }
+      ],
+      "after": [
+        {
+          "line": 15,
+          "speaker": "Interviewer",
+          "text": "What do you do once you get in?"
+        },
+        {
+          "line": 16,
+          "speaker": "Passenger",
+          "text": "Sit in the staff room for about forty minutes till 6:15. Nobody else is even in the building yet."
+        }
+      ]
+    },
+    {
+      "theme": "earlier",
+      "side": "support",
+      "file": "interview-5.txt",
+      "line": 16,
+      "speaker": "Passenger",
+      "quote": "I leave home 15 minutes earlier than I actually need to, just in case we get waved past and stuck waiting.",
+      "before": [
+        {
+          "line": 14,
+          "speaker": "Passenger",
+          "text": "Oh, the full bus is the main trouble for me. The minutes matter way less than actually getting the wheels on board."
+        },
+        {
+          "line": 15,
+          "speaker": "Interviewer",
+          "text": "How do you handle that before you set off?"
+        }
+      ],
+      "after": [
+        {
+          "line": 17,
+          "speaker": "Interviewer",
+          "text": "What's getting out early like?"
+        },
+        {
+          "line": 18,
+          "speaker": "Passenger",
+          "text": "Finding odd shoes under the sofa, wiping porridge off a sleeve. Still, beats standing on the kerb panicking."
+        }
+      ]
+    },
+    {
+      "theme": "earlier",
+      "side": "support",
+      "file": "interview-5.txt",
+      "line": 18,
+      "speaker": "Passenger",
+      "quote": "Finding odd shoes under the sofa, wiping porridge off a sleeve. Still, beats standing on the kerb panicking.",
+      "before": [
+        {
+          "line": 16,
+          "speaker": "Passenger",
+          "text": "I leave home 15 minutes earlier than I actually need to, just in case we get waved past and stuck waiting."
+        },
+        {
+          "line": 17,
+          "speaker": "Interviewer",
+          "text": "What's getting out early like?"
+        }
+      ],
+      "after": [
+        {
+          "line": 19,
+          "speaker": "Interviewer",
+          "text": "Do you use the app?"
+        },
+        {
+          "line": 20,
+          "speaker": "Passenger",
+          "text": "Every single morning. Actually, the app works really well for me, I've got to say."
+        }
+      ]
+    },
+    {
+      "theme": "earlier",
+      "side": "disagreement",
+      "file": "interview-1.txt",
+      "line": 18,
+      "speaker": "Passenger",
+      "quote": "Quiet, mostly. Drink my tea, stare at the wall. It's unpaid, mind, just sitting there in my tabard waiting to clock in.",
+      "before": [
+        {
+          "line": 16,
+          "speaker": "Passenger",
+          "text": "Sit in the staff room for about forty minutes till 6:15. Nobody else is even in the building yet."
+        },
+        {
+          "line": 17,
+          "speaker": "Interviewer",
+          "text": "What's waiting forty minutes like?"
+        }
+      ],
+      "after": [
+        {
+          "line": 19,
+          "speaker": "Interviewer",
+          "text": "Have you tried checking the app before leaving home?"
+        },
+        {
+          "line": 20,
+          "speaker": "Passenger",
+          "text": "Don't use the app. Wait, no, I did look at it once when I got this phone, maybe last winter."
+        }
+      ]
+    },
+    {
+      "theme": "waiting",
+      "side": "support",
+      "file": "interview-2.txt",
+      "line": 24,
+      "speaker": "Passenger",
+      "quote": "At least you'd know you've got time, right? Instead of freezing by the shelter scared to walk away in case it turns the corner.",
+      "before": [
+        {
+          "line": 22,
+          "speaker": "Passenger",
+          "text": "Like, if the app said ten minutes late and that was true, I'd just go and get a coffee from the shop nearby."
+        },
+        {
+          "line": 23,
+          "speaker": "Interviewer",
+          "text": "Go on."
+        }
+      ],
+      "after": [
+        {
+          "line": 25,
+          "speaker": "Interviewer",
+          "text": "Do you ever try a different way in?"
+        },
+        {
+          "line": 26,
+          "speaker": "Passenger",
+          "text": "Sometimes I think about walking the whole way, though by the time the 8:20 disappears it's already too late to make 9 o'clock on foot."
+        }
+      ]
+    },
+    {
+      "theme": "waiting",
+      "side": "support",
+      "file": "interview-3.txt",
+      "line": 14,
+      "speaker": "Passenger",
+      "quote": "Well, I only catch the 6:05 when it runs late. When it's on time, I've missed it and I wait almost an hour in the dark.",
+      "before": [
+        {
+          "line": 12,
+          "speaker": "Passenger",
+          "text": "My shift ends at 6:10 in the evening, and the bus home is timetabled for 6:05, with the next at 7:05."
+        },
+        {
+          "line": 13,
+          "speaker": "Interviewer",
+          "text": "Go on."
+        }
+      ],
+      "after": [
+        {
+          "line": 15,
+          "speaker": "Interviewer",
+          "text": "What do you do during that wait?"
+        },
+        {
+          "line": 16,
+          "speaker": "Passenger",
+          "text": "Just stand by the wall with my collar turned up, checking my rota for the next morning."
+        }
+      ]
+    },
+    {
+      "theme": "waiting",
+      "side": "support",
+      "file": "interview-4.txt",
+      "line": 28,
+      "speaker": "Passenger",
+      "quote": "A bench at the stop would be grand. Nowhere to rest your basket at the moment, just a bare metal post.",
+      "before": [
+        {
+          "line": 26,
+          "speaker": "Passenger",
+          "text": "An early one leaves without you. You come round the corner with your tote bag and watch the tail lights vanish up the road."
+        },
+        {
+          "line": 27,
+          "speaker": "Interviewer",
+          "text": "Is there anything that would improve your trips?"
+        }
+      ],
+      "after": [
+        {
+          "line": 29,
+          "speaker": "Interviewer",
+          "text": "Anything else?"
+        },
+        {
+          "line": 30,
+          "speaker": "Passenger",
+          "text": "Nothing about times, no. Just a wooden bench to sit on while I finish reading the paper."
+        }
+      ]
+    },
+    {
+      "theme": "waiting",
+      "side": "disagreement",
+      "file": "interview-4.txt",
+      "line": 12,
+      "speaker": "Passenger",
+      "quote": "Read the paper, mostly. I fold it under my arm, stand by the post, and get partway through the puzzle page.",
+      "before": [
+        {
+          "line": 10,
+          "speaker": "Passenger",
+          "text": "Ten minutes late doesn't bother me in the slightest. Never missed anything because of it, not once."
+        },
+        {
+          "line": 11,
+          "speaker": "Interviewer",
+          "text": "What do you do at the stop?"
+        }
+      ],
+      "after": [
+        {
+          "line": 13,
+          "speaker": "Interviewer",
+          "text": "Do you ever check the app?"
+        },
+        {
+          "line": 14,
+          "speaker": "Passenger",
+          "text": "No, I don't use the app. My phone stays zipped in my coat pocket where it belongs."
+        }
+      ]
+    }
+  ];
+
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+
+  function quotesFor(themeId, side) {
+    return quotes.filter(function (q) { return q.theme === themeId && q.side === side; });
+  }
+
+  // The transcript extract shown when a quote is opened: lines before, the quote's line, lines after.
+  function extract(q) {
+    var own = { line: q.line, speaker: q.speaker, text: q.quote, quoted: true };
+    return q.before.concat([own], q.after);
+  }
+
+  // transcripts: { "interview-1.txt": "whole file text", ... }. Returns a list of problems; empty means every line matches.
+  function check(transcripts) {
+    var problems = [];
+    quotes.forEach(function (q) {
+      var where = q.file + " line " + pad(q.line);
+      if (typeof transcripts[q.file] !== "string") { problems.push(where + ": no such transcript"); return; }
+      var printed = {}, last = 0;
+      transcripts[q.file].split("\n").forEach(function (raw) {
+        var m = /^(\d+)  /.exec(raw);
+        if (m) { last = Number(m[1]); printed[last] = raw; }
+      });
+      extract(q).forEach(function (l) {
+        if (printed[l.line] !== pad(l.line) + "  " + l.speaker + ": " + l.text) {
+          problems.push(where + ": stored line " + pad(l.line) + " differs from the transcript");
+        }
+      });
+      var expected = [];
+      for (var n = Math.max(1, q.line - 2); n <= Math.min(last, q.line + 2); n++) expected.push(n);
+      if (extract(q).map(function (l) { return l.line; }).join() !== expected.join()) {
+        problems.push(where + ": the surrounding lines are not the two before and two after");
+      }
+      if (q.speaker !== "Passenger") problems.push(where + ": not said by the passenger");
+      if (!themes.some(function (t) { return t.id === q.theme; })) problems.push(where + ": unknown theme");
+      if (q.side !== "support" && q.side !== "disagreement") problems.push(where + ": unknown side");
+    });
+    return problems;
+  }
+
+  return { themes: themes, quotes: quotes, pad: pad, quotesFor: quotesFor, extract: extract, check: check };
+})();
+if (typeof module !== "undefined" && module.exports) module.exports = EvidenceBoard;
+</script>
+
+<!-- Buttons and page boxes. -->
+<script>
+(function () {
+  var B = EvidenceBoard;
+  var themesBox = document.getElementById("themes");
+  var board = document.getElementById("board");
+  var current = B.themes[0].id;
+  var opened = {}; // quotes left open, kept while the reader changes theme
+
+  function el(tag, className, text) {
+    var node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function card(q) {
+    var key = q.theme + "/" + q.file + "/" + q.line;
+    var place = q.file + ", line " + B.pad(q.line);
+    var item = el("li", "card");
+    item.appendChild(el("blockquote", "", q.quote));
+
+    var toggle = el("button", "toggle");
+    toggle.type = "button";
+    var around = el("ul", "around");
+    B.extract(q).forEach(function (l) {
+      var row = el("li", l.quoted ? "quoted" : "");
+      row.appendChild(el("span", "", B.pad(l.line)));
+      row.appendChild(el("span", "", l.speaker + ": " + l.text));
+      around.appendChild(row);
+    });
+
+    function show() {
+      var open = !!opened[key];
+      around.hidden = !open;
+      toggle.textContent = open ? "Hide lines around" : "Show lines around";
+      toggle.setAttribute("aria-expanded", String(open));
+      toggle.setAttribute("aria-label", toggle.textContent + " " + place);
+    }
+    toggle.addEventListener("click", function () { opened[key] = !opened[key]; show(); });
+    show();
+
+    var foot = el("div", "foot");
+    foot.appendChild(el("p", "source", place));
+    foot.appendChild(toggle);
+    item.appendChild(foot);
+    item.appendChild(around);
+    return item;
+  }
+
+  function side(name, title) {
+    var list = B.quotesFor(current, name);
+    var box = el("section", "side");
+    var heading = el("h3", "", title);
+    heading.appendChild(el("span", "", list.length + (list.length === 1 ? " quote" : " quotes")));
+    box.appendChild(heading);
+    var cards = el("ul", "cards");
+    list.forEach(function (q) { cards.appendChild(card(q)); });
+    box.appendChild(cards);
+    return box;
+  }
+
+  function showBoard() {
+    var theme = B.themes.filter(function (t) { return t.id === current; })[0];
+    var sides = el("div", "sides");
+    sides.appendChild(side("support", "Support"));
+    sides.appendChild(side("disagreement", "Disagreement"));
+    board.textContent = "";
+    board.appendChild(el("h2", "", theme.name));
+    board.appendChild(sides);
+    Array.prototype.forEach.call(themesBox.children, function (b) {
+      b.setAttribute("aria-pressed", String(b.getAttribute("data-theme") === current));
+    });
+  }
+
+  B.themes.forEach(function (t) {
+    var b = el("button", "theme", t.name);
+    b.type = "button";
+    b.setAttribute("data-theme", t.id);
+    b.addEventListener("click", function () {
+      current = t.id;
+      showBoard();
+      if (board.getBoundingClientRect().top < 0) board.scrollIntoView();
+    });
+    themesBox.appendChild(b);
+  });
+  showBoard();
+})();
+</script>
+</body>
+</html>
