@@ -1,0 +1,38 @@
+{
+  "duration": 175.567,
+  "chapters": [
+    {
+      "at": 7.15,
+      "title": "Save the two agents"
+    },
+    {
+      "at": 28.42,
+      "title": "Read the diagram"
+    },
+    {
+      "at": 45.24,
+      "title": "Build the simulator"
+    },
+    {
+      "at": 75.15,
+      "title": "Guess, then move"
+    },
+    {
+      "at": 101.57,
+      "title": "Test the model"
+    },
+    {
+      "at": 133.9,
+      "title": "Check the result yourself"
+    }
+  ],
+  "messages": [
+    "Save the attached file in the project as lever-diagram.png, unchanged. Look at the top lever in lever-diagram.png. What does it show, what is missing from the drawing, and what would you have to assume to simulate it?",
+    "Use these numbers for the top lever: effort 20 N on the left starting 0.9 m from the fulcrum, and load 50 N on the right at 0.4 m from the fulcrum. Make the beam at least 1.5 m on the effort side and 0.6 m on the load side.\n\nHave the builder make lever-simulator.html and the checker work out its own answers and check the page's code. Have the builder fix problems in the page and the checker check again. Leave each agent's model and thinking as I set them. Once the checker is satisfied, give me the page to try. Do not say in this chat or in any thread which way the lever goes or where it balances until I try my guess on the page. Pass that request on to any thread you start.",
+    {
+      "text": "I think the effort side goes down, because it is much farther from the fulcrum.",
+      "not for the reader": "the guess in the film is ours: the reader types their own"
+    },
+    "I have tried my guess on the page. Have the checker give its three cases in its report: one balanced, one nearly balanced, and one with a force on the fulcrum, with the exact values and both sums. Then ask for my approval of lever-simulator.html."
+  ]
+}

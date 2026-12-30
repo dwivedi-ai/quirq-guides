@@ -1,0 +1,16 @@
+case,effort_N,effort_distance_m,load_N,load_distance_m,effort_side_Nm,load_side_Nm,result,balance_effort_distance_m
+Guess first,20,0.9,50,0.4,18,20,load side goes down,1
+Balance point,20,1,50,0.4,20,20,balanced,1
+Effort further out,20,1.2,50,0.4,24,20,effort side goes down,1
+Just short of balance,20,0.99,50,0.4,19.8,20,load side goes down,1
+Just past balance,20,1.01,50,0.4,20.2,20,effort side goes down,1
+Effort on the pivot,20,0,50,0.4,0,20,load side goes down,1
+Load on the pivot,20,1,50,0,20,0,effort side goes down,0
+Both on the pivot,20,0,50,0,0,0,balanced,0
+Stronger effort,25,0.8,50,0.4,20,20,balanced,0.8
+"Lighter load, further out",20,1,40,0.5,20,20,balanced,1
+Equal forces,50,0.4,50,0.4,20,20,balanced,0.4
+No effort,0,1,50,0.4,0,20,load side goes down,none
+Load moved in,20,1,50,0.3,20,15,effort side goes down,0.75
+Both at the far ends,20,1.5,50,0.6,30,30,balanced,1.5
+1 mm short of balance,20,0.999,50,0.4,19.98,20,load side goes down,1
