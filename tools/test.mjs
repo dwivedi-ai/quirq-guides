@@ -100,7 +100,8 @@ const tests = [
     () => refuses(/check-full\.webp: 3000 wide\. The page never shows more than 2200/, map, null, ({ folder }) => fs.writeFileSync(path.join(folder, "pictures/check-full.webp"), png(3000, 1000))),
   ]],
   ["only a guide with a real run may leave out that its chat is written", [
-    () => refuses(/guide\.md line \d+: “simulated” has to say that the chat is an example we wrote\. Only S14 and S16 show a real run/, s05, (t) => t.replace(/^simulated: .*$/m, "simulated: no")),
+    () => refuses(/guide\.md line \d+: “simulated” has to say that the chat is an example we wrote\. Only S02, S05, S13, S14, S15 and S16 show a real run/, "degree-planner", (t) => t.replace(/^simulated: .*$/m, "simulated: no")),
+    async () => assert.ok(!(await builds(s05)).page.includes("<dt>Simulated</dt>")),
     async () => assert.ok((await builds(s05, (t) => t.replace(/^simulated: .*$/m, "simulated: The chat in the film is an example we wrote, while the app is real."))).page.includes("<dt>Simulated</dt><dd>The chat in the film is an example we wrote, while the app is real.</dd>")),
   ]],
   ["a long caption, check or step gets the rules made for it, and a guide of ordinary length doesn't", [async () => {

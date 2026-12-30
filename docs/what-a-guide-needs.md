@@ -98,7 +98,7 @@ Picture: What the last screenshot shows.
 | `row` | One sentence for the library, up to 75 characters |
 | `promise 1`, `promise 2` | The two lines under the title, each a field of its own on its own line. One or two sentences each, up to 115 characters |
 | `search` | Other words a student might type to find this guide |
-| `simulated` | What is simulated, in a sentence or two. The page shows it beside the film. Unless the film shows a real run (S14 and S16 do, listed as `recordedRuns` in `site.config.json`), it must say that the chat is an example we wrote. With a real run and nothing else simulated, `no` |
+| `simulated` | What is simulated, in a sentence or two. The page shows it beside the film. Unless the film shows a real run (S02, S05, S13, S14, S15 and S16 do, listed as `recordedRuns` in `site.config.json`), it must say that the chat is an example we wrote. With a real run and nothing else simulated, `no` |
 | `made up` | A sentence saying what is invented, such as the student, the past papers or the course catalogue. Leave the line out if nothing is |
 | `limit` | A sentence saying what couldn't be done in Cowork and what we did instead. Leave the line out if there is nothing |
 | `example` | Leave it empty. The site fills in `/examples/<id>/` when the guide has a working example, and shows no button and no gap when it hasn't. An https link works too |

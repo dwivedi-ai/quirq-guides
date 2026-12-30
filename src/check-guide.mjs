@@ -54,7 +54,7 @@ export function checkGuide(g, { config, stage, films }) {
   for (const [k, most] of Object.entries(limits.characters)) if (f[k]?.length > most) add(`guide.md line ${g.at[k] + 1}: “${k}” has ${f[k].length} characters. The most is ${most}`);
   for (const k of config.mustSay[f.number] ?? []) if (!f[k] || /^no\.?$/i.test(f[k])) add(`guide.md: “${k}:” is missing. ${f.number} has to say this plainly on its page`);
   // Only some films show a real run. In the others the chat was written, and the page has to say so
-  if (!original && f.simulated && !config.recordedRuns.includes(f.number) && !/\bchat\b[^.]*\b(written|wrote)\b/i.test(f.simulated)) (stage === "words" ? notes : problems).push(`guide.md line ${g.at.simulated + 1}: “simulated” has to say that the chat is an example we wrote. Only ${config.recordedRuns.join(" and ")} show a real run`);
+  if (!original && f.simulated && !config.recordedRuns.includes(f.number) && !/\bchat\b[^.]*\b(written|wrote)\b/i.test(f.simulated)) (stage === "words" ? notes : problems).push(`guide.md line ${g.at.simulated + 1}: “simulated” has to say that the chat is an example we wrote. Only ${config.recordedRuns.join(", ").replace(/, (?=[^,]*$)/, " and ")} show a real run`);
   const [one, two] = g.promise.map(flat);
   for (const k of ["promise 1", "promise 2"]) if (/promise\s*\d?\s*:/i.test(f[k] ?? "")) add(`guide.md line ${g.at[k] + 1}: both promise lines are on one line. Put “promise 1:” and “promise 2:” on lines of their own`);
   if (one && two && (one.includes(two) || two.includes(one))) add("guide.md: the two promise lines repeat each other");
