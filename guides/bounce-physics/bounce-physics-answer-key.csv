@@ -1,0 +1,16 @@
+quantity,sheet,frame,value,unit,uncertainty,low,high,notes
+First peak P,B,73,44,source px,8,36,52,Top edge of ball
+Second peak Q,D,185,658,source px,9,649,667,Top edge of ball
+First touch R,C,140,1044,source px,100,944,1144,Estimated top at middle contact. Grass hides the underside. The range includes neighbouring frames and differences across landings.
+First height,,,1000,source px,,892,1108,R minus P
+Second height,,,386,source px,,277,495,R minus Q
+First lowest position a,A,5,5,frame,3,2,8,Lowest top edge. Symmetric band includes first-touch bracket 2–5.
+Middle lowest position b,C,142,142,frame,5,137,147,Later than estimated first touch. Band covers bracket 137–142.
+Last lowest position c,E,228,228,frame,6,222,234,Nearby frames are hard to distinguish. Band covers bracket 222–229.
+First flight,,,137,frames,,129,145,b minus a
+Second flight,,,86,frames,,75,97,c minus b
+Loss by height,,,61.4,percent,,54.67032967032968,69.49339207048459,100 × (1 − (R − Q)/(R − P)) using the same R throughout
+Loss by time,,,60.59459747455911,percent,,43.458926747190674,73.24613555291319,100 × (1 − ((c − b)/(b − a))²) using the same b throughout
+Overlap,,,yes,percent,,54.67032967032968,69.49339207048459,One worked reading. Ranges use all eight endpoint combinations per method. Timing bounds can extend beyond the pictured frames. Both estimates use the same clip.
+Source,,,,,,,,Mixkit 101289 Full HD 1080 × 1920. Zero-based frame numbers. Coordinates increase downward.
+Credit,,,,,,,,"Made by Quirq. Free to use, change and share."

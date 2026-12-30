@@ -1,0 +1,29 @@
+{
+  "duration": 167.667,
+  "chapters": [
+    {
+      "at": 10.45,
+      "title": "Save the two agents"
+    },
+    {
+      "at": 32.12,
+      "title": "Make the analyzer"
+    },
+    {
+      "at": 64.4,
+      "title": "Mark the two peaks"
+    },
+    {
+      "at": 93.04,
+      "title": "Time the flights"
+    },
+    {
+      "at": 106.92,
+      "title": "Check the result yourself"
+    }
+  ],
+  "messages": [
+    "Save all attached files in the project under their own names, without changing them. Leave each agent's model and thinking as I set them.\n\nHave the builder make bounce-analyzer.html, a page where I mark the ball myself and which compares two estimates of the energy lost in one bounce. Do not start the checker until the builder has finished, then have the checker check it, and have the builder fix what the checker finds. Do not ask for approval yet. Once the checker is satisfied, let me try the page.\n\nNobody, in the chat or in any thread, may mark the ball, pick a frame, or give me a figure, because I want to measure it myself. Pass this rule on to any thread that is started.",
+    "Have the checker look at the code of the saved bounce-analyzer.html one last time. If anything is left, have the builder fix it and have the checker look again, and then ask for my approval of bounce-analyzer.html. Again, nobody in the chat or in any thread may give frames, marks, or figures."
+  ]
+}
